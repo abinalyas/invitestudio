@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Gold Foil Monogram</title>
+<meta name="robots" content="noindex">
+<style>
+  @font-face { font-family: 'Playfair Display'; font-weight: 400 900; font-display: block; src: url(/assets/scene-fonts/playfair-display-latin-variable.woff2) format('woff2'); }
+  @font-face { font-family: 'Cormorant Garamond'; font-weight: 500; font-display: block; src: url(/assets/scene-fonts/cormorant-garamond-latin-500-normal.woff2) format('woff2'); }
+  @font-face { font-family: 'Libre Baskerville'; font-weight: 700; font-display: block; src: url(/assets/scene-fonts/libre-baskerville-latin-700-normal.woff2) format('woff2'); }
+  @font-face { font-family: 'Libre Baskerville'; font-weight: 400; font-display: block; src: url(/assets/scene-fonts/libre-baskerville-latin-400-normal.woff2) format('woff2'); }
+  @font-face { font-family: 'Cormorant Garamond'; font-weight: 600; font-display: block; src: url(/assets/scene-fonts/cormorant-garamond-latin-600-normal.woff2) format('woff2'); }
+  :root { --night: #050807; --gold: #e3c27a; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--night); overflow: hidden; }
+  .gf-hero { position: relative; width: 100vw; height: 100vh; height: 100dvh; }
+  .gf-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: pan-y; }
+  /* Real text for screen readers and search; the canvas draws the same words in foil. */
+  .gf-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
+  /* Shown only when WebGL is unavailable. */
+  .gf-fallback { display: none; position: absolute; inset: 0; place-content: center; text-align: center; padding: 8vmin;
+    background: radial-gradient(120% 90% at 55% 30%, #12382d 0%, #0a1f19 55%, #050d0a 100%); color: var(--gold); }
+  .gf-hero.no-webgl .gf-fallback { display: grid; }
+  .gf-hero.no-webgl .gf-canvas { display: none; }
+  .gf-fallback b { font: 700 clamp(64px, 16vmin, 200px)/1 'Libre Baskerville', serif; background: linear-gradient(100deg, #8a6420, #f6dc95 45%, #b8852e 60%, #f1d48a); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .gf-fallback span { display: block; font: 500 clamp(22px, 5vmin, 56px)/1.3 'Cormorant Garamond', serif; margin-top: 4vmin; }
+  .gf-fallback small { display: block; font: clamp(15px, 3vmin, 34px)/1.4 'Libre Baskerville', serif; margin-top: 1.5vmin; }
+  .gf-tilt { position: absolute; left: 50%; bottom: max(18px, env(safe-area-inset-bottom)); transform: translateX(-50%); border: 1px solid rgba(227,194,122,.45);
+    background: rgba(5,12,10,.55); color: #ecd39a; font: 600 14px/1 'Cormorant Garamond', serif; letter-spacing: .08em; padding: 10px 16px; border-radius: 999px; display: none; }
+  .gf-tilt.show { display: block; }
+  /* Prototype-only editor (?edit=1) proving the names and date are live. */
+  .gf-edit { position: absolute; top: 12px; left: 12px; z-index: 2; display: none; gap: 6px; padding: 10px; background: rgba(0,0,0,.6); border-radius: 8px; color: #eee; font: 13px system-ui, sans-serif; }
+  .gf-edit.show { display: grid; }
+  .gf-edit input { font: inherit; padding: 4px 6px; }
+</style>
+</head>
+<body>
+<section class="gf-hero" id="hero" data-names="Aisha &amp; Michael" data-date="2027-06-12">
+  <canvas class="gf-canvas" aria-hidden="true"></canvas>
+  <h1 class="gf-text"><span data-out="names"></span>, <span data-out="date"></span></h1>
+  <div class="gf-fallback" aria-hidden="true"><b data-out="initials"></b><span data-out="names"></span><small data-out="date"></small></div>
+  <button class="gf-tilt" type="button">Tilt to see the foil shine</button>
+  <form class="gf-edit" onsubmit="return false">
+    <label>Names <input name="names"></label>
+    <label>Date <input name="date" type="date"></label>
+  </form>
+</section>
+<script src="vendor/gsap.min.js"></script>
+<script type="module" src="gold-foil.js"></script>
+</body>
+</html>
