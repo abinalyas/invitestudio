@@ -27,29 +27,59 @@
   ],
   "contrast": [
     [
+      "#1d2a3a",
+      "#b4ccd6",
+      "navy text on the icy room"
+    ],
+    [
+      "#3b4d5c",
+      "#b4ccd6",
+      "muted text on the icy room"
+    ],
+    [
+      "#3b4d5c",
+      "#d7e7ed",
+      "muted text on the top of the room"
+    ],
+    [
+      "#1d2a3a",
+      "#fbf7ef",
+      "navy on the control pill"
+    ],
+    [
+      "#f4eee3",
+      "#1d2a3a",
+      "open button"
+    ],
+    [
+      "#2a1a10",
+      "#c87046",
+      "dark on terracotta cloth"
+    ],
+    [
+      "#1d2a3a",
+      "#9fc3d4",
+      "navy on sky cloth"
+    ],
+    [
+      "#f6ead3",
+      "#25324a",
+      "cream on navy cloth"
+    ],
+    [
+      "#2a1a10",
+      "#e07a63",
+      "dark on coral cloth"
+    ],
+    [
+      "#2a1a10",
+      "#d9a441",
+      "dark on mustard cloth"
+    ],
+    [
+      "#f4eee3",
       "#221d18",
-      "#f4eee3",
-      "ink on paper"
-    ],
-    [
-      "#5e564d",
-      "#f4eee3",
-      "muted on paper"
-    ],
-    [
-      "#98471f",
-      "#f4eee3",
-      "terracotta text on paper"
-    ],
-    [
-      "#5e564d",
-      "#ece4d5",
-      "muted on paper shade"
-    ],
-    [
-      "#98471f",
-      "#ece4d5",
-      "terracotta text on paper shade"
+      "cream on ink cloth"
     ],
     [
       "#221d18",
@@ -67,39 +97,9 @@
       "terracotta text on page"
     ],
     [
-      "#f6ead3",
-      "#2e4a3b",
-      "cream on forest cloth"
-    ],
-    [
-      "#f6ead3",
-      "#25324a",
-      "cream on navy cloth"
-    ],
-    [
-      "#f6ead3",
-      "#6b2a2c",
-      "cream on oxblood cloth"
-    ],
-    [
-      "#2a1a10",
-      "#c87046",
-      "dark on terracotta cloth"
-    ],
-    [
-      "#2a1a10",
-      "#c49743",
-      "dark on ochre cloth"
-    ],
-    [
-      "#221d18",
-      "#e4d5b8",
-      "ink on linen cloth"
-    ],
-    [
-      "#f6ead3",
-      "#4a5461",
-      "cream on slate cloth"
+      "#5e564d",
+      "#f8f3e9",
+      "muted on verso"
     ],
     [
       "#f4eee3",
@@ -107,19 +107,19 @@
       "reply button"
     ],
     [
-      "#cfc4b4",
-      "#221d18",
-      "muted on colophon"
+      "#98471f",
+      "#efe4d0",
+      "terracotta on endpaper"
     ],
     [
-      "#e8cf9b",
       "#221d18",
-      "gold on colophon"
+      "#fbf7ef",
+      "ink on ex libris"
     ]
   ],
   "thumbnail": {
-    "phone": ".bs-masthead,.bs-countdown-wrap{display:none!important}",
-    "wide": ".bs-masthead,.bs-hero-top,.bs-rule,.bs-hero-grid,.bs-shelf-hint,.bs-countdown-wrap,.bs-vol-title,.bs-vol-no{display:none!important}.tpl-bs>*:not(.bs-hero){display:none!important}.bs-hero{min-height:275px!important;height:275px!important;padding:30px 22px 0!important}.bs-shelf{margin-top:0!important}.bs-shelf-row{height:226px!important}"
+    "phone": ".bs-dots{visibility:hidden!important}",
+    "wide": ".bs-top,.bs-bar{display:none!important}.tpl-bs [data-shelf-ready]{--stage-h:275px!important;--top-h:0px!important;--bar-h:0px!important;--floor:18px!important;--ph:250px!important}"
   },
   "example": {
     "story": "It started with a conversation that neither of us wanted to end. Since then every chapter has been better than the last.\n\nNow, with the people we love around us, we are ready to begin the next one together.",
@@ -137,7 +137,7 @@
   },
   "copy": {
     "hero_kicker": {
-      "label": "Line above the names",
+      "label": "Top left: line under the names",
       "default": "A small library of our love",
       "max": 40,
       "section": "home"
@@ -146,12 +146,6 @@
       "label": "Line beside the names",
       "default": "invite you to take a book from the shelf",
       "max": 60,
-      "section": "home"
-    },
-    "shelf_hint": {
-      "label": "Shelf: hint above the books",
-      "default": "Choose a volume to begin",
-      "max": 30,
       "section": "home"
     },
     "meta_date": {
@@ -167,40 +161,28 @@
       "section": "home"
     },
     "nav_letter": {
-      "label": "Menu and spine: letter",
+      "label": "Letter book: title",
       "default": "A letter",
       "max": 16,
       "section": "home"
     },
     "nav_story": {
-      "label": "Menu and spine: story",
+      "label": "Story book: title",
       "default": "Our story",
       "max": 16,
       "section": "story"
     },
-    "nav_events": {
-      "label": "Menu and spine: events",
-      "default": "The days",
-      "max": 16,
-      "section": "functions"
-    },
     "nav_gallery": {
-      "label": "Menu and spine: gallery",
-      "default": "Pictures",
+      "label": "Pictures book: title",
+      "default": "Our pictures",
       "max": 16,
       "section": "gallery"
     },
     "nav_rsvp": {
-      "label": "Menu and spine: reply",
-      "default": "Reply",
+      "label": "Reply book: title",
+      "default": "Kindly reply",
       "max": 16,
       "section": "rsvp"
-    },
-    "volume": {
-      "label": "Word before each volume number",
-      "default": "Volume",
-      "max": 12,
-      "section": "home"
     },
     "countdown_kicker": {
       "label": "Countdown: line above",
@@ -209,21 +191,15 @@
       "section": "home"
     },
     "open_book": {
-      "label": "Button on each cover",
-      "default": "Open the book",
-      "max": 24,
-      "section": "home"
-    },
-    "end_line": {
-      "label": "Last page of each book",
-      "default": "The end of this volume",
-      "max": 30,
+      "label": "Button: open the chosen book",
+      "default": "Open",
+      "max": 12,
       "section": "home"
     },
     "close_book": {
-      "label": "Button on the last page",
-      "default": "Close the book",
-      "max": 24,
+      "label": "Button: put the book back",
+      "default": "Close",
+      "max": 12,
       "section": "home"
     },
     "letter_kicker": {
@@ -262,18 +238,6 @@
       "max": 30,
       "section": "story"
     },
-    "events_kicker": {
-      "label": "Events: small heading",
-      "default": "Pages we would love to share",
-      "max": 40,
-      "section": "functions"
-    },
-    "events_title": {
-      "label": "Events: heading",
-      "default": "The *days*",
-      "max": 30,
-      "section": "functions"
-    },
     "chapter": {
       "label": "Events: word before each number",
       "default": "Chapter",
@@ -291,18 +255,6 @@
       "default": "Directions",
       "max": 24,
       "section": "functions"
-    },
-    "gallery_kicker": {
-      "label": "Gallery: small heading",
-      "default": "Pressed between the pages",
-      "max": 40,
-      "section": "gallery"
-    },
-    "gallery_title": {
-      "label": "Gallery: heading",
-      "default": "Our *pictures*",
-      "max": 30,
-      "section": "gallery"
     },
     "plate": {
       "label": "Gallery: word before each number",
@@ -341,20 +293,68 @@
       "section": "rsvp"
     },
     "footer_wish": {
-      "label": "Closing: line",
+      "label": "Reply book: closing line",
       "default": "Thank you for reading *our story*",
       "max": 40,
       "section": "home"
     },
-    "footer_top": {
-      "label": "Closing: back to top",
-      "default": "Back to the shelf",
+    "colophon": {
+      "label": "Reply book: small print",
+      "default": "Bound by hand, with love",
+      "max": 40,
+      "section": "home"
+    },
+    "edition": {
+      "label": "Top right: edition line",
+      "default": "First edition",
       "max": 24,
       "section": "home"
     },
-    "colophon": {
-      "label": "Closing: small print",
-      "default": "Bound by hand, with love",
+    "vol_invitation": {
+      "label": "First book: title",
+      "default": "The invitation",
+      "max": 24,
+      "section": "home"
+    },
+    "desc_invitation": {
+      "label": "First book: line under the title",
+      "default": "Our names, the date and the place",
+      "max": 60,
+      "section": "home"
+    },
+    "desc_letter": {
+      "label": "Letter book: line under the title",
+      "default": "A few words before you begin",
+      "max": 60,
+      "section": "home"
+    },
+    "desc_story": {
+      "label": "Story book: line under the title",
+      "default": "How we found each other, chapter by chapter",
+      "max": 60,
+      "section": "story"
+    },
+    "desc_gallery": {
+      "label": "Pictures book: line under the title",
+      "default": "Moments pressed between the pages",
+      "max": 60,
+      "section": "gallery"
+    },
+    "desc_rsvp": {
+      "label": "Reply book: line under the title",
+      "default": "Sign the card and tell us you are coming",
+      "max": 60,
+      "section": "rsvp"
+    },
+    "add_event": {
+      "label": "Editor: empty slot for one more event",
+      "default": "One more event",
+      "max": 30,
+      "section": "functions"
+    },
+    "controls_hint": {
+      "label": "Bottom right: how to move",
+      "default": "Wheel · Arrows · Select",
       "max": 40,
       "section": "home"
     }
