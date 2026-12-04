@@ -718,7 +718,9 @@
     }, { passive: true });
     el.addEventListener("pointerup", function (e) { if (drag && e.pointerId === drag.id) dragEnd(e, false); });
     el.addEventListener("pointercancel", function (e) { if (drag && e.pointerId === drag.id) dragEnd(e, true); });
-    el.addEventListener("lostpointercapture", function (e) { if (drag && drag.leaf && e.pointerId === drag.id) dragEnd(e, false); });
+    // Only the book's own loss of the pointer ends a drag: taking it over from the page under a finger fires the same event
+    // there first, and that one bubbles up to the book.
+    el.addEventListener("lostpointercapture", function (e) { if (e.target === el && drag && drag.leaf && e.pointerId === drag.id) dragEnd(e, false); });
     el.addEventListener("keydown", function (e) {
       var t = e.target;
       if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;

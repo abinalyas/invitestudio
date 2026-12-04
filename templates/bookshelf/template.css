@@ -63,7 +63,7 @@ em{font-family:var(--voice);font-style:italic;font-weight:500;letter-spacing:-.0
 /* ---------- a book ---------- */
 .book{--pw:min(80cqw,360px);--ph:calc(var(--pw) * 1.42);position:relative;width:var(--pw);touch-action:pan-y}
 .leaves{position:relative;display:grid;gap:16px;counter-reset:pg}
-.leaf{position:relative;display:flex;height:var(--ph)}
+.leaf{position:relative;display:flex;height:var(--ph);container:leaf / size}
 .face{position:relative;flex:1 1 auto;width:100%;min-width:0;height:100%}
 .face.back{display:none}
 
@@ -95,7 +95,7 @@ em{font-family:var(--voice);font-style:italic;font-weight:500;letter-spacing:-.0
 .page-link{display:inline-flex;align-items:center;gap:6px;min-height:44px;align-self:flex-start;font:600 .62rem/1 var(--sans);letter-spacing:.18em;color:#98471f;border-bottom:1px solid rgba(152,71,31,.35)}
 .page-link svg{width:14px;height:14px}
 
-.hero-page{container-type:inline-size;justify-content:center;gap:20px}
+.hero-page{container-type:inline-size;justify-content:safe center;gap:20px}
 .hero-page h1{font:400 min(19cqw,calc(150cqw / var(--nl,8)))/.92 var(--serif);letter-spacing:-.055em;color:#221d18}
 .hero-page h1[data-long]{font-size:min(15cqw,calc(150cqw / var(--nl,8)))}
 .hero-page h1 .first,.hero-page h1 .second{display:block}
@@ -108,7 +108,7 @@ em{font-family:var(--voice);font-style:italic;font-weight:500;letter-spacing:-.0
 .hero-meta dd{font:400 .88rem/1.5 var(--serif);letter-spacing:-.01em}
 .meta-place{display:block;color:#5e564d;font-size:.8rem}
 
-.count-page{align-items:center;justify-content:center;gap:20px;text-align:center}
+.count-page{align-items:center;justify-content:safe center;gap:20px;text-align:center}
 .count-kicker{font:italic 400 1.4rem/1.3 var(--voice);color:#5e564d;max-width:16ch}
 .countdown{display:grid;grid-template-columns:repeat(2,1fr);width:100%;max-width:260px;border-top:1px solid rgba(34,29,24,.2);border-bottom:1px solid rgba(34,29,24,.2)}
 .countdown div{display:grid;gap:6px;padding:16px 4px}
@@ -190,7 +190,7 @@ em{font-family:var(--voice);font-style:italic;font-weight:500;letter-spacing:-.0
 .info{display:none}
 
 /* ---------- the shelf, once the platform's data-shelf widget is ready: one screen, the books move sideways ---------- */
-[data-shelf-ready]{--top-h:78px;--bar-h:150px;--plank:44px;--stage-h:max(560px,var(--frame-h,760px));--floor:calc(var(--bar-h) + var(--plank));--ph:calc(var(--stage-h) - var(--top-h) - var(--floor) - 22px);--pw:min(84cqw,calc(var(--ph) * .68));
+[data-shelf-ready]{--top-h:78px;--bar-h:150px;--plank:44px;--stage-h:max(440px,var(--frame-h,760px));--floor:calc(var(--bar-h) + var(--plank));--ph:calc(var(--stage-h) - var(--top-h) - var(--floor) - 22px);--pw:min(84cqw,calc(var(--ph) * .68));
   --s-a:.6;--s-s:.54;--gap:calc(var(--pw) * .62);
   height:var(--stage-h);overflow:clip;touch-action:pan-y}
 [data-shelf-ready] .row{position:absolute;inset:0;display:block;overflow:visible;padding:0;scroll-snap-type:none}
@@ -260,6 +260,32 @@ em{font-family:var(--voice);font-style:italic;font-weight:500;letter-spacing:-.0
 .stage~[data-sound-bar] [data-sound-toggle]{bottom:calc(var(--frame-h,760px) - 62px);right:16px}
 @keyframes bs-in{from{opacity:0;transform:translateX(24px)}to{opacity:1;transform:none}}
 
+/* on a phone, the open book takes the room the shelf and the caption's second line leave free */
+@container (max-width:759px){
+  [data-shelf-ready][data-reading]{--bar-h:112px;--ph:calc(var(--stage-h) - 70px - var(--bar-h) - 26px);--pw:min(88cqw,calc(var(--ph) * .7))}
+  [data-reading] .cap-desc{display:none}
+}
+/* a short page sets its words smaller and closer, so the page holds them (what is left scrolls) */
+@container leaf (max-height:500px){
+  .page{padding:24px 20px 36px}
+  .running{padding-bottom:10px;margin-bottom:14px}
+  .page-title{font-size:1.65rem}
+  .hero-page{gap:12px}
+  .hero-page h1,.hero-page h1[data-long]{font-size:min(15cqw,calc(128cqw / var(--nl,8)))}
+  .hero-line{font-size:1.02rem}
+  .hero-meta{gap:6px;padding-top:10px}
+  .hero-meta div{grid-template-columns:64px 1fr;gap:8px}
+  .hero-meta dd{font-size:.8rem;line-height:1.4}
+  .meta-place{font-size:.74rem}
+  .count-page{gap:12px}
+  .count-kicker{font-size:1.1rem}
+  .countdown strong{font-size:1.85rem}
+  .countdown div{padding:10px 4px}
+  .letter-page .page-title{margin-bottom:12px}
+  .letter-note,.story-page p{font-size:1.04rem;line-height:1.5}
+  .letter-sign{margin-top:14px;font-size:1rem}
+  .page-no{bottom:10px;font-size:.8rem}
+}
 @container (min-width:760px){
   .top{padding:30px 4cqw 0}
   .top-names{font-size:1.9rem}
@@ -328,7 +354,7 @@ em{font-family:var(--voice);font-style:italic;font-weight:500;letter-spacing:-.0
 [data-book-ready] .leaf[data-dragging] .front:after{opacity:1;transition:none;background:linear-gradient(90deg,rgba(255,250,240,0) 0,rgba(255,250,240,calc(var(--lift,0) * .35)) 9%,rgba(40,22,10,0) 30%,rgba(40,22,10,calc(var(--lift,0) * .3)) 100%)}
 [data-book-ready] .leaf[data-dragging] .back:after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;background:linear-gradient(270deg,rgba(40,22,10,calc(var(--lift,0) * .12)) 0,rgba(40,22,10,0) 35%,rgba(40,22,10,calc(var(--lift,0) * .28)) 100%)}
 [data-book-dragging],[data-book-dragging] *{user-select:none;-webkit-user-select:none}
-[data-reading] .item[data-opened] .book{touch-action:none;user-select:none;-webkit-user-select:none}
+[data-reading] .item[data-opened] .book{touch-action:pan-y;user-select:none;-webkit-user-select:none}
 [data-reading] .item[data-opened] .book [data-edit]{user-select:text;-webkit-user-select:text}
 [data-book-state="open"] .item[data-opened] [data-book-ready] .leaf:not([inert]),[data-book-state="open"] .item[data-opened] [data-book-ready] .leaf[data-turned]{cursor:grab}
 [data-book-dragging] .leaf{cursor:grabbing!important}

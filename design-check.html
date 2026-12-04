@@ -37,6 +37,18 @@ body{margin:0;background:#f4eee3;font:14px/1.5 system-ui,sans-serif}
       project.sections = ['hero', 'welcome', 'story', 'functions', 'gallery', 'rsvp'].map(function (s) { return { id: s, visible: hide.indexOf(s) < 0 }; });
       out.innerHTML = window.renderPackagedTemplate(project, t, { sample: true, showcase: photos, sound: true, intro: 'play' });
       window.hydratePackagedTemplates(out);
+      // The design is drawn to the height of the screen; this page's own bar above it takes some of that, so the design is
+      // given what is left, whenever the platform sizes it again.
+      var root = out.querySelector('[data-packaged-template]'), bar = document.querySelector('.dc-bar');
+      if (root) {
+        var fit = function () {
+          var want = Math.max(320, window.innerHeight - bar.offsetHeight) + 'px';
+          if (root.style.getPropertyValue('--frame-h') !== want) root.style.setProperty('--frame-h', want);
+        };
+        new MutationObserver(fit).observe(root, { attributes: true, attributeFilter: ['style'] });
+        window.addEventListener('resize', fit);
+        fit();
+      }
     })
     .catch(function (err) { out.innerHTML = ''; var p = document.createElement('p'); p.className = 'dc-note'; p.textContent = err.message; out.appendChild(p); });
 })();
