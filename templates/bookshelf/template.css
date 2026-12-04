@@ -322,6 +322,21 @@ em{font-family:var(--voice);font-style:italic;font-weight:500;letter-spacing:-.0
 [data-book-ready] .front:after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(90deg,rgba(40,22,10,0) 40%,rgba(40,22,10,.22));opacity:0;transition:opacity .5s ease;pointer-events:none}
 [data-book-ready] .leaf[data-moving] .front:after{opacity:1}
 [data-book-instant] .leaf,[data-book-instant] .leaves{transition:none!important}
+/* a page taken by the hand (data-dragging): it follows the pointer about the spine, the corner it was taken by leading a little,
+   and the paper darkens towards its free edge as it lifts, with a bright fold near the spine, as a curving sheet would */
+[data-book-ready] .leaf[data-dragging]{z-index:450;transition:none;transform:perspective(2400px) translateZ(calc(var(--z,1) * .4px + 1px)) rotateY(var(--drag-a,0deg)) skewY(calc(var(--grab,0) * var(--lift,0) * -5deg))}
+[data-book-ready] .leaf[data-dragging] .front:after{opacity:1;transition:none;background:linear-gradient(90deg,rgba(255,250,240,0) 0,rgba(255,250,240,calc(var(--lift,0) * .35)) 9%,rgba(40,22,10,0) 30%,rgba(40,22,10,calc(var(--lift,0) * .3)) 100%)}
+[data-book-ready] .leaf[data-dragging] .back:after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;background:linear-gradient(270deg,rgba(40,22,10,calc(var(--lift,0) * .12)) 0,rgba(40,22,10,0) 35%,rgba(40,22,10,calc(var(--lift,0) * .28)) 100%)}
+[data-book-dragging],[data-book-dragging] *{user-select:none;-webkit-user-select:none}
+[data-reading] .item[data-opened] .book{touch-action:none;user-select:none;-webkit-user-select:none}
+[data-reading] .item[data-opened] .book [data-edit]{user-select:text;-webkit-user-select:text}
+[data-book-state="open"] .item[data-opened] [data-book-ready] .leaf:not([inert]),[data-book-state="open"] .item[data-opened] [data-book-ready] .leaf[data-turned]{cursor:grab}
+[data-book-dragging] .leaf{cursor:grabbing!important}
+/* on a screen with a mouse, the page under it lifts a little at its edge, to show it can be taken */
+@media(hover:hover){
+  [data-book-state="open"] .item[data-opened] [data-book-ready]:not([data-book-dragging]) .leaf:not([inert]):not([data-turned]):not([data-moving]):hover{transform:perspective(2400px) translateZ(calc(var(--z,1) * .4px)) rotateY(-7deg);transition:transform .45s var(--ease),z-index 0s}
+  [data-book-state="closed"] .item[data-opened] [data-book-ready]:not([data-book-dragging]) .leaf:not([inert]):not([data-turned]):not([data-moving]):hover{transform:perspective(2400px) translateZ(calc(var(--z,1) * .4px)) rotateY(-12deg);transition:transform .45s var(--ease),z-index 0s}
+}
 [data-book-ready]:not([data-open]) .leaves:after{content:"";position:absolute;top:4px;bottom:3px;right:-11px;width:11px;z-index:0;border-radius:0 3px 3px 0;background:linear-gradient(180deg,rgba(0,0,0,.06),rgba(0,0,0,0) 20%,rgba(0,0,0,.1)),repeating-linear-gradient(90deg,#ddd3c0 0 1px,#f7f1e4 1px 2px);box-shadow:3px 1px 0 var(--c),3px 1px 0 1px rgba(0,0,0,.25)}
 [data-book-ready][data-open] .leaves:after{content:"";position:absolute;top:5px;bottom:5px;right:-5px;width:5px;z-index:0;border-radius:0 3px 3px 0;background:repeating-linear-gradient(90deg,#e7dfcf 0 1px,#fbf7ef 1px 2px)}
 

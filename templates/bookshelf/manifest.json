@@ -477,7 +477,7 @@
     },
     "info_hint": {
       "label": "Open book: how to turn the pages",
-      "default": "Arrows or swipe to turn",
+      "default": "Drag a page or use the arrows",
       "max": 40,
       "section": "home"
     },

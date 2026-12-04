@@ -650,17 +650,75 @@
     el.setAttribute("data-book-ready", "");
     var saved = bookMemory[bookKey(el)];
     bookShow(el, typeof saved === "number" ? saved : 0, "instant");
-    // A sideways swipe turns the page (the book leaves up-and-down scrolling to the page: touch-action: pan-y).
-    var from = null;
+    // The page follows the hand: a sideways drag lifts the leaf at its edge (the cover too, while the book is closed) and turns
+    // it about the spine, its free edge kept under the pointer; let go past halfway, or with a flick, and it turns, otherwise it
+    // falls back. While dragged the leaf carries data-dragging and --drag-a (the angle, 0 to -180deg), --lift (0 to 1, how far it
+    // stands off the page) and --grab (-1 at the top edge to 1 at the bottom, where it was taken), for the template to bend and light it.
+    var drag = null;
     var held = function () { var s = el.closest("[data-shelf]"); return Boolean(s && s.hasAttribute("data-shelf-ready") && !s.hasAttribute("data-reading")); };
-    el.addEventListener("pointerdown", function (e) { from = e.pointerType === "mouse" || held() ? null : { x: e.clientX, y: e.clientY }; }, { passive: true });
-    el.addEventListener("pointercancel", function () { from = null; });
-    el.addEventListener("pointerup", function (e) {
-      if (!from) return;
-      var dx = e.clientX - from.x, dy = e.clientY - from.y;
-      from = null;
-      if (Math.abs(dx) > 46 && Math.abs(dx) > Math.abs(dy) * 1.4) { el._bookSwiped = Date.now(); bookTurn(el, dx < 0 ? 1 : -1); }
+    var dragSet = function (e) {
+      var r = Math.max(-1, Math.min(1, (e.clientX - drag.spine) / drag.w)), a = -Math.acos(r) * 180 / Math.PI;
+      drag.a = a;
+      drag.leaf.style.setProperty("--drag-a", a.toFixed(2) + "deg");
+      drag.leaf.style.setProperty("--lift", Math.sin(-a * Math.PI / 180).toFixed(3));
+    };
+    var dragEnd = function (e, cancel) {
+      if (!drag) return;
+      var d = drag; drag = null;
+      if (!d.leaf) return;
+      var now = Date.now(), v = now - d.lt > 120 ? 0 : d.vx || 0, page = parseInt(el.getAttribute("data-page"), 10) || 0;
+      var done = !cancel && (d.fwd ? (d.a < -90 || v < -0.45) && v < 0.45 : (d.a > -90 || v > 0.45) && v > -0.45);
+      d.leaf.removeAttribute("data-dragging");
+      el.removeAttribute("data-book-dragging");
+      ["--drag-a", "--lift", "--grab"].forEach(function (k) { d.leaf.style.removeProperty(k); });
+      el._bookSwiped = now;
+      bookShow(el, done ? page + (d.fwd ? 1 : -1) : page, "touch");
+    };
+    // The page turned to the left is inert (hidden from keys and readers on one-page screens), so a press on it lands on what is
+    // behind the book: the press is taken on the shelf (or the book) and kept when it falls within the book.
+    var host = el.closest("[data-shelf]") || el;
+    host.addEventListener("pointerdown", function (e) {
+      drag = null;
+      if (held() || (e.pointerType === "mouse" && e.button !== 0)) return;
+      var t = e.target;
+      if (t && t.closest && t.closest("[data-edit],[data-photo-add],a,button,input,textarea,select")) return;
+      if (host !== el) {
+        var item = el.closest("[data-shelf-item]");
+        if (item && !item.hasAttribute("data-opened")) return;
+        if (!el.contains(t)) {
+          var r = el.getBoundingClientRect();
+          if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) return;
+          if (item && t && t.closest && t.closest("[data-shelf-item]") === item) return;
+        }
+      }
+      drag = { x: e.clientX, y: e.clientY, id: e.pointerId, leaf: null, lx: e.clientX, lt: Date.now(), vx: 0 };
+      // A mouse press on the book would otherwise start selecting text as it drags.
+      if (e.pointerType === "mouse" && e.cancelable) e.preventDefault();
     });
+    el.addEventListener("pointermove", function (e) {
+      if (!drag || e.pointerId !== drag.id) return;
+      var dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+      if (!drag.leaf) {
+        if (Math.abs(dx) < 8) { if (Math.abs(dy) > 14) drag = null; return; }
+        if (Math.abs(dx) < Math.abs(dy) * 1.2) { drag = null; return; }
+        var leaves = bookLeaves(el), n = leaves.length, page = parseInt(el.getAttribute("data-page"), 10) || 0, fwd = dx < 0;
+        if (fwd ? page >= n - 1 : page <= 0) { drag = null; return; }
+        var leaf = leaves[fwd ? page : page - 1], box = leaf.parentNode.getBoundingClientRect();
+        drag.leaf = leaf; drag.fwd = fwd; drag.spine = box.left; drag.w = box.width || leaf.offsetWidth || 1;
+        leaf.style.setProperty("--grab", Math.max(-1, Math.min(1, ((drag.y - box.top) / (box.height || 1) - 0.5) * 2)).toFixed(3));
+        dragSet(e);
+        leaf.setAttribute("data-dragging", "");
+        el.setAttribute("data-book-dragging", "");
+        try { el.setPointerCapture(e.pointerId); } catch (err) { /* the drag still works while the pointer stays on the book */ }
+        rustle();
+      }
+      var now = Date.now(), dt = now - drag.lt;
+      if (dt > 0) { drag.vx = drag.vx * 0.4 + ((e.clientX - drag.lx) / dt) * 0.6; drag.lx = e.clientX; drag.lt = now; }
+      dragSet(e);
+    }, { passive: true });
+    el.addEventListener("pointerup", function (e) { if (drag && e.pointerId === drag.id) dragEnd(e, false); });
+    el.addEventListener("pointercancel", function (e) { if (drag && e.pointerId === drag.id) dragEnd(e, true); });
+    el.addEventListener("lostpointercapture", function (e) { if (drag && drag.leaf && e.pointerId === drag.id) dragEnd(e, false); });
     el.addEventListener("keydown", function (e) {
       var t = e.target;
       if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
@@ -929,7 +987,8 @@
     if (shelfOf && shelfOf.hasAttribute("data-reading") && shelfItem.hasAttribute("data-opened") && shelfOf.getAttribute("data-book-state") === "closed") {
       // The closed book beside its details opens on a tap.
       if (closest(path, function (n) { return n.hasAttribute("data-edit") || n.hasAttribute("data-photo-add") || n.tagName === "A" || n.tagName === "BUTTON"; })) return;
-      if (closest(path, function (n) { return n.hasAttribute("data-book"); })) { shelfCover(shelfOf); return; }
+      var tapped = closest(path, function (n) { return n.hasAttribute("data-book"); });
+      if (tapped) { if (!(tapped._bookSwiped && Date.now() - tapped._bookSwiped < 400)) shelfCover(shelfOf); return; }
     }
     var turner = closest(path, function (n) { return n.hasAttribute("data-book-next") || n.hasAttribute("data-book-prev") || n.hasAttribute("data-book-close"); });
     if (turner) {
