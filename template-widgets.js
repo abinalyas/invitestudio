@@ -40,6 +40,16 @@
  *                           data-scratch-armed is set, so a template can show a button and hide what follows. Without
  *                           canvas support the date is simply shown. data-scratched in the markup skips the foil.
  *                           data-scratch-foil="night" paints a dark bronze foil instead of the bright gold one.
+ *   data-book="name"        a book whose leaves ([data-book-leaf], the first is the cover) turn like pages. The platform stacks the
+ *                           leaves, sets data-page (the leaf on top, 0 = closed) and data-open on the book, data-turned on every
+ *                           leaf before it, data-moving on a leaf while it turns, and --z (its stacking order). [data-book-next],
+ *                           [data-book-prev] and [data-book-close] turn it (a leaf marked data-book-next opens on a tap, unless the
+ *                           tap is on text being edited); a sideways swipe and the arrow keys do too. [data-book-count] shows
+ *                           "2 / 5". Leaves that are not on top are inert, so only the open page can be read or focused. A soft
+ *                           paper rustle plays on a turn (not when the guest turned the music off, nor under reduced motion).
+ *                           The page a book is open at is kept while the editor redraws the invitation. Without this script
+ *                           every leaf simply shows, one after another.
+ *   data-book-pull="name"   on a data-scroll-to link: scrolls to the book and opens it.
  * Clicks are handled once on the document (composedPath reaches inside the editor's shadow root), so
  * scrolling stays inside the editor's device frame and never changes the page address.
  * hydratePackagedTemplates(node) is called after markup is drawn into a shadow root.
@@ -565,6 +575,83 @@
     });
   });
 
+  /* ---------- books whose pages turn (data-book) ---------- */
+  var bookMemory = {}, rustleCtx = null;
+  function bookKey(el) {
+    var root = el.closest("[data-packaged-template]");
+    return (root ? root.getAttribute("data-packaged-template") : "") + ":" + (el.getAttribute("data-book") || "");
+  }
+  function bookLeaves(el) {
+    return Array.prototype.filter.call(el.querySelectorAll("[data-book-leaf]"), function (leaf) { return leaf.closest("[data-book]") === el; });
+  }
+  // A soft rustle of paper, made in the browser (white noise through a band-pass filter, swelling and fading). Decoration only.
+  function rustle() {
+    if (reduce() || soundOff()) return;
+    try {
+      var Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return;
+      if (!rustleCtx) rustleCtx = new Ctx();
+      if (rustleCtx.state === "suspended") rustleCtx.resume();
+      var ctx = rustleCtx, len = Math.floor(ctx.sampleRate * 0.5), buf = ctx.createBuffer(1, len, ctx.sampleRate), data = buf.getChannelData(0);
+      for (var i = 0; i < len; i++) { var t = i / len; data[i] = (Math.random() * 2 - 1) * Math.pow(Math.sin(Math.PI * Math.pow(t, 0.7)), 2) * (0.55 + 0.45 * Math.random()); }
+      var src = ctx.createBufferSource(), band = ctx.createBiquadFilter(), gain = ctx.createGain();
+      band.type = "bandpass"; band.frequency.setValueAtTime(1800, ctx.currentTime); band.frequency.linearRampToValueAtTime(3600, ctx.currentTime + 0.45); band.Q.value = 0.6;
+      gain.gain.value = 0.06;
+      src.buffer = buf; src.connect(band); band.connect(gain); gain.connect(ctx.destination);
+      src.start();
+    } catch (e) { /* the sound is decoration; the page still turns */ }
+  }
+  function bookShow(el, page, how) {
+    var leaves = bookLeaves(el), n = leaves.length;
+    if (!n) return;
+    page = Math.max(0, Math.min(n - 1, page | 0));
+    var before = parseInt(el.getAttribute("data-page"), 10), instant = how === "instant" || reduce();
+    if (instant) el.setAttribute("data-book-instant", "");
+    el.setAttribute("data-page", String(page));
+    if (page > 0) el.setAttribute("data-open", ""); else el.removeAttribute("data-open");
+    leaves.forEach(function (leaf, i) {
+      var turned = i < page, wasTurned = leaf.hasAttribute("data-turned");
+      if (turned) leaf.setAttribute("data-turned", ""); else leaf.removeAttribute("data-turned");
+      // Unturned leaves: the first on top. Turned leaves: the last one turned on top.
+      leaf.style.setProperty("--z", String(turned ? i + 1 : n * 2 - i));
+      if (!instant && turned !== wasTurned) {
+        leaf.setAttribute("data-moving", "");
+        window.clearTimeout(leaf._bookTimer);
+        leaf._bookTimer = window.setTimeout(function () { leaf.removeAttribute("data-moving"); }, 1100);
+      }
+      if (i === page) { leaf.removeAttribute("inert"); leaf.removeAttribute("aria-hidden"); }
+      else { leaf.setAttribute("inert", ""); leaf.setAttribute("aria-hidden", "true"); }
+    });
+    Array.prototype.forEach.call(el.querySelectorAll("[data-book-count]"), function (c) { c.textContent = page > 0 ? page + " / " + (n - 1) : ""; });
+    Array.prototype.forEach.call(el.querySelectorAll("[data-book-prev]"), function (b) { if (b.tagName === "BUTTON") b.disabled = page === 0; });
+    Array.prototype.forEach.call(el.querySelectorAll("[data-book-next]"), function (b) { if (b.tagName === "BUTTON") b.disabled = page === n - 1; });
+    bookMemory[bookKey(el)] = page;
+    if (instant) window.requestAnimationFrame(function () { window.requestAnimationFrame(function () { el.removeAttribute("data-book-instant"); }); });
+    if (how === "touch" && !isNaN(before) && before !== page) rustle();
+  }
+  function bookTurn(el, by) { bookShow(el, (parseInt(el.getAttribute("data-page"), 10) || 0) + by, "touch"); }
+  function setupBook(el) {
+    el.setAttribute("data-book-ready", "");
+    var saved = bookMemory[bookKey(el)];
+    bookShow(el, typeof saved === "number" ? saved : 0, "instant");
+    // A sideways swipe turns the page (the book leaves up-and-down scrolling to the page: touch-action: pan-y).
+    var from = null;
+    el.addEventListener("pointerdown", function (e) { from = e.pointerType === "mouse" ? null : { x: e.clientX, y: e.clientY }; }, { passive: true });
+    el.addEventListener("pointercancel", function () { from = null; });
+    el.addEventListener("pointerup", function (e) {
+      if (!from) return;
+      var dx = e.clientX - from.x, dy = e.clientY - from.y;
+      from = null;
+      if (Math.abs(dx) > 46 && Math.abs(dx) > Math.abs(dy) * 1.4) { el._bookSwiped = Date.now(); bookTurn(el, dx < 0 ? 1 : -1); }
+    });
+    el.addEventListener("keydown", function (e) {
+      var t = e.target;
+      if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
+      if (e.key === "ArrowRight") { e.preventDefault(); bookTurn(el, 1); }
+      else if (e.key === "ArrowLeft") { e.preventDefault(); bookTurn(el, -1); }
+    });
+  }
+
   /* ---------- the visible frame (--frame-h) ---------- */
   var framed = new Set();
   function sizeFrame(root) { var f = scroller(root); root.style.setProperty("--frame-h", (f ? f.clientHeight : window.innerHeight) + "px"); }
@@ -603,6 +690,7 @@
     Array.prototype.forEach.call(scope.querySelectorAll("[data-scratch]:not([data-scratch-ready])"), setupScratch);
     Array.prototype.forEach.call(scope.querySelectorAll("video[data-film]:not([data-film-ready])"), setupFilm);
     Array.prototype.forEach.call(scope.querySelectorAll("[data-tap]:not([data-tap-ready])"), setupTap);
+    Array.prototype.forEach.call(scope.querySelectorAll("[data-book]:not([data-book-ready])"), setupBook);
     Array.prototype.forEach.call(scope.querySelectorAll("[data-sound-toggle]"), function (b) { soundButtons.add(b); });
     soundSync();
     arm(scope);
@@ -663,6 +751,19 @@
       if (tapper) tapOnce(tapper);
       return;
     }
+    var turner = closest(path, function (n) { return n.hasAttribute("data-book-next") || n.hasAttribute("data-book-prev") || n.hasAttribute("data-book-close"); });
+    if (turner) {
+      var book = closest(path, function (n) { return n.hasAttribute("data-book"); });
+      if (!book || !book.hasAttribute("data-book-ready")) return;
+      // A leaf that opens on a tap does not turn when the tap is on text being edited, on a link or another button, or ends a swipe.
+      if (turner.hasAttribute("data-book-leaf")) {
+        if (book._bookSwiped && Date.now() - book._bookSwiped < 400) return;
+        if (closest(path, function (n) { return n !== turner && (n.hasAttribute("data-edit") || n.hasAttribute("data-photo-add") || n.tagName === "A" || n.tagName === "BUTTON"); })) return;
+      }
+      if (turner.hasAttribute("data-book-close")) bookShow(book, 0, "touch");
+      else bookTurn(book, turner.hasAttribute("data-book-prev") ? -1 : 1);
+      return;
+    }
     var scratch = closest(path, function (n) { return n.hasAttribute("data-scratch-reveal"); });
     if (scratch) { var zone = closest(path, function (n) { return n.hasAttribute("data-scratch"); }); if (zone) revealScratch(zone, true); return; }
     if (closest(path, function (n) { return n.hasAttribute("data-intro-replay"); })) {
@@ -677,6 +778,8 @@
     var nav2 = scope.querySelector("[data-nav][data-open]");
     if (nav2) { nav2.removeAttribute("data-open"); var t2 = scope.querySelector("[data-menu-toggle]"); if (t2) t2.setAttribute("aria-expanded", "false"); }
     if (target) target.scrollIntoView({ behavior: reduce() ? "auto" : "smooth", block: "start" });
+    var pulled = link.getAttribute("data-book-pull") && scope.querySelector('[data-book="' + link.getAttribute("data-book-pull") + '"][data-book-ready]');
+    if (pulled && pulled.getAttribute("data-page") === "0") window.setTimeout(function () { bookShow(pulled, 1, "touch"); }, reduce() ? 0 : 750);
   });
 
   if (typeof MutationObserver !== "undefined") {

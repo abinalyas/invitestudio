@@ -258,6 +258,7 @@ templates/<id>/
 | `sample photos` | The template page (`showcase`) fills photo spots with sample photographs (`example.photoSet`, else the shared set in `packaged-templates.js`). Never in the editor, the setup steps or a published page. Empty tiles outside the editor are designed cards with the couple's initials (`templates/_shared/photo.css`). |
 | `map` | A "Get directions" link by default. An embedded map is **not allowed by the site's security policy today** (frames are blocked). Options: keep link-only, or add click-to-load embedding with a policy change. Decision needed. |
 | `rsvp` | One form for all templates, styled by the template. Fields follow the product decision: name, attending, number of guests (limit set by the couple), dietary note, message. Not open until the RSVP phase. |
+| `book` | `data-book` turns a book's leaves like pages (Bookshelf); see the header of `template-widgets.js`. |
 | `intro` | Only templates that declare one. It maps onto the existing intro settings (enable, skip) so the couple can turn it off. |
 
 ## 10. The four templates mapped to the contract
@@ -503,6 +504,16 @@ whole invitation, rising lanterns, a date to scratch from a dark foil pill). Wha
   as a gold pill), closing. Glass panels over the film throughout; type and colours measured from the supplied page.
 - **Removed**: the page's own RSVP form (the platform's Reply), the "Enable sound" button (the platform's music button),
   the Google Fonts request (Cormorant Garamond, Lora and DM Sans are self-hosted, OFL), hard-coded names, venues and times.
+
+### 15.14 Twelfth template: Bookshelf (implemented, not yet offered)
+
+An original editorial design: the cover is a shelf of hardcover volumes, and every part of the invitation is a book whose pages turn.
+
+- **Cover**: a masthead line, the names large in Libre Baskerville (tight tracking, a Cormorant Garamond italic "&" in terracotta), the hosts line and the date and place beside them, then a wooden shelf. Each section on the page has its own volume on the shelf (spine title from the menu wording, a Roman numeral, gold bands); a section that is not on the page leaves a plain book in its place, so the shelf always looks full. Tapping a volume scrolls to its book and opens it (`data-book-pull`). A countdown sits under the shelf when there is a date.
+- **Books**: the letter (welcome message, signature, place and directions), the story (a frontispiece photo spot, `photoSlots: ["story"]`, then one page per paragraph; in the editor the story is one page, so it stays editable as one block), the days (one page per event, with `{{details}}{{calendar}}`) and the pictures (one plate per photo). Each has a cloth cover, marbled endpapers with an ex-libris plate, numbered pages and a last page that closes the book.
+- **Reply**: a library card in a terracotta pocket, with a "due back" date stamp and the platform's Reply button.
+- **Page turning is platform behaviour**, `data-book` in `template-widgets.js` (no template script): it stacks the leaves, turns them with a 3D transform about the spine, keeps only the open page reachable (others are `inert`), and turns on the buttons, a tap on the cover, a sideways swipe or the arrow keys, with a soft paper rustle made in the browser (silent when the guest turned the music off). On wide screens the open book is a two-page spread; on phones it is a single page and turned leaves fold away. Without the script every page simply shows in order. The editor keeps each book on its page while it redraws.
+- **Not offered yet**: it is in the catalogue, the server registry and a migration (`202612040001_bookshelf_template.sql`), with thumbnails, but not in `offeredTemplateIds`, the home-page gallery (`figma/islands/shared.tsx`), the share cards, the SEO pages or the pricing tiers. Adding it to those is the launch step.
 
 ## Click-to-edit markers (editor preview only)
 

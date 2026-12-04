@@ -107,6 +107,7 @@
   // differently on every phone, and some turn into colour emoji, so templates draw these instead.
   var ICONS = {
     "arrow-right": '<path d="M4.5 12h15M13.5 6l6 6-6 6"/>',
+    "arrow-left": '<path d="M19.5 12h-15M10.5 6l-6 6 6 6"/>',
     "arrow-up-right": '<path d="M7 17 17 7M8.5 7H17v8.5"/>',
     "arrow-down-right": '<path d="M7 7l10 10M17 8.5V17H8.5"/>',
     "arrow-down": '<path d="M12 4.5v15M6 13.5l6 6 6-6"/>',

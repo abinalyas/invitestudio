@@ -1,0 +1,292 @@
+<!--part:header-->
+<header class="masthead">
+  <button class="brand" type="button" data-scroll-to="home" aria-label="{{names}} home">{{ia}}<!--if ib--><span>&amp;</span>{{ib}}<!--/if--></button>
+  <button class="menu-toggle" type="button" data-menu-toggle aria-label="Open navigation" aria-expanded="false">{{icon:menu}}</button>
+  <nav class="nav" data-nav aria-label="Main navigation">
+    <!--if welcome--><button type="button" data-scroll-to="letter">{{copy:nav_letter}}</button><!--/if-->
+    <!--if story--><button type="button" data-scroll-to="story">{{copy:nav_story}}</button><!--/if-->
+    <!--if events--><button type="button" data-scroll-to="days">{{copy:nav_events}}</button><!--/if-->
+    <!--if show_gallery--><button type="button" data-scroll-to="gallery">{{copy:nav_gallery}}</button><!--/if-->
+    <button type="button" data-scroll-to="rsvp">{{copy:nav_rsvp}}</button>
+  </nav>
+</header>
+
+<!--part:hero-->
+<section class="hero" data-tpl-section="home" data-section="hero">
+  <div class="hero-top" data-reveal="fade">
+    <span>{{upper:edit:copy:hero_kicker}}</span>
+    <span class="hero-top-date"><!--if date-->{{date_dots}}<!--else-->{{date_long}}<!--/if--></span>
+  </div>
+  <span class="rule" data-reveal="draw" style="--rd:.1s" aria-hidden="true"></span>
+  <div class="hero-grid">
+    <h1 data-reveal="soft"<!--if long_names--> data-long<!--/if--> style="--nl:{{name_len}}"><span class="first">{{edit:a}}</span><!--if b--><span class="amp">&amp;</span><span class="second">{{edit:b}}</span><!--/if--></h1>
+    <div class="hero-side" data-reveal style="--rd:.35s">
+      <p class="hero-line"><!--if hosts_line-->{{edit:hosts_line}}<br><!--/if-->{{edit:copy:hero_line}}</p>
+      <dl class="hero-meta">
+        <div><dt>{{upper:copy:meta_date}}</dt><dd>{{edit:date_long}}</dd></div>
+        <!--if has_venue--><div><dt>{{upper:copy:meta_place}}</dt><dd>{{edit:venue}}<!--if place--><span class="meta-place">{{edit:place}}</span><!--/if--></dd></div><!--/if-->
+      </dl>
+    </div>
+  </div>
+
+  <div class="shelf" data-reveal style="--rd:.45s">
+    <p class="shelf-hint">{{upper:copy:shelf_hint}} {{icon:arrow-down}}</p>
+    <div class="shelf-row">
+      <span class="spine deco c-linen d-wide" style="--h:64%;--w:5.2%" aria-hidden="true"></span>
+      <span class="spine deco c-slate" style="--h:78%;--w:3.6%" aria-hidden="true"></span>
+      <!--if welcome--><button type="button" class="spine vol c-terra" style="--h:88%;--w:9.5%" data-scroll-to="letter" data-book-pull="letter"><span class="vol-title">{{copy:nav_letter}}</span><span class="vol-no" aria-hidden="true"></span></button><!--else--><span class="spine deco c-terra" style="--h:88%;--w:9.5%" aria-hidden="true"></span><!--/if-->
+      <!--if story--><button type="button" class="spine vol c-forest" style="--h:96%;--w:10.5%" data-scroll-to="story" data-book-pull="story"><span class="vol-title">{{copy:nav_story}}</span><span class="vol-no" aria-hidden="true"></span></button><!--else--><span class="spine deco c-forest" style="--h:96%;--w:10.5%" aria-hidden="true"></span><!--/if-->
+      <span class="spine deco c-ochre" style="--h:70%;--w:3.4%" aria-hidden="true"></span>
+      <!--if events--><button type="button" class="spine vol c-navy" style="--h:92%;--w:11%" data-scroll-to="days" data-book-pull="days"><span class="vol-title">{{copy:nav_events}}</span><span class="vol-no" aria-hidden="true"></span></button><!--else--><span class="spine deco c-navy" style="--h:92%;--w:11%" aria-hidden="true"></span><!--/if-->
+      <!--if show_gallery--><button type="button" class="spine vol c-oxblood" style="--h:84%;--w:10%" data-scroll-to="gallery" data-book-pull="gallery"><span class="vol-title">{{copy:nav_gallery}}</span><span class="vol-no" aria-hidden="true"></span></button><!--else--><span class="spine deco c-oxblood" style="--h:84%;--w:10%" aria-hidden="true"></span><!--/if-->
+      <span class="spine deco c-terra d-wide" style="--h:74%;--w:4%" aria-hidden="true"></span>
+      <button type="button" class="spine vol c-linen" style="--h:80%;--w:9%" data-scroll-to="rsvp"><span class="vol-title">{{copy:nav_rsvp}}</span><span class="vol-no" aria-hidden="true"></span></button>
+      <span class="spine deco lean c-forest" style="--h:76%;--w:4.4%" aria-hidden="true"></span>
+      <span class="stack d-wide" aria-hidden="true"><i class="c-ochre"></i><i class="c-navy"></i><i class="c-linen"></i></span>
+      <span class="sprig" data-ambient aria-hidden="true"><i></i><i></i><i></i><s></s></span>
+    </div>
+    <div class="plank" aria-hidden="true"></div>
+  </div>
+
+  <!--if date-->
+  <div class="countdown-wrap" data-reveal style="--rd:.55s">
+    <p class="countdown-kicker">{{edit:copy:countdown_kicker}}</p>
+    <div class="countdown" role="timer" aria-live="off" data-countdown="{{date_iso}}">
+      <div><strong data-cd="days">—</strong><small>DAYS</small></div>
+      <div><strong data-cd="hours">—</strong><small>HOURS</small></div>
+      <div><strong data-cd="minutes">—</strong><small>MINUTES</small></div>
+      <div><strong data-cd="seconds">—</strong><small>SECONDS</small></div>
+    </div>
+  </div>
+  <!--/if-->
+</section>
+
+<!--part:welcome-->
+<section class="chapter letter" data-tpl-section="letter" data-section="welcome">
+  <header class="chapter-head">
+    <p class="vol-label" data-reveal="fade">{{upper:copy:volume}}</p>
+    <h2 data-reveal="soft" style="--rd:.1s">{{em:edit:copy:letter_title}}</h2>
+    <p class="kicker" data-reveal="fade" style="--rd:.2s">{{edit:copy:letter_kicker}}</p>
+  </header>
+  <div class="book c-terra" data-book="letter" data-reveal="scale">
+    <div class="leaves">
+      <div class="leaf cover" data-book-leaf data-book-next>
+        <div class="face front">
+          <div class="cover-frame">
+            <p class="cover-kicker">{{upper:copy:volume}}</p>
+            <p class="cover-title">{{copy:nav_letter}}</p>
+            <span class="cover-mono" aria-hidden="true">{{ia}}<!--if ib--><i>&amp;</i>{{ib}}<!--/if--></span>
+            <p class="cover-date">{{date_long}}</p>
+            <button type="button" class="open-btn" data-book-next>{{copy:open_book}} {{icon:arrow-right}}</button>
+          </div>
+        </div>
+        <div class="face back endpaper"><span class="ex-libris" aria-hidden="true"><small>EX LIBRIS</small>{{ia}}<!--if ib--> &amp; {{ib}}<!--/if--></span></div>
+      </div>
+      <div class="leaf" data-book-leaf>
+        <div class="face front page letter-page">
+          <p class="running">{{upper:copy:nav_letter}}</p>
+          <p class="letter-note">{{edit:closing_note}}</p>
+          <p class="letter-sign">{{edit:copy:letter_sign}}<br><span>{{edit:a}}<!--if b--> &amp; {{edit:b}}<!--/if--></span></p>
+          <!--if has_venue--><p class="letter-place">{{icon:pin}} <span>{{edit:venue}}<!--if place-->, {{edit:place}}<!--/if--></span></p><!--/if-->
+          <!--if map_url--><a class="page-link" href="{{map_url}}" target="_blank" rel="noopener noreferrer">{{upper:copy:directions}} {{icon:arrow-up-right}}</a><!--/if-->
+          <span class="page-no" aria-hidden="true"></span>
+        </div>
+        <div class="face back verso"><span class="verso-mark" aria-hidden="true">{{icon:sparkle-line}}</span></div>
+      </div>
+      <div class="leaf end" data-book-leaf>
+        <div class="face front page end-page">
+          <span class="fin" aria-hidden="true">{{icon:sparkle}}</span>
+          <p>{{copy:end_line}}</p>
+          <button type="button" class="close-btn" data-book-close>{{copy:close_book}}</button>
+        </div>
+      </div>
+    </div>
+    <div class="book-nav"><button type="button" data-book-prev aria-label="Previous page">{{icon:arrow-left}}</button><span data-book-count aria-live="polite"></span><button type="button" data-book-next aria-label="Next page">{{icon:arrow-right}}</button></div>
+  </div>
+</section>
+
+<!--part:story-->
+<section class="chapter story" data-tpl-section="story" data-section="story">
+  <header class="chapter-head">
+    <p class="vol-label" data-reveal="fade">{{upper:copy:volume}}</p>
+    <h2 data-reveal="soft" style="--rd:.1s">{{em:edit:copy:story_title}}</h2>
+    <p class="kicker" data-reveal="fade" style="--rd:.2s">{{edit:copy:story_kicker}}</p>
+  </header>
+  <div class="book c-forest" data-book="story" data-reveal="scale">
+    <div class="leaves">
+      <div class="leaf cover" data-book-leaf data-book-next>
+        <div class="face front">
+          <div class="cover-frame">
+            <p class="cover-kicker">{{upper:copy:volume}}</p>
+            <p class="cover-title">{{copy:nav_story}}</p>
+            <span class="cover-mono" aria-hidden="true">{{ia}}<!--if ib--><i>&amp;</i>{{ib}}<!--/if--></span>
+            <p class="cover-date">{{date_long}}</p>
+            <button type="button" class="open-btn" data-book-next>{{copy:open_book}} {{icon:arrow-right}}</button>
+          </div>
+        </div>
+        <div class="face back endpaper"><span class="ex-libris" aria-hidden="true"><small>EX LIBRIS</small>{{ia}}<!--if ib--> &amp; {{ib}}<!--/if--></span></div>
+      </div>
+      <div class="leaf" data-book-leaf>
+        <div class="face front page frontis">
+          <figure class="frontis-photo"><!--if story_photo--><img src="{{story_photo}}" alt=""><!--else--><!--if editable--><button type="button" data-photo-add="story" class="frontis-add">{{copy:story_photo_hint}}</button><!--else--><span class="photo-ph"><span data-ph-art aria-hidden="true"><span>{{ia}}</span><!--if ib--><i>&amp;</i><span>{{ib}}</span><!--/if--></span></span><!--/if--><!--/if--></figure>
+          <p class="frontis-names">{{a}}<!--if b--> <i>&amp;</i> {{b}}<!--/if--></p>
+          <span class="page-no" aria-hidden="true"></span>
+        </div>
+        <div class="face back verso"><span class="verso-mark" aria-hidden="true">{{icon:sparkle-line}}</span></div>
+      </div>
+      <!--if editable-->
+      <div class="leaf" data-book-leaf>
+        <div class="face front page story-page">
+          <p class="running">{{upper:copy:nav_story}}</p>
+          <span data-edit="storyCopy" data-multiline="1" data-raw="{{story_raw}}"><!--each story_paras--><p>{{.}}</p><!--/each--></span>
+          <span class="page-no" aria-hidden="true"></span>
+        </div>
+        <div class="face back verso"><span class="verso-mark" aria-hidden="true">{{icon:sparkle-line}}</span></div>
+      </div>
+      <!--else--><!--each story_paras-->
+      <div class="leaf" data-book-leaf>
+        <div class="face front page story-page">
+          <p class="running">{{upper:copy:nav_story}}</p>
+          <p>{{.}}</p>
+          <span class="page-no" aria-hidden="true"></span>
+        </div>
+        <div class="face back verso"><span class="verso-mark" aria-hidden="true">{{icon:sparkle-line}}</span></div>
+      </div>
+      <!--/each--><!--/if-->
+      <div class="leaf end" data-book-leaf>
+        <div class="face front page end-page">
+          <span class="fin" aria-hidden="true">{{icon:sparkle}}</span>
+          <p>{{copy:end_line}}</p>
+          <button type="button" class="close-btn" data-book-close>{{copy:close_book}}</button>
+        </div>
+      </div>
+    </div>
+    <div class="book-nav"><button type="button" data-book-prev aria-label="Previous page">{{icon:arrow-left}}</button><span data-book-count aria-live="polite"></span><button type="button" data-book-next aria-label="Next page">{{icon:arrow-right}}</button></div>
+  </div>
+</section>
+
+<!--part:functions-->
+<section class="chapter days" data-tpl-section="days" data-section="functions">
+  <header class="chapter-head">
+    <p class="vol-label" data-reveal="fade">{{upper:copy:volume}}</p>
+    <h2 data-reveal="soft" style="--rd:.1s">{{em:edit:copy:events_title}}</h2>
+    <p class="kicker" data-reveal="fade" style="--rd:.2s">{{edit:copy:events_kicker}}</p>
+  </header>
+  <div class="book c-navy" data-book="days" data-reveal="scale">
+    <div class="leaves">
+      <div class="leaf cover" data-book-leaf data-book-next>
+        <div class="face front">
+          <div class="cover-frame">
+            <p class="cover-kicker">{{upper:copy:volume}}</p>
+            <p class="cover-title">{{copy:nav_events}}</p>
+            <span class="cover-mono" aria-hidden="true">{{ia}}<!--if ib--><i>&amp;</i>{{ib}}<!--/if--></span>
+            <p class="cover-date">{{date_long}}</p>
+            <button type="button" class="open-btn" data-book-next>{{copy:open_book}} {{icon:arrow-right}}</button>
+          </div>
+        </div>
+        <div class="face back endpaper"><span class="ex-libris" aria-hidden="true"><small>EX LIBRIS</small>{{ia}}<!--if ib--> &amp; {{ib}}<!--/if--></span></div>
+      </div>
+      <!--each events-->
+      <div class="leaf" data-book-leaf>
+        <article class="face front page event-page">
+          <p class="running">{{upper:copy:chapter}} {{n}}</p>
+          <h3>{{edit:event_title}}</h3>
+          <span class="orn" aria-hidden="true"></span>
+          <!--if date_text--><p class="ev-date">{{date_text}}</p><!--/if-->
+          <!--if time_text--><p class="ev-time">{{icon:clock}} {{time_text}}</p><!--else--><p class="ev-time ev-pending">{{copy:time_unknown}}</p><!--/if-->
+          <!--if venue--><p class="ev-venue">{{icon:pin}} <span>{{edit:event_venue}}</span></p><!--/if-->
+          <!--if map--><a class="page-link" href="{{map}}" target="_blank" rel="noopener noreferrer">{{upper:copy:directions}} {{icon:arrow-up-right}}</a><!--/if-->
+          {{details}}{{calendar}}
+          <span class="page-no" aria-hidden="true"></span>
+        </article>
+        <div class="face back verso"><span class="verso-num" aria-hidden="true">{{n}}</span></div>
+      </div>
+      <!--/each-->
+      <div class="leaf end" data-book-leaf>
+        <div class="face front page end-page">
+          <span class="fin" aria-hidden="true">{{icon:sparkle}}</span>
+          <p>{{copy:end_line}}</p>
+          <button type="button" class="close-btn" data-book-close>{{copy:close_book}}</button>
+        </div>
+      </div>
+    </div>
+    <div class="book-nav"><button type="button" data-book-prev aria-label="Previous page">{{icon:arrow-left}}</button><span data-book-count aria-live="polite"></span><button type="button" data-book-next aria-label="Next page">{{icon:arrow-right}}</button></div>
+  </div>
+  <!--if editable--><div data-add-wrap><button type="button" data-add-event aria-expanded="false">+ Add an event</button></div><!--/if-->
+</section>
+
+<!--part:gallery-->
+<section class="chapter album" data-tpl-section="gallery" data-section="gallery">
+  <header class="chapter-head">
+    <p class="vol-label" data-reveal="fade">{{upper:copy:volume}}</p>
+    <h2 data-reveal="soft" style="--rd:.1s">{{em:edit:copy:gallery_title}}</h2>
+    <p class="kicker" data-reveal="fade" style="--rd:.2s">{{edit:copy:gallery_kicker}}</p>
+  </header>
+  <div class="book c-oxblood" data-book="gallery" data-reveal="scale">
+    <div class="leaves">
+      <div class="leaf cover" data-book-leaf data-book-next>
+        <div class="face front">
+          <div class="cover-frame">
+            <p class="cover-kicker">{{upper:copy:volume}}</p>
+            <p class="cover-title">{{copy:nav_gallery}}</p>
+            <span class="cover-mono" aria-hidden="true">{{ia}}<!--if ib--><i>&amp;</i>{{ib}}<!--/if--></span>
+            <p class="cover-date">{{date_long}}</p>
+            <button type="button" class="open-btn" data-book-next>{{copy:open_book}} {{icon:arrow-right}}</button>
+          </div>
+        </div>
+        <div class="face back endpaper"><span class="ex-libris" aria-hidden="true"><small>EX LIBRIS</small>{{ia}}<!--if ib--> &amp; {{ib}}<!--/if--></span></div>
+      </div>
+      <!--each photos-->
+      <div class="leaf" data-book-leaf>
+        <div class="face front page plate-page">
+          <figure class="plate"><!--if src--><img src="{{src}}" alt="{{alt}}" loading="lazy"><!--else--><span class="photo-ph"<!--if editable--> data-photo-add<!--/if-->><!--if editable-->Your photo<!--else--><span data-ph-art aria-hidden="true"><b>{{ia}}</b><!--if ib--><i>&amp;</i><b>{{ib}}</b><!--/if--></span><!--/if--></span><!--/if--></figure>
+          <p class="plate-cap">{{copy:plate}} <span class="plate-no"></span></p>
+        </div>
+        <div class="face back verso tissue"></div>
+      </div>
+      <!--/each-->
+      <div class="leaf end" data-book-leaf>
+        <div class="face front page end-page">
+          <span class="fin" aria-hidden="true">{{icon:sparkle}}</span>
+          <p>{{copy:end_line}}</p>
+          <button type="button" class="close-btn" data-book-close>{{copy:close_book}}</button>
+        </div>
+      </div>
+    </div>
+    <div class="book-nav"><button type="button" data-book-prev aria-label="Previous page">{{icon:arrow-left}}</button><span data-book-count aria-live="polite"></span><button type="button" data-book-next aria-label="Next page">{{icon:arrow-right}}</button></div>
+  </div>
+</section>
+
+<!--part:rsvp-->
+<section class="chapter reply" data-tpl-section="rsvp" data-section="rsvp">
+  <header class="chapter-head">
+    <p class="vol-label" data-reveal="fade">{{upper:copy:volume}}</p>
+    <h2 data-reveal="soft" style="--rd:.1s">{{em:edit:copy:rsvp_title}}</h2>
+  </header>
+  <div class="pocket" data-reveal="scale">
+    <div class="card">
+      <p class="card-head">{{upper:edit:copy:rsvp_kicker}}</p>
+      <p class="card-title">{{a}}<!--if b--> <i>&amp;</i> {{b}}<!--/if--></p>
+      <div class="card-rows">
+        <p><span>{{upper:copy:rsvp_due}}</span><strong>{{date_long}}</strong></p>
+        <p><span>{{upper:copy:rsvp_borrower}}</span><strong class="ruled"></strong></p>
+      </div>
+      <!--if date--><span class="stamp" aria-hidden="true"><small>{{month_short}}</small>{{day}}<small>{{year}}</small></span><!--/if-->
+      <p class="rsvp-lead">{{edit:copy:rsvp_lead}}</p>
+      <div class="reply-box"><!--if rsvp_status_show--><p class="rsvp-status" role="note">{{rsvp_status_text}}<!--if rsvp_contact--> <a class="rsvp-link" href="{{rsvp_href}}">{{rsvp_contact_label}}</a><!--/if--></p><!--/if--><!--if rsvp_online--><button type="button" class="rsvp-open" data-rsvp-open data-rsvp-config="{{rsvp_config}}">Reply</button><!--/if--></div>
+    </div>
+    <span class="pocket-front" aria-hidden="true"></span>
+  </div>
+</section>
+
+<!--part:footer-->
+<footer class="colophon">
+  <span class="rule" data-reveal="draw" aria-hidden="true"></span>
+  <p class="colophon-names" data-reveal="soft">{{edit:a}}<!--if b--> <i>&amp;</i> {{edit:b}}<!--/if--></p>
+  <p class="colophon-line" data-reveal="fade" style="--rd:.1s">{{upper:footer_line}}</p>
+  <p class="colophon-wish" data-reveal="fade" style="--rd:.2s">{{em:edit:copy:footer_wish}}</p>
+  <div class="colophon-row">
+    <button type="button" data-scroll-to="home">{{upper:copy:footer_top}} {{icon:arrow-up}}</button>
+    <span>{{copy:colophon}}</span>
+  </div>
+</footer>
