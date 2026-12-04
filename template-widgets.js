@@ -59,7 +59,9 @@
  *                           page). While reading, the same controls turn its pages; turning back past the first page, Escape or
  *                           [data-shelf-open] again close it. [data-shelf-title] / [data-shelf-desc] show the chosen item's
  *                           data-title / data-desc, [data-shelf-count] "03 / 07" (while reading, the page: "2 / 5"), and
- *                           [data-shelf-dots] gets one button per book. A data-scroll-to whose target is a shelf item chooses it.
+ *                           [data-shelf-dots] gets one button per book. The chosen item's data-tone is copied to the shelf
+ *                           (data-tone, for a room that changes colour with the book) and its data-palette to [data-shelf-palette].
+ *                           A data-scroll-to whose target is a shelf item chooses it.
  *                           The choice is kept while the editor redraws. Without this script the books simply show in a row.
  * Clicks are handled once on the document (composedPath reaches inside the editor's shadow root), so
  * scrolling stays inside the editor's device frame and never changes the page address.
@@ -682,6 +684,8 @@
     var it = items[i], set = function (sel, text) { Array.prototype.forEach.call(el.querySelectorAll(sel), function (node) { node.textContent = text; }); };
     set("[data-shelf-title]", it ? it.getAttribute("data-title") || "" : "");
     set("[data-shelf-desc]", it ? it.getAttribute("data-desc") || "" : "");
+    set("[data-shelf-palette]", it ? it.getAttribute("data-palette") || "" : "");
+    if (it && it.getAttribute("data-tone")) el.setAttribute("data-tone", it.getAttribute("data-tone")); else el.removeAttribute("data-tone");
     set("[data-shelf-count]", reading && book ? page + " / " + (pages - 1) : pad(i + 1) + " / " + pad(n));
     Array.prototype.forEach.call(el.querySelectorAll("[data-shelf-prev]"), function (b) { b.disabled = !reading && i === 0; });
     Array.prototype.forEach.call(el.querySelectorAll("[data-shelf-next]"), function (b) { b.disabled = reading ? page >= pages - 1 : i >= n - 1; });
@@ -689,8 +693,7 @@
       var on = parseInt(b.getAttribute("data-shelf-go"), 10) === i;
       if (on) b.setAttribute("aria-current", "true"); else b.removeAttribute("aria-current");
     });
-    var open = el.querySelector("[data-shelf-open]");
-    if (open) { open.setAttribute("aria-expanded", String(reading)); open.disabled = !(it && it.querySelector("[data-book]")); }
+    Array.prototype.forEach.call(el.querySelectorAll("[data-shelf-open]"), function (open) { open.setAttribute("aria-expanded", String(reading)); open.disabled = !(it && it.querySelector("[data-book]")); });
   }
   function shelfShow(el, index, how) {
     var items = shelfItems(el), n = items.length;

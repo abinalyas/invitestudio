@@ -110,6 +110,7 @@
     "arrow-left": '<path d="M19.5 12h-15M10.5 6l-6 6 6 6"/>',
     "chevron-left": '<path d="M14.5 6l-6 6 6 6"/>',
     "chevron-right": '<path d="M9.5 6l6 6-6 6"/>',
+    "close": '<path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/>',
     "arrow-up-right": '<path d="M7 17 17 7M8.5 7H17v8.5"/>',
     "arrow-down-right": '<path d="M7 7l10 10M17 8.5V17H8.5"/>',
     "arrow-down": '<path d="M12 4.5v15M6 13.5l6 6 6-6"/>',

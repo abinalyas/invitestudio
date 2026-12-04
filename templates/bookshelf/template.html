@@ -8,14 +8,14 @@
     </div>
     <div class="top-edition">
       <p>{{upper:copy:edition}}<!--if date--> · {{year}}<!--/if--></p>
-      <!--if has_venue--><p>{{upper:place_or_venue}}</p><!--/if-->
+      <p data-shelf-palette></p>
     </div>
   </header>
   <div class="ledge" aria-hidden="true"></div>
   <div class="row">
 
 <!--part:hero-->
-<div class="item" data-shelf-item data-section="hero" data-tpl-section="home" data-title="{{copy:vol_invitation}}" data-desc="{{copy:desc_invitation}}">
+<div class="item" data-shelf-item data-tone="terra" data-palette="TERRACOTTA · CREAM · NAVY" data-section="hero" data-tpl-section="home" data-title="{{copy:vol_invitation}}" data-desc="{{copy:desc_invitation}}">
   <div class="book c-terra" data-book="home">
     <div class="leaves">
       <div class="leaf cover" data-book-leaf>
@@ -57,10 +57,19 @@
       <!--/if-->
     </div>
   </div>
+  <aside class="info">
+    <button type="button" class="info-x" data-shelf-open aria-label="{{copy:close_book}}">{{icon:close}}</button>
+    <p class="info-kicker">{{upper:copy:volume}} <span class="vol-n"></span> · {{upper:copy:vol_invitation}}</p>
+    <h2 class="info-title">{{a}}<!--if b--> <i>&amp;</i> {{b}}<!--/if--></h2>
+    <p class="info-desc">{{copy:desc_invitation}}</p>
+    <dl class="info-grid"><div><dt>{{upper:copy:meta_date}}</dt><dd>{{date_long}}</dd></div><!--if has_venue--><div><dt>{{upper:copy:meta_place}}</dt><dd>{{venue}}<!--if place--><span>{{place}}</span><!--/if--></dd></div><!--/if--></dl>
+    <div class="info-nav"><button type="button" class="ctl" data-shelf-prev aria-label="Previous page">{{icon:chevron-left}}</button><p class="info-count" data-shelf-count></p><button type="button" class="ctl" data-shelf-next aria-label="Next page">{{icon:chevron-right}}</button></div>
+    <div class="info-foot"><p>{{upper:copy:info_hint}}</p><button type="button" class="info-close" data-shelf-open>{{upper:copy:close_book}}</button></div>
+  </aside>
 </div>
 
 <!--part:welcome-->
-<div class="item" data-shelf-item data-section="welcome" data-tpl-section="letter" data-title="{{copy:nav_letter}}" data-desc="{{copy:desc_letter}}">
+<div class="item" data-shelf-item data-tone="sky" data-palette="ICE · NAVY · COPPER" data-section="welcome" data-tpl-section="letter" data-title="{{copy:nav_letter}}" data-desc="{{copy:desc_letter}}">
   <div class="book c-sky" data-book="letter">
     <div class="leaves">
       <div class="leaf cover" data-book-leaf>
@@ -83,10 +92,19 @@
       </div>
     </div>
   </div>
+  <aside class="info">
+    <button type="button" class="info-x" data-shelf-open aria-label="{{copy:close_book}}">{{icon:close}}</button>
+    <p class="info-kicker">{{upper:copy:volume}} <span class="vol-n"></span> · {{upper:copy:nav_letter}}</p>
+    <h2 class="info-title">{{copy:nav_letter}}</h2>
+    <p class="info-desc">{{copy:desc_letter}}</p>
+    <dl class="info-grid"><div><dt>{{upper:copy:meta_date}}</dt><dd>{{date_long}}</dd></div><!--if has_venue--><div><dt>{{upper:copy:meta_place}}</dt><dd>{{venue}}<!--if place--><span>{{place}}</span><!--/if--></dd></div><!--/if--></dl>
+    <div class="info-nav"><button type="button" class="ctl" data-shelf-prev aria-label="Previous page">{{icon:chevron-left}}</button><p class="info-count" data-shelf-count></p><button type="button" class="ctl" data-shelf-next aria-label="Next page">{{icon:chevron-right}}</button></div>
+    <div class="info-foot"><p>{{upper:copy:info_hint}}</p><button type="button" class="info-close" data-shelf-open>{{upper:copy:close_book}}</button></div>
+  </aside>
 </div>
 
 <!--part:story-->
-<div class="item" data-shelf-item data-section="story" data-tpl-section="story" data-title="{{copy:nav_story}}" data-desc="{{copy:desc_story}}">
+<div class="item" data-shelf-item data-tone="navy" data-palette="NAVY · BONE · CORAL" data-section="story" data-tpl-section="story" data-title="{{copy:nav_story}}" data-desc="{{copy:desc_story}}">
   <div class="book c-navy" data-book="story">
     <div class="leaves">
       <div class="leaf cover" data-book-leaf>
@@ -125,11 +143,20 @@
       <!--/each--><!--/if-->
     </div>
   </div>
+  <aside class="info">
+    <button type="button" class="info-x" data-shelf-open aria-label="{{copy:close_book}}">{{icon:close}}</button>
+    <p class="info-kicker">{{upper:copy:volume}} <span class="vol-n"></span> · {{upper:copy:nav_story}}</p>
+    <h2 class="info-title">{{copy:nav_story}}</h2>
+    <p class="info-desc">{{copy:desc_story}}</p>
+    <dl class="info-grid"><div><dt>{{upper:copy:meta_date}}</dt><dd>{{date_long}}</dd></div><!--if has_venue--><div><dt>{{upper:copy:meta_place}}</dt><dd>{{venue}}<!--if place--><span>{{place}}</span><!--/if--></dd></div><!--/if--></dl>
+    <div class="info-nav"><button type="button" class="ctl" data-shelf-prev aria-label="Previous page">{{icon:chevron-left}}</button><p class="info-count" data-shelf-count></p><button type="button" class="ctl" data-shelf-next aria-label="Next page">{{icon:chevron-right}}</button></div>
+    <div class="info-foot"><p>{{upper:copy:info_hint}}</p><button type="button" class="info-close" data-shelf-open>{{upper:copy:close_book}}</button></div>
+  </aside>
 </div>
 
 <!--part:functions-->
 <!--each events-->
-<div class="item" data-shelf-item data-section="functions" data-tpl-section="days" data-title="{{title}}" data-desc="<!--if date_text-->{{date_text}}<!--if time_text--> · {{time_text}}<!--/if--><!--else-->{{venue}}<!--/if-->">
+<div class="item" data-shelf-item data-tone="coral" data-palette="CORAL · BLUSH · NAVY" data-section="functions" data-tpl-section="days" data-title="{{title}}" data-desc="<!--if date_text-->{{date_text}}<!--if time_text--> · {{time_text}}<!--/if--><!--else-->{{venue}}<!--/if-->">
   <div class="book c-coral" data-book="day-{{n}}">
     <div class="leaves">
       <div class="leaf cover" data-book-leaf>
@@ -156,12 +183,21 @@
       </div>
     </div>
   </div>
+  <aside class="info">
+    <button type="button" class="info-x" data-shelf-open aria-label="{{copy:close_book}}">{{icon:close}}</button>
+    <p class="info-kicker">{{upper:copy:chapter}} {{n}} · {{upper:copy:volume}} <span class="vol-n"></span></p>
+    <h2 class="info-title">{{title}}</h2>
+    <p class="info-desc"><!--if date_text-->{{date_text}}<!--/if--></p>
+    <dl class="info-grid"><!--if date_text--><div><dt>{{upper:copy:meta_date}}</dt><dd>{{date_text}}</dd></div><!--/if--><div><dt>{{upper:copy:meta_time}}</dt><dd><!--if time_text-->{{time_text}}<!--else-->{{copy:time_unknown}}<!--/if--></dd></div><!--if venue--><div><dt>{{upper:copy:meta_place}}</dt><dd>{{venue}}</dd></div><!--/if--></dl>
+    <div class="info-nav"><button type="button" class="ctl" data-shelf-prev aria-label="Previous page">{{icon:chevron-left}}</button><p class="info-count" data-shelf-count></p><button type="button" class="ctl" data-shelf-next aria-label="Next page">{{icon:chevron-right}}</button></div>
+    <div class="info-foot"><p>{{upper:copy:info_hint}}</p><button type="button" class="info-close" data-shelf-open>{{upper:copy:close_book}}</button></div>
+  </aside>
 </div>
 <!--/each-->
 <!--if editable--><div class="item blank" data-shelf-item data-title="{{copy:add_event}}" data-desc=""><div class="blank-book"><div data-add-wrap><button type="button" data-add-event aria-expanded="false">+ Add an event</button></div></div></div><!--/if-->
 
 <!--part:gallery-->
-<div class="item" data-shelf-item data-section="gallery" data-tpl-section="gallery" data-title="{{copy:nav_gallery}}" data-desc="{{copy:desc_gallery}}">
+<div class="item" data-shelf-item data-tone="mustard" data-palette="CITRON · INK · CREAM" data-section="gallery" data-tpl-section="gallery" data-title="{{copy:nav_gallery}}" data-desc="{{copy:desc_gallery}}">
   <div class="book c-mustard" data-book="gallery">
     <div class="leaves">
       <div class="leaf cover" data-book-leaf>
@@ -183,10 +219,19 @@
       <!--/each-->
     </div>
   </div>
+  <aside class="info">
+    <button type="button" class="info-x" data-shelf-open aria-label="{{copy:close_book}}">{{icon:close}}</button>
+    <p class="info-kicker">{{upper:copy:volume}} <span class="vol-n"></span> · {{upper:copy:nav_gallery}}</p>
+    <h2 class="info-title">{{copy:nav_gallery}}</h2>
+    <p class="info-desc">{{copy:desc_gallery}}</p>
+    <dl class="info-grid"><div><dt>{{upper:copy:meta_date}}</dt><dd>{{date_long}}</dd></div><!--if has_venue--><div><dt>{{upper:copy:meta_place}}</dt><dd>{{venue}}<!--if place--><span>{{place}}</span><!--/if--></dd></div><!--/if--></dl>
+    <div class="info-nav"><button type="button" class="ctl" data-shelf-prev aria-label="Previous page">{{icon:chevron-left}}</button><p class="info-count" data-shelf-count></p><button type="button" class="ctl" data-shelf-next aria-label="Next page">{{icon:chevron-right}}</button></div>
+    <div class="info-foot"><p>{{upper:copy:info_hint}}</p><button type="button" class="info-close" data-shelf-open>{{upper:copy:close_book}}</button></div>
+  </aside>
 </div>
 
 <!--part:rsvp-->
-<div class="item" data-shelf-item data-section="rsvp" data-tpl-section="rsvp" data-title="{{copy:nav_rsvp}}" data-desc="{{copy:desc_rsvp}}">
+<div class="item" data-shelf-item data-tone="ink" data-palette="INK · BONE · GOLD" data-section="rsvp" data-tpl-section="rsvp" data-title="{{copy:nav_rsvp}}" data-desc="{{copy:desc_rsvp}}">
   <div class="book c-ink" data-book="rsvp">
     <div class="leaves">
       <div class="leaf cover" data-book-leaf>
@@ -215,6 +260,15 @@
       </div>
     </div>
   </div>
+  <aside class="info">
+    <button type="button" class="info-x" data-shelf-open aria-label="{{copy:close_book}}">{{icon:close}}</button>
+    <p class="info-kicker">{{upper:copy:volume}} <span class="vol-n"></span> · {{upper:copy:nav_rsvp}}</p>
+    <h2 class="info-title">{{copy:nav_rsvp}}</h2>
+    <p class="info-desc">{{copy:desc_rsvp}}</p>
+    <dl class="info-grid"><div><dt>{{upper:copy:rsvp_due}}</dt><dd>{{date_long}}</dd></div><!--if has_venue--><div><dt>{{upper:copy:meta_place}}</dt><dd>{{venue}}<!--if place--><span>{{place}}</span><!--/if--></dd></div><!--/if--></dl>
+    <div class="info-nav"><button type="button" class="ctl" data-shelf-prev aria-label="Previous page">{{icon:chevron-left}}</button><p class="info-count" data-shelf-count></p><button type="button" class="ctl" data-shelf-next aria-label="Next page">{{icon:chevron-right}}</button></div>
+    <div class="info-foot"><p>{{upper:copy:info_hint}}</p><button type="button" class="info-close" data-shelf-open>{{upper:copy:close_book}}</button></div>
+  </aside>
 </div>
 
 <!--part:footer-->
