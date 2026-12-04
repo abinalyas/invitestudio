@@ -480,6 +480,36 @@
       "default": "Arrows or swipe to turn",
       "max": 40,
       "section": "home"
+    },
+    "closed_label": {
+      "label": "Closed book: label",
+      "default": "Closed",
+      "max": 16,
+      "section": "home"
+    },
+    "closed_hint": {
+      "label": "Closed book: how to open it",
+      "default": "Tap the book to open",
+      "max": 30,
+      "section": "home"
+    },
+    "open_cover": {
+      "label": "Button: open the cover",
+      "default": "Open book",
+      "max": 16,
+      "section": "home"
+    },
+    "close_cover": {
+      "label": "Button: close the cover",
+      "default": "Close book",
+      "max": 16,
+      "section": "home"
+    },
+    "back_to_shelf": {
+      "label": "Button: put the book back (screen readers)",
+      "default": "Back to the shelf",
+      "max": 30,
+      "section": "home"
     }
   }
 }

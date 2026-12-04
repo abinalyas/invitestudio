@@ -55,9 +55,10 @@
  *                           --side (-1, 0, 1), and data-active on the chosen one; the shelf gets data-active (its index).
  *                           [data-shelf-prev] / [data-shelf-next], a sideways swipe, the wheel and the arrow keys move it; a tap on
  *                           another book chooses it, a tap on the chosen one (or [data-shelf-open]) brings it forward and opens it
- *                           (data-reading on the shelf, data-opened on the book's item; the [data-book] inside it turns to its first
- *                           page). While reading, the same controls turn its pages; turning back past the first page, Escape or
- *                           [data-shelf-open] again close it. [data-shelf-title] / [data-shelf-desc] show the chosen item's
+ *                           (data-reading on the shelf, data-opened on the book's item), still closed: data-book-state="closed".
+ *                           A tap on the book, [data-shelf-read] or the next control opens its cover (data-book-state="open");
+ *                           the same controls turn its pages, and [data-shelf-read] closes the cover again. Turning back past the
+ *                           cover, Escape or [data-shelf-open] put it back on the shelf (an open book closes first). [data-shelf-title] / [data-shelf-desc] show the chosen item's
  *                           data-title / data-desc, [data-shelf-count] "03 / 07" (while reading, the page: "2 / 5"), and
  *                           [data-shelf-dots] gets one button per book. The chosen item's data-tone is copied to the shelf
  *                           (data-tone, for a room that changes colour with the book) and its data-palette to [data-shelf-palette].
@@ -678,16 +679,16 @@
   function shelfSync(el) {
     var items = shelfItems(el), n = items.length, i = shelfIndex(el), reading = el.hasAttribute("data-reading");
     var book = reading ? shelfBook(el) : null, pages = book ? bookLeaves(book).length : 0, page = book ? parseInt(book.getAttribute("data-page"), 10) || 0 : 0;
-    // A book closed by a swipe or a key while reading puts it back on the shelf (once it has been open, not while it opens).
-    if (reading && book && page > 0) el._shelfWasOpen = true;
-    if (reading && book && page === 0 && el._shelfWasOpen && !el._shelfClosing) { shelfClose(el); return; }
     var it = items[i], set = function (sel, text) { Array.prototype.forEach.call(el.querySelectorAll(sel), function (node) { node.textContent = text; }); };
     set("[data-shelf-title]", it ? it.getAttribute("data-title") || "" : "");
     set("[data-shelf-desc]", it ? it.getAttribute("data-desc") || "" : "");
     set("[data-shelf-palette]", it ? it.getAttribute("data-palette") || "" : "");
     if (it && it.getAttribute("data-tone")) el.setAttribute("data-tone", it.getAttribute("data-tone")); else el.removeAttribute("data-tone");
-    set("[data-shelf-count]", reading && book ? page + " / " + (pages - 1) : pad(i + 1) + " / " + pad(n));
-    Array.prototype.forEach.call(el.querySelectorAll("[data-shelf-prev]"), function (b) { b.disabled = !reading && i === 0; });
+    set("[data-shelf-count]", reading && book ? (page > 0 ? pad(page) + " / " + pad(pages - 1) : "") : pad(i + 1) + " / " + pad(n));
+    // While reading, the book is first shown closed (data-book-state="closed"), then opened to its pages ("open").
+    if (reading && book) el.setAttribute("data-book-state", page > 0 ? "open" : "closed"); else el.removeAttribute("data-book-state");
+    Array.prototype.forEach.call(el.querySelectorAll("[data-shelf-read]"), function (b) { b.setAttribute("aria-expanded", String(page > 0)); });
+    Array.prototype.forEach.call(el.querySelectorAll("[data-shelf-prev]"), function (b) { b.disabled = reading ? page === 0 : i === 0; });
     Array.prototype.forEach.call(el.querySelectorAll("[data-shelf-next]"), function (b) { b.disabled = reading ? page >= pages - 1 : i >= n - 1; });
     Array.prototype.forEach.call(el.querySelectorAll("[data-shelf-go]"), function (b) {
       var on = parseInt(b.getAttribute("data-shelf-go"), 10) === i;
@@ -718,33 +719,37 @@
     if (!it || el.hasAttribute("data-reading")) return;
     var book = it.querySelector("[data-book]");
     if (!book) return; // an item with no book (the editor's "Add an event") does not open
-    el._shelfWasOpen = false;
+    // The book comes off the shelf closed; a tap on it, [data-shelf-read] or the next control opens its cover.
     el.setAttribute("data-reading", "");
     it.setAttribute("data-opened", "");
     (shelfMemory[shelfKey(el)] || {}).reading = true;
-    var page = parseInt(book.getAttribute("data-page"), 10) || 0;
-    if (page === 0) window.setTimeout(function () { if (el.hasAttribute("data-reading")) bookShow(book, 1, how || "touch"); }, how === "instant" || reduce() ? 0 : 420);
     shelfSync(el);
   }
+  // Puts the book back on the shelf: an open book closes its cover first, then returns. Returns the wait, in ms.
   function shelfClose(el) {
-    if (!el.hasAttribute("data-reading") || el._shelfClosing) return;
+    if (!el.hasAttribute("data-reading") || el._shelfClosing) return 0;
     el._shelfClosing = true;
-    el._shelfWasOpen = false;
-    var book = shelfBook(el);
-    if (book && (parseInt(book.getAttribute("data-page"), 10) || 0) > 0) bookShow(book, 0, "touch");
+    var book = shelfBook(el), wait = 0;
+    if (book && (parseInt(book.getAttribute("data-page"), 10) || 0) > 0) { bookShow(book, 0, "touch"); wait = reduce() ? 0 : 1000; }
     (shelfMemory[shelfKey(el)] || {}).reading = false;
     window.setTimeout(function () {
       el._shelfClosing = false;
       el.removeAttribute("data-reading");
       Array.prototype.forEach.call(el.querySelectorAll("[data-opened]"), function (it) { it.removeAttribute("data-opened"); });
       shelfSync(el);
-    }, reduce() ? 0 : 640);
+    }, wait);
+    return wait + (reduce() ? 0 : 900);
+  }
+  function shelfCover(el) {
+    var book = shelfBook(el);
+    if (!book || !el.hasAttribute("data-reading")) return;
+    bookShow(book, (parseInt(book.getAttribute("data-page"), 10) || 0) > 0 ? 0 : 1, "touch");
   }
   function shelfStep(el, by) {
     if (el.hasAttribute("data-reading")) {
       var book = shelfBook(el), page = book ? parseInt(book.getAttribute("data-page"), 10) || 0 : 0;
       if (!book) return;
-      if (by < 0 && page <= 1) shelfClose(el); else bookTurn(book, by);
+      if (by < 0 && page === 0) shelfClose(el); else bookTurn(book, by);
       return;
     }
     shelfShow(el, shelfIndex(el) + by, "touch");
@@ -897,15 +902,16 @@
       if (tapper) tapOnce(tapper);
       return;
     }
-    var shelfCtl = closest(path, function (n) { return n.hasAttribute("data-shelf-prev") || n.hasAttribute("data-shelf-next") || n.hasAttribute("data-shelf-open") || n.hasAttribute("data-shelf-go"); });
+    var shelfCtl = closest(path, function (n) { return n.hasAttribute("data-shelf-prev") || n.hasAttribute("data-shelf-next") || n.hasAttribute("data-shelf-open") || n.hasAttribute("data-shelf-read") || n.hasAttribute("data-shelf-go"); });
     if (shelfCtl) {
       var stage = closest(path, function (n) { return n.hasAttribute("data-shelf"); });
       if (!stage || !stage.hasAttribute("data-shelf-ready")) return;
       if (shelfCtl.hasAttribute("data-shelf-go")) {
         var go = parseInt(shelfCtl.getAttribute("data-shelf-go"), 10) || 0;
-        if (stage.hasAttribute("data-reading")) { shelfClose(stage); window.setTimeout(function () { shelfShow(stage, go, "touch"); }, reduce() ? 0 : 660); }
+        if (stage.hasAttribute("data-reading")) { var back = shelfClose(stage); window.setTimeout(function () { shelfShow(stage, go, "touch"); }, back); }
         else shelfShow(stage, go, "touch");
-      } else if (shelfCtl.hasAttribute("data-shelf-open")) {
+      } else if (shelfCtl.hasAttribute("data-shelf-read")) shelfCover(stage);
+      else if (shelfCtl.hasAttribute("data-shelf-open")) {
         if (stage.hasAttribute("data-reading")) shelfClose(stage); else shelfOpen(stage);
       } else shelfStep(stage, shelfCtl.hasAttribute("data-shelf-prev") ? -1 : 1);
       return;
@@ -919,6 +925,11 @@
       var at = shelfItems(shelfOf).indexOf(shelfItem);
       if (at === shelfIndex(shelfOf)) shelfOpen(shelfOf); else shelfShow(shelfOf, at, "touch");
       return;
+    }
+    if (shelfOf && shelfOf.hasAttribute("data-reading") && shelfItem.hasAttribute("data-opened") && shelfOf.getAttribute("data-book-state") === "closed") {
+      // The closed book beside its details opens on a tap.
+      if (closest(path, function (n) { return n.hasAttribute("data-edit") || n.hasAttribute("data-photo-add") || n.tagName === "A" || n.tagName === "BUTTON"; })) return;
+      if (closest(path, function (n) { return n.hasAttribute("data-book"); })) { shelfCover(shelfOf); return; }
     }
     var turner = closest(path, function (n) { return n.hasAttribute("data-book-next") || n.hasAttribute("data-book-prev") || n.hasAttribute("data-book-close"); });
     if (turner) {
