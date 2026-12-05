@@ -1182,6 +1182,14 @@
 .figma-app .setup-actions .button{ flex: 1 1 auto; }}
 @media (max-width: 480px){.figma-app .setup-steps{ gap: 8px; }
 .figma-app .setup-steps button{ padding: 0 12px; gap: 8px; font-size: 13px; }}
+.figma-app .editor-design{display:flex;flex-direction:column;gap:16px;margin-top:20px;border-top:1px solid var(--line,#e2ddd3);padding-top:16px}
+.figma-app .editor-design-row{border:0;margin:0;padding:0;min-width:0}
+.figma-app .editor-design-row legend{font-weight:600;font-size:14px;padding:0;margin-bottom:8px}
+.figma-app .editor-design-choices{display:flex;flex-wrap:wrap;gap:8px}
+.figma-app .editor-design-choice{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--line,#d9d3c7);background:#fff;font:inherit;font-size:14px;color:inherit;cursor:pointer}
+.figma-app .editor-design-choice[aria-pressed="true"]{border-color:#1f3d2f;box-shadow:inset 0 0 0 1px #1f3d2f;font-weight:600}
+.figma-app .editor-design-choice:focus-visible{outline:2px solid #1f3d2f;outline-offset:2px}
+.figma-app .editor-design-swatch{width:16px;height:16px;border-radius:50%;border:1px solid rgba(0,0,0,.15)}
 .figma-app .editor-wording{margin-top:20px;border-top:1px solid var(--line,#e2ddd3);padding-top:14px}
 .figma-app .editor-wording summary{cursor:pointer;font-weight:600;font-size:15px;padding:6px 0}
 .figma-app .editor-wording .editor-form{margin-top:12px}

@@ -463,6 +463,21 @@ export const galleryTemplates: GalleryTemplate[] = [
     image: art("/assets/templates/bookshelf-wide.jpg"),
     phone: art("/assets/templates/bookshelf-phone.jpg"),
   },
+  {
+    id: 26,
+    backendId: "the-ring",
+    title: "The Ring",
+    names: "Maya & Daniel",
+    tagline: "One 3D ring stays with your guests through the whole invitation: your names engraved inside the band, each event seen through it, and a second ring that links with it when they reply.",
+    tags: ["Luxury", "3D"],
+    opening: {
+      name: "3D ring",
+      text: "No opening screen: the ring is the journey. It turns as guests scroll, moves close to show your names and date engraved inside, stands so each event is seen through it, and is joined by a second ring at the reply. You choose gold, rose gold or platinum, a diamond or a plain band, and the background.",
+    },
+    palette: ["#0b1210", "#f3ede2", "#d6b06b"],
+    image: art("/assets/templates/the-ring-wide.jpg"),
+    phone: art("/assets/templates/the-ring-phone.jpg"),
+  },
 ]
 
 // What a couple can change on any of these templates, and what guests see. Taken from the editor

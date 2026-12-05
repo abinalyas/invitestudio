@@ -168,11 +168,15 @@ export type EditorSnapshot = EditorFields & {
   galleryCount: number;
   // Wording the template lets the couple change (empty for templates without it).
   copyFields: CopyField[];
+  // Design options the template offers (empty for most): The Ring's metal, stone and background.
+  designFields: DesignField[];
   // A cloud draft has a private link that opens it on another device.
   hasPrivateLink: boolean;
   // What the invitation shows while a field is empty (used as the field's hint).
   shown: { title: string; message: string; hosts: string; date: string; story: string };
 };
+
+export type DesignField = { key: string; label: string; section: string; value: string; choices: { id: string; label: string; swatch: string }[] };
 
 export type RecoveryCard = { title: string; status: string; access: string; error: string };
 
@@ -183,6 +187,7 @@ export interface InviteStudioBridge {
   update(patch: Partial<EditorFields>): void;
   setSectionVisible(sectionId: string, visible: boolean): void;
   setCopy(key: string, text: string): void;
+  setDesign(key: string, value: string): void;
   copyPrivateLink(): void;
   copyPreviewLink(): Promise<boolean>;
   addEvent(title: string): string;
@@ -250,6 +255,7 @@ export const bridge = {
   update: (patch: Partial<EditorFields>) => host().update(patch),
   setSectionVisible: (sectionId: string, visible: boolean) => host().setSectionVisible(sectionId, visible),
   setCopy: (key: string, text: string) => host().setCopy(key, text),
+  setDesign: (key: string, value: string) => host().setDesign(key, value),
   copyPrivateLink: () => host().copyPrivateLink(),
   copyPreviewLink: () => host().copyPreviewLink(),
   addEvent: (title: string) => host().addEvent(title),

@@ -66,6 +66,14 @@
  *                           goes back first); [data-shelf-go="next"] the one after the chosen book and opens it, and is disabled on the last
  *                           book (or when what follows is not a book, such as the editor's "Add an event").
  *                           The choice is kept while the editor redraws. Without this script the books simply show in a row.
+ *   data-ring3d             a 3D ring (The Ring) drawn by /vendor/ring3d.js, loaded only when an invitation has one. Its data-metal
+ *                           (gold, rose, platinum), data-stone (diamond, none) and data-engrave (the words engraved inside the
+ *                           band) come from the couple. Sections marked data-ring-pose="rx:-1 y:.3 s:1.2 spin:.2 link:1" say where
+ *                           the ring should be while they are in view; between two, the ring moves smoothly from one pose to the
+ *                           next as the guest scrolls (spin:0 brings it back to face the guest). The canvas goes inside the
+ *                           element; once it has drawn, data-ring-ready is set, so the template can hide the still picture
+ *                           ([data-ring-poster]) it shows until then. Not in the editor (data-still), under reduced motion, or
+ *                           where WebGL is missing: the still picture stays.
  * Clicks are handled once on the document (composedPath reaches inside the editor's shadow root), so
  * scrolling stays inside the editor's device frame and never changes the page address.
  * hydratePackagedTemplates(node) is called after markup is drawn into a shadow root.
@@ -865,6 +873,73 @@
     shelfStep(el, e.key === "ArrowRight" ? 1 : -1);
   });
 
+  /* ---------- the 3D ring (data-ring3d) ---------- */
+  var RING_KEYS = ["rx", "ry", "rz", "x", "y", "s", "spin", "link"];
+  var RING_REST = { rx: -1.05, ry: 0, rz: 0, x: 0, y: 0.3, s: 1, spin: 0.25, link: 0 };
+  var ringModule = null;
+  function ringPose(text) {
+    var pose = {};
+    RING_KEYS.forEach(function (k) { pose[k] = RING_REST[k]; });
+    String(text || "").split(/\s+/).forEach(function (pair) {
+      var bits = pair.split(":"), v = parseFloat(bits[1]);
+      if (RING_KEYS.indexOf(bits[0]) >= 0 && isFinite(v)) pose[bits[0]] = v;
+    });
+    return pose;
+  }
+  function webglOk() {
+    try { var c = document.createElement("canvas"); return Boolean(window.WebGLRenderingContext && (c.getContext("webgl2") || c.getContext("webgl"))); }
+    catch (e) { return false; }
+  }
+  // Where the ring should be now: the poses of the two marked sections whose middles are either side of the middle of the
+  // visible frame, blended by how far between them it is.
+  function ringTarget(el, root) {
+    var box = viewBox(el), mid = (box.top + box.bottom) / 2;
+    var marks = Array.prototype.map.call(root.querySelectorAll("[data-ring-pose]"), function (sec) {
+      var r = sec.getBoundingClientRect();
+      return { c: (r.top + r.bottom) / 2, pose: ringPose(sec.getAttribute("data-ring-pose")) };
+    }).filter(function (m) { return isFinite(m.c); });
+    if (!marks.length) return ringPose("");
+    var i = 0;
+    while (i < marks.length - 1 && marks[i + 1].c <= mid) i++;
+    var a = marks[i], b = marks[Math.min(i + 1, marks.length - 1)];
+    var t = b === a || b.c === a.c ? 0 : Math.max(0, Math.min(1, (mid - a.c) / (b.c - a.c)));
+    if (mid < marks[0].c) { a = b = marks[0]; t = 0; }
+    t = t * t * (3 - 2 * t);
+    var out = {};
+    RING_KEYS.forEach(function (k) { out[k] = a.pose[k] + (b.pose[k] - a.pose[k]) * t; });
+    return out;
+  }
+  function setupRing(el) {
+    el.setAttribute("data-ring3d-ready", "");
+    if (el.closest("[data-still]") || reduce() || !webglOk()) return;
+    var root = el.closest("[data-packaged-template]") || el.parentNode;
+    var load = ringModule || (ringModule = import("/vendor/ring3d.js"));
+    load.then(function (mod) {
+      if (!el.isConnected) return;
+      var ring = mod.mountRing(el, {
+        metal: el.getAttribute("data-metal") || "gold",
+        stone: el.getAttribute("data-stone") || "diamond",
+        engrave: el.getAttribute("data-engrave") || "",
+        onReady: function () { el.setAttribute("data-ring-ready", ""); }
+      });
+      if (!ring) return;
+      var frame = scroller(el) || window;
+      var update = function () {
+        if (!el.isConnected) { stop(); return; }
+        ring.setPose(ringTarget(el, root));
+      };
+      var onResize = function () { ring.resize(); update(); };
+      var stop = function () {
+        frame.removeEventListener("scroll", update);
+        window.removeEventListener("resize", onResize);
+        ring.destroy();
+      };
+      frame.addEventListener("scroll", update, { passive: true });
+      window.addEventListener("resize", onResize);
+      update();
+    }).catch(function () { /* the still picture stays */ });
+  }
+
   /* ---------- the visible frame (--frame-h) ---------- */
   var framed = new Set();
   function sizeFrame(root) { var f = scroller(root); root.style.setProperty("--frame-h", (f ? f.clientHeight : window.innerHeight) + "px"); }
@@ -905,6 +980,7 @@
     Array.prototype.forEach.call(scope.querySelectorAll("[data-tap]:not([data-tap-ready])"), setupTap);
     Array.prototype.forEach.call(scope.querySelectorAll("[data-book]:not([data-book-ready])"), setupBook);
     Array.prototype.forEach.call(scope.querySelectorAll("[data-shelf]:not([data-shelf-ready])"), setupShelf);
+    Array.prototype.forEach.call(scope.querySelectorAll("[data-ring3d]:not([data-ring3d-ready])"), setupRing);
     Array.prototype.forEach.call(scope.querySelectorAll("[data-sound-toggle]"), function (b) { soundButtons.add(b); });
     soundSync();
     arm(scope);

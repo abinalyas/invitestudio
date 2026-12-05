@@ -446,6 +446,16 @@
     var d = derive(p, pkg, visible, Boolean(opts && opts.sample), Boolean(opts && opts.editable), Boolean(opts && opts.showcase)), chain = [d.values], ctx = { copy: d.copy, editable: Boolean(opts && opts.editable) };
     // The story is edited as one block in the editor, so the template only wraps it there.
     d.values.editable = ctx.editable;
+    // Design options (manifest "options"): choices the couple makes for the look, such as The Ring's metal. Each is a value
+    // for the markup (opt_metal) and an attribute on the invitation (data-opt-metal) for the styles. Anything not offered falls
+    // back to the template's own default.
+    var optAttrs = "", options = pkg.manifest.options || {}, design = p.design && typeof p.design === "object" ? p.design : {};
+    Object.keys(options).forEach(function (key) {
+      var opt = options[key] || {}, ids = (opt.choices || []).map(function (c) { return c.id; });
+      var value = ids.indexOf(design[key]) >= 0 ? design[key] : (opt.default || ids[0] || "");
+      d.values["opt_" + key] = value;
+      optAttrs += " data-opt-" + key + '="' + esc(value) + '"';
+    });
     var show = function (name) { return evaluate(cachedParse(pkg.parts[name] || "").kids, chain, ctx); };
     // An opening screen. Only a template that declares one (manifest.intro) has it, only where guests see the invitation
     // ("play") or in the template page's phone preview ("wait" for a click), never in the editor, and not when the couple
@@ -474,7 +484,7 @@
         icon("on", '<path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5H4Z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/>') +
         "</button></div>";
     }
-    return '<div class="' + esc(pkg.manifest.root) + '" data-packaged-template="' + esc(id) + '"' + (opts && opts.sample ? " data-preview" : "") + (opts && opts.showcase && !ctx.editable ? " data-showcase" : "") + ">" + body + "</div>";
+    return '<div class="' + esc(pkg.manifest.root) + '" data-packaged-template="' + esc(id) + '"' + optAttrs + (opts && opts.sample ? " data-preview" : "") + (opts && opts.showcase && !ctx.editable ? " data-showcase" : "") + ">" + body + "</div>";
   }
 
   root.renderPackagedTemplate = render;

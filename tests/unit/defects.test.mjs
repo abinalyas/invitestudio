@@ -88,6 +88,6 @@ test('review designs render but cannot be created until approved', () => {
 test('defect 2: every design used by the Figma islands is registered', () => {
   const shared = readFileSync(join(root, 'figma/islands/shared.tsx'), 'utf8');
   const mapped = [...shared.matchAll(/^\s+backendId: "([^"]+)"/gm)].map(match => match[1]);
-  assert.equal(mapped.length, 11); // Minimalist, Cinematic, Fairy Tale, Bloom Reveal, Velvet Reveal, Under the Same Moon, Golden Butterfly, Cherry Blossom, Lantern Night, Boarding Pass, Bookshelf
+  assert.equal(mapped.length, 12); // Minimalist, Cinematic, Fairy Tale, Bloom Reveal, Velvet Reveal, Under the Same Moon, Golden Butterfly, Cherry Blossom, Lantern Night, Boarding Pass, Bookshelf, The Ring
   for (const templateId of mapped) assert.ok(isLaunchTemplate(templateId), templateId);
 });

@@ -57,7 +57,8 @@ export const TEMPLATE_TIERS = Object.freeze({
   'cherry-blossom': 'signature',
   'lantern-night': 'signature',
   'boarding-pass': 'signature',
-  'bookshelf': 'signature'
+  'bookshelf': 'signature',
+  'the-ring': 'signature'
 });
 
 export const DEFAULT_TIER = 'classic';

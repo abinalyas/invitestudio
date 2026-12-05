@@ -55,6 +55,7 @@
       sections: Array.isArray(wedding.sections) && wedding.sections.length ? wedding.sections : undefined,
       functions: Array.isArray(content.functions) ? content.functions : [],
       copy: content.copy && typeof content.copy === 'object' ? content.copy : {},
+      design: content.design && typeof content.design === 'object' ? content.design : {},
       photos: (Array.isArray(photos) ? photos : []).map(photo => ({ id: photo.id, alt: photo.alt || '', width: photo.width, height: photo.height, data: photo.full, thumb: photo.thumb, slot: photo.slot || '' })),
       introSettings: wedding.intro_settings || {},
       animationSettings: wedding.animation_settings || {},

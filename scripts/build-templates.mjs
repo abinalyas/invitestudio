@@ -49,6 +49,13 @@ export function scopeCss(css, scope, prefix = '', names) {
     if (head.startsWith('@')) return `${head}{${scopeCss(body, scope, prefix, names)}}`;
     const selectors = splitSelectors(head).map(s => {
       if (/^(:root|html|body)$/.test(s)) return `.${scope}`;
+      // :root[data-opt-backdrop="blush"] .card: the invitation itself, as the couple set it up (manifest "options").
+      const onRoot = /^:root(\[[^\]]+\])+/.exec(s);
+      if (onRoot) {
+        const rest = s.slice(onRoot[0].length).trim();
+        const attrs = onRoot[0].slice(':root'.length);
+        return `.${scope}${attrs}${rest ? ' ' + rest.replace(/\.([a-zA-Z_][\w-]*)/g, `.${prefix}$1`) : ''}`;
+      }
       return `.${scope} ${s.replace(/^(html|body)\s+/, '').replace(/\.([a-zA-Z_][\w-]*)/g, `.${prefix}$1`)}`;
     });
     return `${selectors.join(',')}{${renameAnimations(body.trim().replace(/\s*\n\s*/g, ''))}}`;

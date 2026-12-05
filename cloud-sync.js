@@ -634,6 +634,7 @@
       animationSettings: project.animationSettings || {},
       functions: window.InviteEventFields.cloudEvents(project.functions),
       copy: project.copy && typeof project.copy === 'object' ? project.copy : {},
+      design: project.design && typeof project.design === 'object' ? project.design : {},
       gallery: galleryPayload(project)
     };
   }
@@ -676,6 +677,7 @@
     // Keep what was typed when the server's copy is just what we sent (cleaned up); take the server's otherwise.
     if (Array.isArray(content.functions) && !window.InviteEventFields.sameEvents(window.InviteEventFields.cloudEvents(project.functions), content.functions)) project.functions = content.functions;
     if (content.copy && typeof content.copy === 'object') project.copy = content.copy;
+    if (content.design && typeof content.design === 'object') project.design = content.design;
     if (content.gallery?.preference) {
       project.preferences = { ...(project.preferences || {}), gallery: content.gallery.preference };
     }

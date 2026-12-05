@@ -43,6 +43,19 @@
     }));
   }
 
+  // The design options the open template offers (its manifest's "options", such as The Ring's metal), with the couple's choice.
+  function designFieldsFor(p) {
+    const t = p ? tpl(p.templateId) : null;
+    const manifest = t && t.packaged && window.packagedTemplateManifest ? window.packagedTemplateManifest(t.packaged) : null;
+    if (!manifest || !manifest.options) return [];
+    const design = p.design && typeof p.design === 'object' ? p.design : {};
+    return Object.entries(manifest.options).map(([key, def]) => {
+      const choices = (def.choices || []).map(c => ({ id: c.id, label: c.label, swatch: c.swatch || '' }));
+      const ids = choices.map(c => c.id);
+      return { key, label: def.label, section: def.section || 'home', choices, value: ids.includes(design[key]) ? design[key] : (def.default || ids[0] || '') };
+    });
+  }
+
   // The story the open design shows while the couple has not written one (its manifest's example), so the form can show the same words.
   function exampleStoryFor(p) {
     const t = p ? tpl(p.templateId) : null;
@@ -190,6 +203,7 @@
         usage: p?.media?.usage || { count: 0, bytes: 0 }
       },
       copyFields: copyFieldsFor(p),
+      designFields: designFieldsFor(p),
       hasPrivateLink: Boolean(p?.cloudId && window.inviteStudioApi?.enabled),
       // What the invitation shows while a field is empty, so the editor can show it as a hint.
       shown: {
@@ -968,6 +982,18 @@
     // A read-only, watermarked link to the draft for family and friends. Resolves to whether it worked.
     copyPreviewLink() {
       return typeof window.copyDraftPreviewLink === 'function' ? window.copyDraftPreviewLink() : Promise.resolve(false);
+    },
+
+    // A design option on a packaged template (manifest "options"): only a choice the template offers is kept.
+    setDesign(key, value) {
+      const p = project();
+      if (!p || typeof key !== 'string') return;
+      const field = designFieldsFor(p).find(f => f.key === key);
+      if (!field || !field.choices.some(c => c.id === value)) return;
+      p.design = { ...(p.design && typeof p.design === 'object' ? p.design : {}), [key]: value };
+      p.updated = 'Just now';
+      save();
+      notify();
     },
 
     // Wording on a packaged template. An empty text goes back to the template's own wording.
