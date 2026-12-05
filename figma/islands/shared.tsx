@@ -448,6 +448,21 @@ export const galleryTemplates: GalleryTemplate[] = [
     image: art("/assets/templates/boarding-pass-wide.jpg"),
     phone: art("/assets/templates/boarding-pass-phone.jpg"),
   },
+  {
+    id: 25,
+    backendId: "bookshelf",
+    title: "Bookshelf",
+    names: "Meera & Abin",
+    tagline: "One screen, a wooden shelf of illustrated hardcovers, one book for each part of your day: guests take a book down, open its cover and turn its pages.",
+    tags: ["Modern", "Storybook"],
+    opening: {
+      name: "Turning pages",
+      text: "No opening screen: the invitation is a shelf of illustrated cloth hardcovers that slides sideways, one book for each part of your day. Guests take a book down, open its cover and turn its pages, the room taking the colour of the book; each book ends on a last page that leads to the next.",
+    },
+    palette: ["#c87046", "#f4eee3", "#25324a"],
+    image: art("/assets/templates/bookshelf-wide.jpg"),
+    phone: art("/assets/templates/bookshelf-phone.jpg"),
+  },
 ]
 
 // What a couple can change on any of these templates, and what guests see. Taken from the editor

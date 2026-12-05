@@ -2,7 +2,8 @@
 // assets/templates/<id>.png (a phone sized cover on a palette coloured card), assets/templates/<id>-wide.jpg (the artwork
 // alone, for the template gallery, which overlays the couple's names itself) and assets/templates/<id>-phone.jpg (the cover
 // as a phone shaped picture for the home page strip and the template detail page).
-// Run `npm run thumbs:scenes` after changing a template's design or its catalogue entry.
+// Run `npm run thumbs:scenes` after changing a template's design or its catalogue entry; `npm run thumbs:scenes -- bookshelf`
+// (one or more ids) redraws only those designs.
 // Exception: designs in SUPPLIED_WIDE have a finished picture (names included) made by the designer as their -wide.jpg. It is
 // left alone here; replace the file itself to change it (and keep `fullArt` set for the design in figma/islands/shared.tsx).
 import { createServer } from 'node:http';
@@ -36,7 +37,8 @@ const browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePa
 // Packaged templates: the real renderer and the template's own stylesheet. The phone picture is the top of the
 // page; the wide picture is the page's paper and botanical corners without text (the gallery adds the names).
 const packaged = loadTemplates();
-for (const t of readCatalogue().templates.filter(t => t.packaged)) {
+const only = process.argv.slice(2);
+for (const t of readCatalogue().templates.filter(t => t.packaged && (!only.length || only.includes(t.packaged)))) {
   const thumb = packaged.find(p => p.manifest.id === t.packaged).manifest.thumbnail;
   const open = async (width, height, scale) => {
     // Reduced motion: the picture shows each design settled, never mid-animation. The template page's sample photographs

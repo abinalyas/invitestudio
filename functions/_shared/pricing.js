@@ -56,7 +56,8 @@ export const TEMPLATE_TIERS = Object.freeze({
   'golden-butterfly': 'signature',
   'cherry-blossom': 'signature',
   'lantern-night': 'signature',
-  'boarding-pass': 'signature'
+  'boarding-pass': 'signature',
+  'bookshelf': 'signature'
 });
 
 export const DEFAULT_TIER = 'classic';
