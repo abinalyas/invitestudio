@@ -14,7 +14,7 @@
 *{box-sizing:border-box}
 :root{--ink:#1d2a3a;--muted:#3b4d5c;--terra:#c87046;--terra-ink:#98471f;--leaf:#fbf7ef;
   --serif:"Iowan Old Style","Libre Baskerville",Georgia,serif;--voice:"Cormorant Garamond",Georgia,serif;--sans:"Inter",Arial,sans-serif;--ease:cubic-bezier(.22,1,.36,1);--turn:cubic-bezier(.645,.045,.355,1);
-  container-type:inline-size;position:relative;isolation:isolate;width:100%;margin:0;color:#1d2a3a;font:400 12px/1.6 var(--sans);overflow:clip;-webkit-font-smoothing:antialiased;
+  container:stage / inline-size;position:relative;isolation:isolate;width:100%;margin:0;color:#1d2a3a;font:400 12px/1.6 var(--sans);overflow:clip;-webkit-font-smoothing:antialiased;
   background:#c9dde5}
 img{display:block;max-width:100%}
 a{color:inherit;text-decoration:none}
@@ -261,7 +261,7 @@ em{font-family:var(--voice);font-style:italic;font-weight:500;letter-spacing:-.0
 @keyframes bs-in{from{opacity:0;transform:translateX(24px)}to{opacity:1;transform:none}}
 
 /* on a phone, the open book takes the room the shelf and the caption's second line leave free */
-@container (max-width:759px){
+@container stage (max-width:759px){
   [data-shelf-ready][data-reading]{--bar-h:112px;--ph:calc(var(--stage-h) - 70px - var(--bar-h) - 26px);--pw:min(88cqw,calc(var(--ph) * .7))}
   [data-reading] .cap-desc{display:none}
 }
@@ -286,7 +286,7 @@ em{font-family:var(--voice);font-style:italic;font-weight:500;letter-spacing:-.0
   .letter-sign{margin-top:14px;font-size:1rem}
   .page-no{bottom:10px;font-size:.8rem}
 }
-@container (min-width:760px){
+@container stage (min-width:760px){
   .top{padding:30px 4cqw 0}
   .top-names{font-size:1.9rem}
   .top-edition{display:block}
