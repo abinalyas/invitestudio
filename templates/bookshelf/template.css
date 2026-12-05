@@ -1,7 +1,7 @@
-/* Bookshelf: one screen, a bento grid of books. Every part of the invitation is a tile (a hardcover seen flat); tap one and the
-   book flies out of its tile, closed, into the middle of the room, then opens to turn its pages (the platform's data-shelf and
-   data-book widgets). Iowan Old Style or Libre Baskerville for the titles, Cormorant Garamond for the voice, Inter for the small
-   print, on cream paper with terracotta, navy, coral and mustard cloths. */
+/* Bookshelf: one screen, a shelf of face-out hardcovers that slides sideways (the platform's data-shelf widget); each
+   book is a part of the invitation, and Open brings it forward and turns its pages (data-book). Iowan Old Style or
+   Libre Baskerville for the titles, Cormorant Garamond for the voice, Inter for the small print, on an icy blue room
+   with terracotta, navy and mustard cloths. */
 @font-face{font-family:"Libre Baskerville";font-weight:400;font-style:normal;font-display:swap;src:url("/assets/scene-fonts/libre-baskerville-latin-400-normal.woff2") format("woff2")}
 @font-face{font-family:"Libre Baskerville";font-weight:700;font-style:normal;font-display:swap;src:url("/assets/scene-fonts/libre-baskerville-latin-700-normal.woff2") format("woff2")}
 @font-face{font-family:"Cormorant Garamond";font-weight:400;font-style:normal;font-display:swap;src:url("/assets/scene-fonts/cormorant-garamond-latin-400-normal.woff2") format("woff2")}
@@ -14,7 +14,7 @@
 *{box-sizing:border-box}
 :root{--ink:#1d2a3a;--muted:#3b4d5c;--terra:#c87046;--terra-ink:#98471f;--leaf:#fbf7ef;
   --serif:"Iowan Old Style","Libre Baskerville",Georgia,serif;--voice:"Cormorant Garamond",Georgia,serif;--sans:"Inter",Arial,sans-serif;--ease:cubic-bezier(.22,1,.36,1);--turn:cubic-bezier(.645,.045,.355,1);
-  container:stage / inline-size;position:relative;isolation:isolate;width:100%;margin:0;color:#1d2a3a;font:400 12px/1.6 var(--sans);overflow:clip;-webkit-font-smoothing:antialiased;
+  container-type:inline-size;position:relative;isolation:isolate;width:100%;margin:0;color:#1d2a3a;font:400 12px/1.6 var(--sans);overflow:clip;-webkit-font-smoothing:antialiased;
   background:#c9dde5}
 img{display:block;max-width:100%}
 a{color:inherit;text-decoration:none}
@@ -32,27 +32,33 @@ em{font-family:var(--voice);font-style:italic;font-weight:500;letter-spacing:-.0
 .c-mustard{--c:#d9a441;--on:#2a1a10;--foil:#2a1a10;--fa:#f6e3b3;--fb:#25324a;--fc:#a8772a}
 .c-ink{--c:#221d18;--on:#f4eee3;--foil:#e8cf9b;--fa:#3a312a;--fb:#e8cf9b;--fc:#c87046}
 
-/* ---------- the room: cream paper on the grid; while a book is open it takes that book's colour (data-tone, set by the platform's shelf) ---------- */
-.stage{--room:#ece3d2;--tx:#221d18;--tx2:#5e564d;--line:rgba(34,29,24,.2);--pad:20px;--gap:10px;--r:16px;position:relative;counter-reset:vol;color:var(--tx);
-  background-color:var(--room);background-image:radial-gradient(ellipse 80% 60% at 16% 0%,rgba(255,255,255,.6),transparent 62%),radial-gradient(ellipse 55% 50% at 100% 100%,rgba(200,112,70,.1),transparent 70%);transition:background-color .9s ease,color .9s ease}
-.stage[data-reading][data-tone="terra"]{--room:#9e4530;--tx:#fbeee2;--tx2:#f3d6c4;--line:rgba(251,238,226,.42)}
-.stage[data-reading][data-tone="sky"]{--room:#bcd3dd;--tx:#1d2a3a;--tx2:#2f4354;--line:rgba(29,42,58,.32)}
-.stage[data-reading][data-tone="navy"]{--room:#25262c;--tx:#efe9de;--tx2:#bdb6aa;--line:rgba(239,233,222,.34)}
-.stage[data-reading][data-tone="coral"]{--room:#a9473a;--tx:#fdf0e8;--tx2:#fbe3da;--line:rgba(253,240,232,.42)}
-.stage[data-reading][data-tone="mustard"]{--room:#cbbd55;--tx:#24220e;--tx2:#3e3a17;--line:rgba(36,34,14,.34)}
-.stage[data-reading][data-tone="ink"]{--room:#e3dccf;--tx:#221d18;--tx2:#4f463e;--line:rgba(34,29,24,.3)}
-.top{position:relative;z-index:5;display:flex;align-items:center;gap:20px;padding:18px var(--pad) 0}
-.top-names{font:400 1.3rem/1 var(--serif);letter-spacing:-.055em;color:var(--tx)}
+/* ---------- the room: it takes the colour of the chosen book (data-tone, set by the platform's shelf) ---------- */
+.stage{--room:#bcd3dd;--tx:#1d2a3a;--tx2:#2f4354;--line:rgba(29,42,58,.32);--band:#c7dae2;position:relative;counter-reset:vol;color:var(--tx);
+  background-color:var(--room);background-image:radial-gradient(ellipse 70% 55% at 50% 38%,rgba(255,255,255,.16),transparent 70%),linear-gradient(180deg,rgba(255,255,255,.06),rgba(0,0,0,.08));transition:background-color .8s ease,color .8s ease}
+.stage[data-tone="terra"]{--room:#9e4530;--tx:#fbeee2;--tx2:#f3d6c4;--line:rgba(251,238,226,.42);--band:#853a28}
+.stage[data-tone="sky"]{--room:#bcd3dd;--tx:#1d2a3a;--tx2:#2f4354;--line:rgba(29,42,58,.32);--band:#c7dae2}
+.stage[data-tone="navy"]{--room:#25262c;--tx:#efe9de;--tx2:#bdb6aa;--line:rgba(239,233,222,.34);--band:#1f2025}
+.stage[data-tone="coral"]{--room:#a9473a;--tx:#fdf0e8;--tx2:#fbe3da;--line:rgba(253,240,232,.42);--band:#8e3c31}
+.stage[data-tone="mustard"]{--room:#cbbd55;--tx:#24220e;--tx2:#3e3a17;--line:rgba(36,34,14,.34);--band:#d3c870}
+.stage[data-tone="ink"]{--room:#e3dccf;--tx:#221d18;--tx2:#4f463e;--line:rgba(34,29,24,.3);--band:#e7e2d7}
+.sky{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.sky i{position:absolute;top:-20%;width:18%;height:140%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.08),transparent);transform:rotate(18deg)}
+.sky i:nth-child(1){left:8%}
+.sky i:nth-child(2){left:46%;width:9%;opacity:.7}
+.sky i:nth-child(3){left:78%;width:24%;opacity:.55}
+.top{position:relative;z-index:5;display:flex;justify-content:space-between;align-items:flex-start;gap:16px;padding:22px 6cqw 0}
+.top-names{font:400 1.45rem/1 var(--serif);letter-spacing:-.055em;color:var(--tx)}
 .top-names i{font:italic 400 1.05em/1 var(--voice);letter-spacing:0}
-.top-sub{display:none;flex:1;min-width:0;padding-left:20px;border-left:1px solid var(--line);font:500 .56rem/1.4 var(--sans);letter-spacing:.22em;color:var(--tx2)}
-.top-edition{margin-left:auto;padding-right:50px;font:500 .56rem/1.4 var(--sans);letter-spacing:.22em;color:var(--tx2);white-space:nowrap}
-.bar{display:none}
+.top-sub{margin-top:8px;font:500 .58rem/1.4 var(--sans);letter-spacing:.22em;color:var(--tx2)}
+.top-edition{display:none;text-align:right;font:500 .58rem/1.8 var(--sans);letter-spacing:.22em;color:var(--tx2);padding-right:56px}
+.top-edition p:first-child{color:var(--tx)}
+.ledge{display:none}
 
 /* ---------- before the platform's shelf is ready (no script): a row of books to scroll sideways ---------- */
 .row{position:relative;display:flex;gap:28px;overflow-x:auto;scroll-snap-type:x mandatory;padding:28px 6cqw 40px}
 .item{position:relative;flex:none;width:min(80cqw,360px);scroll-snap-align:center;counter-increment:vol}
 .item.blank{counter-increment:none}
-.tile{display:none}
+.bar{display:none}
 
 /* ---------- a book ---------- */
 .book{--pw:min(80cqw,360px);--ph:calc(var(--pw) * 1.42);position:relative;width:var(--pw);touch-action:pan-y}
@@ -180,138 +186,40 @@ em{font-family:var(--voice);font-style:italic;font-weight:500;letter-spacing:-.0
 .blank-book{display:flex;align-items:center;justify-content:center;width:var(--pw,min(80cqw,360px));height:var(--ph,calc(min(80cqw,360px) * 1.42));border:2px dashed var(--line,rgba(29,42,58,.35));border-radius:3px 8px 8px 3px;background:rgba(255,255,255,.12);padding:20px}
 .blank-book [data-add-event]{min-height:48px;padding:0 22px;border-radius:999px;background:#1d2a3a;color:#f4eee3;font:600 .7rem/1 var(--sans);letter-spacing:.14em;text-transform:uppercase}
 
-
 /* the details beside an open book (wide screens only) */
 .info{display:none}
 
-/* ---------- the grid, once the platform's data-shelf widget is ready: one screen, every book a tile ---------- */
-[data-shelf-ready]{--top-h:60px;--bar-h:52px;--stage-h:max(440px,var(--frame-h,760px));--avail:calc(var(--stage-h) - var(--top-h) - 52px);
-  --pw:min(32cqw,calc(var(--avail) * .7));--ph:calc(var(--pw) / .7);--panel:min(380px,27cqw);
-  height:var(--stage-h);display:grid;grid-template-rows:var(--top-h) minmax(0,1fr) var(--bar-h);overflow:clip}
-[data-shelf-ready] .top{grid-row:1;padding-top:0;align-items:center}
-[data-shelf-ready] .bar{grid-row:3}
-[data-shelf-ready] .row{grid-row:2;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);grid-auto-flow:dense;gap:var(--gap);min-height:0;padding:0 var(--pad);overflow:visible;scroll-snap-type:none}
-[data-shelf-ready] .item{position:static;display:block;flex:none;width:auto;min-width:0;min-height:0;margin:0;grid-column:span 3;scroll-snap-align:none}
-[data-shelf-ready] .item[data-section="hero"]{grid-column:span 6;grid-row:span 2}
-[data-shelf-ready] .item[data-section="story"]{grid-row:span 2}
-[data-shelf-ready] .item[data-section="gallery"]{grid-column:span 6}
-/* the rows follow how many books there are, so the last row is always full */
-[data-shelf-ready] .item:first-child:nth-last-child(6)~[data-section="rsvp"]{grid-column:span 6}
-[data-shelf-ready] .item:first-child:nth-last-child(8)~[data-section="rsvp"]{grid-column:span 12}
-[data-shelf-ready] .item:first-child:nth-last-child(9)~[data-section="rsvp"]{grid-column:span 9}
-[data-shelf-ready] .blank-book{width:100%;height:100%;margin:0}
-@keyframes bs-rise{from{opacity:0;transform:translateY(22px) scale(.985)}to{opacity:1;transform:none}}
-
-/* a tile: a book seen flat, in its cloth, with a foil keyline, and its title low on the board */
-[data-shelf-ready] .tile{display:flex;flex-direction:column;position:relative;width:100%;height:100%;min-width:0;padding:18px 20px 18px 22px;container:tile / size;overflow:hidden;isolation:isolate;text-align:left;border-radius:var(--r);color:var(--on);cursor:pointer;
-  background:linear-gradient(90deg,rgba(0,0,0,.2),rgba(0,0,0,.04) 2.5%,rgba(255,255,255,.1) 3.4%,rgba(255,255,255,0) 6%),linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,255,255,0) 40%,rgba(0,0,0,.1)),repeating-linear-gradient(0deg,rgba(255,255,255,.03) 0 1px,transparent 1px 3px),repeating-linear-gradient(90deg,rgba(0,0,0,.025) 0 1px,transparent 1px 3px),var(--c);
-  box-shadow:inset 0 0 0 1px rgba(0,0,0,.12),inset 0 1px 0 rgba(255,255,255,.26),0 1px 0 rgba(34,29,24,.12),0 26px 34px -26px rgba(60,35,20,.55);
-  transition:transform .75s var(--ease),box-shadow .75s ease,opacity .5s ease;animation:bs-rise 1s var(--ease) backwards;animation-delay:calc(var(--i,0) * 70ms + 80ms)}
-[data-shelf-ready] .tile:before{content:"";position:absolute;inset:9px 9px 9px 14px;border:1px solid var(--foil);border-radius:calc(var(--r) - 6px);opacity:.2;pointer-events:none;transition:opacity .5s ease,inset .6s var(--ease)}
-[data-shelf-ready] .tile:focus-visible{outline:2px solid var(--tx);outline-offset:3px}
-@media(hover:hover){
-  [data-shelf-ready]:not([data-reading]) .tile:hover{transform:translateY(-5px);box-shadow:inset 0 0 0 1px rgba(0,0,0,.12),inset 0 1px 0 rgba(255,255,255,.3),0 1px 0 rgba(34,29,24,.12),0 34px 40px -24px rgba(60,35,20,.62)}
-  [data-shelf-ready]:not([data-reading]) .tile:hover:before{opacity:.5;inset:7px 7px 7px 12px}
-  [data-shelf-ready]:not([data-reading]) .tile:hover .t-go{background:var(--foil);color:var(--c)}
-  [data-shelf-ready]:not([data-reading]) .tile:hover .t-go svg{transform:translate(2px,-2px)}
-  [data-shelf-ready]:not([data-reading]) .tile:hover .t-art{transform:rotate(9deg) scale(1.04)}
-  [data-shelf-ready]:not([data-reading]) .tile:hover .t-photo img,[data-shelf-ready]:not([data-reading]) .tile:hover .m img{transform:scale(1.06)}
-}
-[data-shelf-ready] .tile:active{transform:scale(.985)}
-.t-top{position:relative;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:10px;flex:none}
-.t-vol{font:600 .56rem/1 var(--sans);letter-spacing:.22em;color:var(--foil)}
-.t-go{display:grid;place-items:center;flex:none;width:34px;height:34px;border-radius:50%;border:1px solid var(--foil);color:var(--foil);transition:background .4s ease,color .4s ease}
-.t-go svg{width:15px;height:15px;transition:transform .5s var(--ease)}
-.t-art{position:absolute;z-index:0;stroke:var(--on);stroke-width:2.2;pointer-events:none;transition:transform 1.4s var(--ease)}
-.t-art .thin{stroke-width:1.3;opacity:.7}
-.t-art .fill-a{fill:var(--fa);stroke:none}
-.t-art .fill-b{fill:var(--fb);stroke:none}
-.t-art .fill-c{fill:var(--fc);stroke:none}
-.t-title{position:relative;z-index:2;margin-top:auto;font:400 clamp(1.45rem,10.5cqw,2.9rem)/.98 var(--serif);letter-spacing:-.05em;overflow-wrap:anywhere}
-.t-desc{position:relative;z-index:2;margin-top:9px;font:600 .58rem/1.5 var(--sans);letter-spacing:.16em;text-transform:uppercase}
-
-/* Volume 01: the names, large, with the day counted down */
-.t-hero .t-art{right:-13%;top:9%;height:min(84%,58cqw);width:auto;opacity:.36}
-.t-names{position:relative;z-index:2;display:grid;margin-top:auto;font:400 min(26cqw,29cqh,calc(150cqw / var(--nl,6)))/.86 var(--serif);letter-spacing:-.065em}
-.t-names[data-long]{font-size:min(20cqw,26cqh,calc(150cqw / var(--nl,6)))}
-.t-names .n2{padding-left:.5em}
-.t-names i{margin-right:.14em;font:italic 400 .6em/1 var(--voice);letter-spacing:0;color:var(--fb)}
-.t-foot{position:relative;z-index:2;display:flex;justify-content:space-between;align-items:baseline;gap:16px;margin-top:clamp(10px,3cqh,22px);padding-top:12px;border-top:1px solid var(--foil);font:600 .6rem/1.5 var(--sans);letter-spacing:.16em;text-transform:uppercase}
-.t-foot .t-date{white-space:nowrap}
-.t-place{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:right}
-.t-cd{position:relative;z-index:2;display:flex;gap:clamp(16px,4cqw,34px);margin-top:12px}
-.t-cd span{display:grid;gap:5px}
-.t-cd strong{font:400 clamp(1.4rem,3.6cqw,2.1rem)/1 var(--serif);letter-spacing:-.04em;font-variant-numeric:tabular-nums}
-.t-cd small{font:600 .5rem/1 var(--sans);letter-spacing:.2em}
-
-/* Volume 02: the letter's first lines */
-.t-letter .t-art{right:-8%;bottom:-26%;width:44%;opacity:.28}
-.t-quote{position:relative;z-index:2;max-width:96%;margin:14px 0 12px;font:italic 400 clamp(1.02rem,6.4cqw,1.4rem)/1.3 var(--voice);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
-.t-letter .t-title{margin-top:auto}
-
-/* Volume 03: the story, with its picture */
-.t-photo{position:relative;display:block;flex:1 1 0;min-height:0;margin:14px 0 14px;border-radius:calc(var(--r) - 6px);overflow:hidden;color:var(--fb);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}
-.t-photo img{width:100%;height:100%;object-fit:cover;transition:transform 1.4s var(--ease)}
-.t-photo .photo-ph{display:block;width:100%;height:100%}
-.t-story .t-title{margin-top:0}
-
-/* chapters */
-.t-event .t-art{right:-5%;bottom:-10%;height:62%;width:auto;opacity:.26}
-.t-event .t-title{font-size:clamp(1.4rem,9.4cqw,2.5rem)}
-.t-meta{position:relative;z-index:2;display:grid;gap:3px;max-width:72%;margin-top:12px;font:600 .6rem/1.45 var(--sans);letter-spacing:.14em;text-transform:uppercase}
-.t-venue{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-
-/* pictures: a staggered strip of them beside the title */
-.t-gallery .t-title,.t-gallery .t-desc{max-width:36%}
-.t-gallery .t-top{justify-content:flex-start;gap:14px}
-.t-mosaic{position:absolute;z-index:2;top:20px;bottom:20px;right:24px;width:57%;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px}
-.t-mosaic .m{position:relative;overflow:hidden;border-radius:8px;color:var(--on);box-shadow:0 0 0 3px #fbf7ef,0 10px 16px -8px rgba(60,35,20,.5);transition:transform .8s var(--ease)}
-.t-mosaic .m:nth-child(odd){margin:14% 0 0}
-.t-mosaic .m:nth-child(even){margin:0 0 14%}
-.t-mosaic .m:nth-child(n+5){display:none}
-.t-mosaic .m img{width:100%;height:100%;object-fit:cover;transition:transform 1.4s var(--ease)}
-.t-mosaic .photo-ph{display:block;width:100%;height:100%}
-.t-mosaic [data-ph-art]{display:none}
-@media(hover:hover){[data-shelf-ready]:not([data-reading]) .tile:hover .m:nth-child(odd){transform:translateY(-6px)}[data-shelf-ready]:not([data-reading]) .tile:hover .m:nth-child(even){transform:translateY(6px)}}
-
-/* the reply card */
-.t-rsvp .t-stamp{position:absolute;z-index:1;right:22px;top:78px;display:grid;justify-items:center;align-content:center;width:84px;height:84px;border:2px solid var(--foil);border-radius:50%;color:var(--foil);font:700 1.45rem/1 var(--serif);transform:rotate(12deg);transition:transform 1.2s var(--ease)}
-.t-stamp small{font:600 .46rem/1.4 var(--sans);letter-spacing:.16em;text-transform:uppercase}
-@media(hover:hover){[data-shelf-ready]:not([data-reading]) .tile:hover .t-stamp{transform:rotate(-4deg) scale(1.06)}}
-.t-reply{position:relative;z-index:2;margin-top:12px;padding-top:11px;border-top:1px solid var(--foil);font:600 .56rem/1.4 var(--sans);letter-spacing:.16em;color:var(--foil)}
-
-/* a tile that is short sets less: the descriptions and decorations go, the titles stay */
-@container tile (max-height:200px){
-  .t-desc,.t-art,.t-quote{display:none}
-  .t-title{font-size:clamp(1.25rem,8cqw,2rem)}
-  .t-event .t-title{font-size:clamp(1.2rem,8cqw,1.9rem)}
-  .t-meta{margin-top:7px}
-  .t-meta span:nth-child(n+3){display:none}
-  .t-rsvp .t-stamp{display:none}
-}
-@container tile (max-height:150px){
-  .t-meta,.t-reply{display:none}
-  .t-go{width:28px;height:28px}
-}
-@container tile (min-width:900px) and (max-height:230px){
-  .t-rsvp .t-desc{display:block;max-width:40%}
-  .t-rsvp .t-reply{display:block;position:absolute;right:140px;bottom:22px;margin:0;padding:0;border:0}
-  .t-rsvp .t-stamp{display:grid;top:50%;right:24px;margin-top:-42px;width:84px;height:84px;font-size:1.45rem}
-}
-@container tile (max-height:380px){.t-cd{display:none}}
-@container tile (max-height:280px){.t-foot{margin-top:10px}}
-@container tile (max-width:300px){.t-mosaic{display:none}.t-gallery .t-title,.t-gallery .t-desc{max-width:none}.t-rsvp .t-stamp{width:62px;height:62px;font-size:1.1rem;top:52px}}
-@container tile (max-width:200px){.t-vol{letter-spacing:.14em}.t-hero .t-art,.t-art{opacity:.2}}
-
-/* reading: the grid steps back, and the chosen book flies out of its tile into the middle of the room and opens */
-[data-reading] .tile{opacity:0;transform:scale(.94);pointer-events:none;transition-delay:calc(var(--abs,0) * 30ms)}
-[data-shelf-ready] .reader{position:absolute;inset:0;z-index:300;display:flex;align-items:center;justify-content:center;gap:4cqw;padding:var(--top-h) var(--pad) 26px;pointer-events:none;visibility:hidden;transition:visibility 0s linear 1.1s}
-[data-shelf-ready] .item[data-opened] .reader{visibility:visible;transition-delay:0s}
-[data-shelf-ready] .fly{flex:none;opacity:0;pointer-events:none;transform:translate(var(--fx,0px),var(--fy,0px)) scale(var(--fs,.4));transition:transform 1s var(--ease),opacity .4s ease .55s}
-[data-shelf-ready] .item[data-opened] .fly{opacity:1;transform:none;transition:transform 1.1s var(--ease),opacity .3s ease}
-[data-shelf-ready] .item[data-opened] .leaves,[data-shelf-ready] .item[data-opened] .info{pointer-events:auto}
-[data-shelf-instant] .fly,[data-shelf-instant] .tile{transition:none!important;animation:none!important}
+/* ---------- the shelf, once the platform's data-shelf widget is ready: one screen, the books move sideways ---------- */
+[data-shelf-ready]{--top-h:78px;--bar-h:150px;--plank:44px;--stage-h:max(440px,var(--frame-h,760px));--floor:calc(var(--bar-h) + var(--plank));--ph:calc(var(--stage-h) - var(--top-h) - var(--floor) - 22px);--pw:min(84cqw,calc(var(--ph) * .68));
+  --s-a:.6;--s-s:.54;--gap:calc(var(--pw) * .62);
+  height:var(--stage-h);overflow:clip;touch-action:pan-y}
+[data-shelf-ready] .row{position:absolute;inset:0;display:block;overflow:visible;padding:0;scroll-snap-type:none}
+/* the wooden shelf: a back rail behind the books, the board they stand on, and its front edge */
+[data-shelf-ready] .ledge{display:block;position:absolute;left:0;right:0;bottom:var(--bar-h);height:calc(var(--plank) + 14px);pointer-events:none;transition:opacity .6s ease;
+  background:linear-gradient(180deg,#8a6449 0,#77553e 3px,#694a36 14px,#3f2a1f 15px,#5a3c2c 17px,#4e3427 60%,#3b271d 100%);box-shadow:0 18px 30px -10px rgba(0,0,0,.45)}
+[data-shelf-ready] .ledge:before{content:"";position:absolute;left:0;right:0;bottom:calc(100% + var(--ph) * .14);height:30px;background:linear-gradient(180deg,#7c5a42,#5e4130 70%,#4a3225);box-shadow:0 10px 18px -12px rgba(0,0,0,.5);opacity:.92}
 [data-shelf-ready] .book{--pw:inherit;--ph:inherit}
+[data-shelf-ready] .item{--s:var(--s-s);--lean:0deg;position:absolute;left:50%;bottom:var(--floor);width:var(--pw);margin-left:calc(var(--pw) * -.5);transform-origin:50% 100%;pointer-events:none;
+  z-index:calc(100 - var(--abs,0));opacity:clamp(0,calc(4 - var(--abs,0)),1);
+  transform:translateY(var(--drop,0px)) translateX(calc(var(--o,0) * var(--gap))) perspective(1600px) rotateY(calc(var(--side,0) * -9deg)) rotate(var(--lean)) scale(var(--s));
+  transition:transform .95s var(--ease) .08s,opacity .6s ease,left 1s var(--ease) .12s,bottom .75s cubic-bezier(.3,1.25,.5,1)}
+[data-shelf-ready] .item:nth-child(3n+1){--lean:-1.4deg}
+[data-shelf-ready] .item:nth-child(3n+2){--lean:1.1deg}
+[data-shelf-ready] .item:nth-child(3n){--lean:-.5deg}
+[data-shelf-ready] .item[data-active]{--s:var(--s-a);--lean:0deg}
+[data-shelf-ready] .item .leaves,[data-shelf-ready] .item .blank-book{pointer-events:auto}
+[data-shelf-ready] .item:not([data-active]) .leaves{cursor:pointer}
+[data-shelf-ready] .item[data-active]:not([data-opened]) .cover{cursor:pointer}
+/* a soft shadow where the book meets the board */
+[data-shelf-ready] .book:before{content:"";position:absolute;left:50%;bottom:-10px;width:calc(var(--pw) * 1.02);height:22px;transform:translateX(-50%);background:radial-gradient(ellipse 50% 50% at 50% 40%,rgba(0,0,0,.42),transparent 75%);pointer-events:none;transition:opacity .5s ease}
+[data-shelf-ready] .item[data-opened] .book:before{opacity:0}
+[data-shelf-instant] .item,[data-shelf-instant] .leaf,[data-shelf-instant] .leaves,[data-shelf-instant] .book{transition:none!important}
+/* reading: the chosen book comes off the shelf at full size and opens; the others and the shelf step back */
+[data-shelf-ready] .item[data-opened]{--s:1;transform:none;z-index:300;bottom:calc(var(--bar-h) + 14px)}
+[data-reading] .item:not([data-opened]){--drop:90px;opacity:0;pointer-events:none}
+[data-reading] .item:not([data-opened]) .leaves{pointer-events:none}
+[data-shelf-ready] .ledge{transition:opacity .6s ease,transform .9s var(--ease)}
+[data-reading] .ledge{opacity:0;transform:translateY(90px)}
 /* off the shelf the book keeps its shape: a closed hardcover in 3D, turned to show its page edges and back board;
    its cover then swings open into a spread that keeps the same depth */
 [data-shelf-ready] .item .book{--thick:calc(var(--pw) * .075);transition:transform 1s var(--ease) .15s}
@@ -324,15 +232,13 @@ em{font-family:var(--voice);font-style:italic;font-weight:500;letter-spacing:-.0
 [data-book-state="closed"] .item[data-opened] [data-book-ready] .leaves:before{content:"";position:absolute;inset:0;z-index:0;border-radius:2px 5px 5px 2px;background:linear-gradient(90deg,rgba(0,0,0,.35),rgba(0,0,0,.1)),var(--c);transform:translateZ(calc(var(--thick) * -1));pointer-events:none}
 [data-shelf-ready] .item:not([data-opened]) .page{overflow:hidden}
 
-/* the bar: which book is under the pointer, and how to open it (while reading on a phone: the controls) */
-[data-shelf-ready] .bar{position:relative;z-index:400;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:0 var(--pad);border-top:1px solid var(--line);transition:opacity .5s ease}
-.caption{display:flex;align-items:baseline;gap:16px;min-width:0}
-.count{font:500 .58rem/1 var(--sans);letter-spacing:.22em;color:var(--tx2);font-variant-numeric:tabular-nums;white-space:nowrap}
-.cap-text{display:flex;align-items:baseline;gap:14px;min-width:0}
-.cap-title{font:400 1.25rem/1 var(--serif);letter-spacing:-.045em;color:var(--tx);white-space:nowrap}
-.cap-desc{font:400 .76rem/1.4 var(--sans);color:var(--tx2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.controls{display:none;align-items:center;gap:12px}
-[data-reading] .controls{display:inline-flex}
+/* the bar: the caption, the controls, where you are */
+[data-shelf-ready] .bar{position:absolute;z-index:400;left:0;right:0;bottom:0;height:var(--bar-h);display:grid;grid-template-columns:1fr auto;grid-template-rows:auto auto;align-content:end;gap:14px 16px;padding:0 6cqw 20px;background:var(--band);transition:opacity .5s ease,background-color .8s ease}
+.caption{grid-column:1/-1;display:grid;gap:6px;min-width:0}
+.count{font:500 .6rem/1 var(--sans);letter-spacing:.22em;color:var(--tx2);font-variant-numeric:tabular-nums}
+.cap-title{font:400 1.75rem/1.05 var(--serif);letter-spacing:-.055em;color:var(--tx);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cap-desc{font:400 .8rem/1.4 var(--sans);color:var(--tx2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:1.4em}
+.controls{display:inline-flex;align-items:center;gap:12px;justify-self:start}
 .ctl{display:inline-flex;align-items:center;justify-content:center;width:40px;height:44px;border-radius:50%;color:var(--tx);transition:background .3s ease,opacity .3s ease}
 .ctl svg{width:17px;height:17px}
 .ctl:hover:not(:disabled){background:rgba(127,127,127,.16)}
@@ -343,75 +249,22 @@ em{font-family:var(--voice);font-style:italic;font-weight:500;letter-spacing:-.0
 .when-reading{display:none}
 [data-reading] .when-shelf{display:none}
 [data-reading] .when-reading{display:inline}
-.hint{font:500 .54rem/1 var(--sans);letter-spacing:.22em;color:var(--tx2);white-space:nowrap}
-[data-reading] .hint{display:none}
-@media(hover:none){[data-shelf-ready]:not([data-reading]) .caption{display:none}[data-shelf-ready]:not([data-reading]) .hint{margin:0 auto}}
+.meta{display:grid;justify-items:end;align-content:center;gap:10px}
+.dots{display:flex;gap:6px}
+.dots button{position:relative;width:14px;height:24px}
+.dots button:before{content:"";position:absolute;left:0;right:0;top:11px;height:2px;border-radius:2px;background:var(--line);transition:background .3s ease,transform .3s ease}
+.dots button[aria-current]:before{background:var(--tx);transform:scaleX(1.2)}
+.dots button:hover:before{background:var(--tx2)}
+.hint{display:none;font:500 .54rem/1 var(--sans);letter-spacing:.22em;color:var(--tx2)}
 /* the music button sits at the top right, beside the edition */
-.stage~[data-sound-bar] [data-sound-toggle]{bottom:calc(var(--frame-h,760px) - 50px);right:14px}
+.stage~[data-sound-bar] [data-sound-toggle]{bottom:calc(var(--frame-h,760px) - 62px);right:16px}
 @keyframes bs-in{from{opacity:0;transform:translateX(24px)}to{opacity:1;transform:none}}
 
-/* a phone: two columns of tiles, and the open book takes the room the controls leave free */
-@container stage (max-width:759px){
-  [data-shelf-ready]{--pad:12px;--gap:8px;--r:14px;--top-h:48px;--bar-h:42px}
-  [data-shelf-ready] .row{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:minmax(84px,1fr);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none}
-  [data-shelf-ready] .item,[data-shelf-ready] .item[data-section="gallery"]{grid-column:span 1;grid-row:span 1}
-  [data-shelf-ready] .item[data-section="hero"]{grid-column:span 2;grid-row:span 2}
-  [data-shelf-ready] .item[data-section="story"]{grid-row:span 2}
-  [data-shelf-ready] .item[data-section="rsvp"],[data-shelf-ready] .item:first-child:nth-last-child(n)~[data-section="rsvp"]{grid-column:span 2}
-  [data-shelf-ready] .item:first-child:nth-last-child(6)~[data-section="gallery"],[data-shelf-ready] .item:first-child:nth-last-child(n+8)~[data-section="gallery"]{grid-column:span 2}
-  [data-shelf-ready] .tile{padding:14px 14px 14px 16px}
-    .top{gap:12px}
-  .top-names{font-size:1.15rem}
-  .caption .cap-desc,.caption .count{display:none}
-  .hint{margin:0 auto}
-  [data-shelf-ready][data-reading]{--rb:118px;--avail:calc(var(--stage-h) - var(--top-h) - var(--rb) - 22px);--ph:var(--avail);--pw:min(88cqw,calc(var(--avail) * .7))}
-  [data-shelf-ready] .reader{padding:var(--top-h) var(--pad) calc(var(--rb,118px) + 12px)}
-  [data-reading] .bar{position:absolute;left:0;right:0;bottom:0;height:var(--rb);flex-wrap:wrap;align-content:center;justify-content:center;gap:6px;padding:8px var(--pad) 14px;background:var(--room);border-top:0}
-  [data-reading] .caption{width:100%;justify-content:center}
-  [data-reading] .cap-title{font-size:1.45rem}
-  [data-reading] .controls{width:100%;justify-content:space-between}
-  [data-reading] .open{flex:1;max-width:240px}
+/* on a phone, the open book takes the room the shelf and the caption's second line leave free */
+@container (max-width:759px){
+  [data-shelf-ready][data-reading]{--bar-h:112px;--ph:calc(var(--stage-h) - 70px - var(--bar-h) - 26px);--pw:min(88cqw,calc(var(--ph) * .7))}
+  [data-reading] .cap-desc{display:none}
 }
-
-[data-shelf-ready] .item:nth-child(1){--i:0}
-[data-shelf-ready] .item:nth-child(2){--i:1}
-[data-shelf-ready] .item:nth-child(3){--i:2}
-[data-shelf-ready] .item:nth-child(4){--i:3}
-[data-shelf-ready] .item:nth-child(5){--i:4}
-[data-shelf-ready] .item:nth-child(6){--i:5}
-[data-shelf-ready] .item:nth-child(7){--i:6}
-[data-shelf-ready] .item:nth-child(8){--i:7}
-[data-shelf-ready] .item:nth-child(9){--i:8}
-[data-shelf-ready] .item:nth-child(10){--i:9}
-[data-shelf-ready] .item:nth-child(11){--i:10}
-[data-shelf-ready] .item:nth-child(12){--i:11}
-@container stage (min-width:760px){
-  [data-shelf-ready]{--pad:clamp(20px,2.2cqw,36px);--gap:12px;--r:20px;--top-h:68px;--bar-h:56px}
-  .top-sub{display:block}
-  .top-names{font-size:1.5rem}
-  .top-edition{padding-right:56px}
-  [data-shelf-ready] .tile{padding:22px 24px 22px 28px}
-  [data-shelf-ready] .tile:before{inset:10px 10px 10px 16px}
-  .t-go{width:38px;height:38px}
-  .cap-title{font-size:1.4rem}
-  [data-shelf-ready] .item:first-child:nth-last-child(6)~[data-section="rsvp"]{grid-column:span 6}
-  [data-shelf-ready] .item:first-child:nth-last-child(8)~[data-section="rsvp"]{grid-column:span 12}
-  [data-shelf-ready] .item:first-child:nth-last-child(9)~[data-section="rsvp"]{grid-column:span 9}
-  [data-book-ready]{width:calc(var(--pw) * 2)}
-  [data-book-ready] .leaves{width:var(--pw);margin-left:var(--pw);transition:transform 1.05s var(--turn)}
-  [data-book-ready]:not([data-open]) .leaves{transform:translateX(calc(var(--pw) * -.5))}
-  [data-book-ready] .face.back{display:flex;position:absolute;inset:0;transform:rotateY(180deg)}
-  [data-book-ready][data-open] .leaves:before{content:"";position:absolute;z-index:500;top:0;bottom:0;left:-16px;width:32px;pointer-events:none;background:linear-gradient(90deg,rgba(40,22,10,0),rgba(40,22,10,.16) 50%,rgba(40,22,10,0))}
-  [data-shelf-ready] .blank-book{margin-left:0}
-  .stage~[data-sound-bar] [data-sound-toggle]{bottom:calc(var(--frame-h,760px) - 60px);right:calc(var(--pad,24px) - 4px)}
-  /* reading on a wide screen: the book stands in the middle of the room, turned a little, with its details beside it */
-  [data-book-state="open"] .item[data-opened] .book{transform:perspective(2200px) rotateY(-10deg)}
-  [data-reading] .bar{opacity:0;pointer-events:none}
-  [data-reading] .bar *{visibility:hidden}
-  [data-shelf-ready] .info{position:relative;display:flex;flex:none;flex-direction:column;justify-content:center;width:var(--panel);height:var(--ph);color:var(--tx);opacity:0;pointer-events:none}
-  [data-shelf-ready] .item[data-opened] .info{opacity:1;pointer-events:auto;animation:bs-in .7s var(--ease) .35s both}
-}
-
 /* a short page sets its words smaller and closer, so the page holds them (what is left scrolls) */
 @container leaf (max-height:500px){
   .page{padding:24px 20px 36px}
@@ -432,6 +285,34 @@ em{font-family:var(--voice);font-style:italic;font-weight:500;letter-spacing:-.0
   .letter-note,.story-page p{font-size:1.04rem;line-height:1.5}
   .letter-sign{margin-top:14px;font-size:1rem}
   .page-no{bottom:10px;font-size:.8rem}
+}
+@container (min-width:760px){
+  .top{padding:30px 4cqw 0}
+  .top-names{font-size:1.9rem}
+  .top-edition{display:block}
+  [data-shelf-ready]{--top-h:100px;--bar-h:116px;--plank:52px;--pw:min(36cqw,calc(var(--ph) * .7));--s-a:.66;--s-s:.6;--gap:calc(var(--pw) * .72);--panel:min(420px,34cqw)}
+  [data-shelf-ready] .item{width:calc(var(--pw) * 2);margin-left:calc(var(--pw) * -1)}
+  [data-shelf-ready] .bar{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);grid-template-rows:auto;align-items:end;gap:24px;padding:0 4cqw 26px}
+  .caption{grid-column:auto;grid-template-columns:auto minmax(0,1fr);align-items:baseline;column-gap:18px}
+  .count{grid-row:1/3;align-self:start;padding-top:.6em}
+  .cap-title{font-size:2.6rem}
+  .controls{justify-self:center}
+  .hint{display:block}
+  .dots button{width:22px}
+  [data-book-ready]{width:calc(var(--pw) * 2)}
+  [data-book-ready] .leaves{width:var(--pw);margin-left:var(--pw);transition:transform 1.05s var(--turn)}
+  [data-book-ready]:not([data-open]) .leaves{transform:translateX(calc(var(--pw) * -.5))}
+  [data-book-ready] .face.back{display:flex;position:absolute;inset:0;transform:rotateY(180deg)}
+  [data-book-ready][data-open] .leaves:before{content:"";position:absolute;z-index:500;top:0;bottom:0;left:-16px;width:32px;pointer-events:none;background:linear-gradient(90deg,rgba(40,22,10,0),rgba(40,22,10,.16) 50%,rgba(40,22,10,0))}
+  [data-shelf-ready] .blank-book{margin-left:calc(var(--pw) * .5)}
+  .stage~[data-sound-bar] [data-sound-toggle]{bottom:calc(var(--frame-h,760px) - 74px);right:4cqw}
+  /* reading on a wide screen: the book stands at the left, turned a little, with its details on the right */
+  [data-shelf-ready] .item[data-opened]{left:calc(100cqw - 4cqw - var(--panel) - 5cqw - var(--pw));bottom:calc((var(--stage-h) - var(--ph)) / 2 - 6px)}
+  [data-book-state="open"] .item[data-opened] .book{transform:perspective(2200px) rotateY(-10deg)}
+  [data-reading] .bar{opacity:0;pointer-events:none}
+  [data-reading] .bar *{visibility:hidden}
+  [data-shelf-ready] .info{position:absolute;left:100%;bottom:0;margin-left:5cqw;width:var(--panel);height:var(--ph);display:flex;flex-direction:column;justify-content:center;color:var(--tx);visibility:hidden;opacity:0;pointer-events:none}
+  [data-shelf-ready] .item[data-opened] .info{visibility:visible;opacity:1;pointer-events:auto;animation:bs-in .7s var(--ease) .25s both}
 }
 .info-x{position:absolute;top:0;right:0;display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);color:var(--tx)}
 .info-x svg{width:16px;height:16px}
@@ -485,8 +366,7 @@ em{font-family:var(--voice);font-style:italic;font-weight:500;letter-spacing:-.0
 [data-book-ready]:not([data-open]) .leaves:after{content:"";position:absolute;top:4px;bottom:3px;right:-11px;width:11px;z-index:0;border-radius:0 3px 3px 0;background:linear-gradient(180deg,rgba(0,0,0,.06),rgba(0,0,0,0) 20%,rgba(0,0,0,.1)),repeating-linear-gradient(90deg,#ddd3c0 0 1px,#f7f1e4 1px 2px);box-shadow:3px 1px 0 var(--c),3px 1px 0 1px rgba(0,0,0,.25)}
 [data-book-ready][data-open] .leaves:after{content:"";position:absolute;top:5px;bottom:5px;right:-5px;width:5px;z-index:0;border-radius:0 3px 3px 0;background:repeating-linear-gradient(90deg,#e7dfcf 0 1px,#fbf7ef 1px 2px)}
 
-
 @media(prefers-reduced-motion:reduce){
-  [data-shelf-ready] .tile,[data-shelf-ready] .fly,[data-shelf-ready] .book,.stage,.bar,[data-book-ready] .leaf,[data-book-ready] .leaves,.t-art,.t-go,.t-go svg,.rsvp-open,.ctl,.open{transition:none!important;animation:none!important}
+  [data-shelf-ready] .item,[data-shelf-ready] .book,.stage,.bar,[data-book-ready] .leaf,[data-book-ready] .leaves,.ledge,.rsvp-open,.ctl,.open{transition:none!important}
   [data-shelf-ready] .item[data-opened] .info{animation:none!important}
 }

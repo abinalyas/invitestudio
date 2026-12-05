@@ -63,11 +63,6 @@
  *                           [data-shelf-dots] gets one button per book. The chosen item's data-tone is copied to the shelf
  *                           (data-tone, for a room that changes colour with the book) and its data-palette to [data-shelf-palette].
  *                           A data-scroll-to whose target is a shelf item chooses it.
- *   data-shelf-grid         with data-shelf: the items are a grid of tiles instead of a row (Bookshelf). There is no sideways movement: the
- *                           pointer over a tile (or focus on it) names it in [data-shelf-title], a tap on a tile opens its book, and the book
- *                           flies out of the tile. Each item holds a .tile, and .reader > .fly > [data-book] with its .info; the item gets
- *                           --fx, --fy and --fs on its .fly (where the tile is, relative to the book's place) for the template to start the
- *                           flight from, and again when the book goes back.
  *                           The choice is kept while the editor redraws. Without this script the books simply show in a row.
  * Clicks are handled once on the document (composedPath reaches inside the editor's shadow root), so
  * scrolling stays inside the editor's device frame and never changes the page address.
@@ -779,21 +774,6 @@
     if (how === "touch" && !el.hasAttribute("data-shelf-moved")) el.setAttribute("data-shelf-moved", "");
     shelfSync(el);
   }
-  // A grid's tile and its book: the book leaves, and returns to, its tile. The item gets the offset (--fx, --fy) and scale (--fs) that
-  // put the closed cover over the tile; the template transitions the book's [data-fly] from there to its place in the room.
-  function shelfFly(it) {
-    var fly = it.querySelector("[data-fly], .fly"), tile = it.querySelector("[data-tile], .tile");
-    if (!fly || !tile) return;
-    var cover = fly.querySelector("[data-book-leaf]") || fly, held = fly.style.transform, was = fly.style.transition;
-    fly.style.transition = "none"; fly.style.transform = "none";
-    var f = cover.getBoundingClientRect(), t = tile.getBoundingClientRect();
-    fly.style.transform = held; fly.style.transition = was;
-    if (!f.width || !f.height || !t.width) return;
-    var scale = Math.max(.12, Math.min(1, Math.min(t.width / f.width, t.height / f.height) * .96));
-    fly.style.setProperty("--fx", (t.left + t.width / 2 - (f.left + f.width / 2)).toFixed(1) + "px");
-    fly.style.setProperty("--fy", (t.top + t.height / 2 - (f.top + f.height / 2)).toFixed(1) + "px");
-    fly.style.setProperty("--fs", scale.toFixed(3));
-  }
   function shelfOpen(el, how) {
     var items = shelfItems(el), it = items[shelfIndex(el)];
     if (!it || el.hasAttribute("data-reading")) return;
@@ -801,7 +781,6 @@
     if (!book) return; // an item with no book (the editor's "Add an event") does not open
     // The book comes off the shelf closed; a tap on it, [data-shelf-read] or the next control opens its cover.
     el.setAttribute("data-reading", "");
-    shelfFly(it);
     it.setAttribute("data-opened", "");
     (shelfMemory[shelfKey(el)] || {}).reading = true;
     shelfSync(el);
@@ -815,7 +794,6 @@
     (shelfMemory[shelfKey(el)] || {}).reading = false;
     window.setTimeout(function () {
       el._shelfClosing = false;
-      Array.prototype.forEach.call(el.querySelectorAll("[data-opened]"), shelfFly);
       el.removeAttribute("data-reading");
       Array.prototype.forEach.call(el.querySelectorAll("[data-opened]"), function (it) { it.removeAttribute("data-opened"); });
       shelfSync(el);
@@ -852,18 +830,7 @@
     var mem = shelfMemory[shelfKey(el)] || {};
     shelfShow(el, typeof mem.index === "number" ? mem.index : 0, "instant");
     if (mem.reading) shelfOpen(el, "instant");
-    var from = null, grid = el.hasAttribute("data-shelf-grid");
-    if (grid) {
-      // A grid has no sideways movement: the pointer (or focus) over a tile names it in [data-shelf-title], and a tap opens it.
-      var names = function (e) {
-        if (el.hasAttribute("data-reading") || (e.pointerType && e.pointerType !== "mouse")) return;
-        var over = e.target && e.target.closest ? e.target.closest("[data-shelf-item]") : null, at = over ? shelfItems(el).indexOf(over) : -1;
-        if (at >= 0 && at !== shelfIndex(el)) shelfShow(el, at, "hover");
-      };
-      el.addEventListener("pointerover", names);
-      el.addEventListener("focusin", names);
-      return;
-    }
+    var from = null;
     el.addEventListener("pointerdown", function (e) { from = e.pointerType === "mouse" || el.hasAttribute("data-reading") ? null : { x: e.clientX, y: e.clientY }; }, { passive: true });
     el.addEventListener("pointercancel", function () { from = null; });
     el.addEventListener("pointerup", function (e) {
@@ -1016,8 +983,7 @@
       if (shelfOf._shelfSwiped && Date.now() - shelfOf._shelfSwiped < 400) return;
       if (closest(path, function (n) { return n.hasAttribute("data-edit") || n.hasAttribute("data-photo-add") || n.hasAttribute("data-add-event") || n.tagName === "A"; })) return;
       var at = shelfItems(shelfOf).indexOf(shelfItem);
-      if (shelfOf.hasAttribute("data-shelf-grid")) { shelfShow(shelfOf, at, "touch"); shelfOpen(shelfOf); } // a grid opens the tile that was tapped
-      else if (at === shelfIndex(shelfOf)) shelfOpen(shelfOf); else shelfShow(shelfOf, at, "touch");
+      if (at === shelfIndex(shelfOf)) shelfOpen(shelfOf); else shelfShow(shelfOf, at, "touch");
       return;
     }
     if (shelfOf && shelfOf.hasAttribute("data-reading") && shelfItem.hasAttribute("data-opened") && shelfOf.getAttribute("data-book-state") === "closed") {
