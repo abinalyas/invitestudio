@@ -433,6 +433,14 @@ button.btn.small:not(.danger) { display: inline-flex; align-items: center; justi
 @media (max-width: 480px) { .setup-steps { gap: 8px; } .setup-steps button { padding: 0 12px; gap: 8px; font-size: 13px; } }
 
 /* Wording panel (packaged templates) */
+.editor-design{display:flex;flex-direction:column;gap:16px;margin-top:20px;border-top:1px solid var(--line,#e2ddd3);padding-top:16px}
+.editor-design-row{border:0;margin:0;padding:0;min-width:0}
+.editor-design-row legend{font-weight:600;font-size:14px;padding:0;margin-bottom:8px}
+.editor-design-choices{display:flex;flex-wrap:wrap;gap:8px}
+.editor-design-choice{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--line,#d9d3c7);background:#fff;font:inherit;font-size:14px;color:inherit;cursor:pointer}
+.editor-design-choice[aria-pressed="true"]{border-color:#1f3d2f;box-shadow:inset 0 0 0 1px #1f3d2f;font-weight:600}
+.editor-design-choice:focus-visible{outline:2px solid #1f3d2f;outline-offset:2px}
+.editor-design-swatch{width:16px;height:16px;border-radius:50%;border:1px solid rgba(0,0,0,.15)}
 .editor-wording{margin-top:20px;border-top:1px solid var(--line,#e2ddd3);padding-top:14px}
 .editor-wording summary{cursor:pointer;font-weight:600;font-size:15px;padding:6px 0}
 .editor-wording .editor-form{margin-top:12px}

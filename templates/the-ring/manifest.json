@@ -1,0 +1,133 @@
+{
+  "id": "the-ring",
+  "name": "The Ring",
+  "version": 1,
+  "root": "tpl-rg",
+  "prefix": "rg-",
+  "music": {
+    "src": "/assets/music/romantic-piano.mp3",
+    "volume": 0.35
+  },
+  "sections": [
+    "hero",
+    "welcome",
+    "story",
+    "functions",
+    "gallery",
+    "rsvp"
+  ],
+  "photoSlots": [
+    "story"
+  ],
+  "galleryMin": 2,
+  "fonts": [
+    "Bodoni Moda",
+    "Manrope"
+  ],
+  "options": {
+    "metal": {
+      "label": "Ring metal",
+      "section": "home",
+      "default": "gold",
+      "choices": [
+        { "id": "gold", "label": "Gold", "swatch": "#d6b06b" },
+        { "id": "rose", "label": "Rose gold", "swatch": "#e3a593" },
+        { "id": "platinum", "label": "Platinum", "swatch": "#c9d2dc" }
+      ]
+    },
+    "stone": {
+      "label": "Stone",
+      "section": "home",
+      "default": "diamond",
+      "choices": [
+        { "id": "diamond", "label": "Diamond" },
+        { "id": "none", "label": "Plain band" }
+      ]
+    },
+    "backdrop": {
+      "label": "Background",
+      "section": "home",
+      "default": "velvet",
+      "choices": [
+        { "id": "velvet", "label": "Velvet night", "swatch": "#0b1210" },
+        { "id": "midnight", "label": "Midnight blue", "swatch": "#111a2c" },
+        { "id": "blush", "label": "Blush", "swatch": "#f2e2dd" },
+        { "id": "ivory", "label": "Ivory", "swatch": "#f4efe6" }
+      ]
+    }
+  },
+  "contrast": [
+    ["#f3ede2", "#0b1210", "text on velvet"],
+    ["#c9c0b0", "#0b1210", "soft text on velvet"],
+    ["#d6b06b", "#0b1210", "gold on velvet"],
+    ["#f3ede2", "#111a2c", "text on midnight"],
+    ["#c9c0b0", "#111a2c", "soft text on midnight"],
+    ["#d6b06b", "#111a2c", "gold on midnight"],
+    ["#241a14", "#f2e2dd", "text on blush"],
+    ["#5a4636", "#f2e2dd", "soft text on blush"],
+    ["#7a5420", "#f2e2dd", "gold on blush"],
+    ["#241a14", "#f4efe6", "text on ivory"],
+    ["#5a4636", "#f4efe6", "soft text on ivory"],
+    ["#7a5420", "#f4efe6", "gold on ivory"],
+    ["#3a2c1a", "#f6eedd", "chapter on silk"],
+    ["#0b1210", "#d6b06b", "button on gold"],
+    ["#f3ede2", "#7a5420", "button on dark gold"]
+  ],
+  "thumbnail": {
+    "phone": ".rg-site-header,.rg-cue{display:none!important}",
+    "wide": ".rg-site-header,.rg-cue,.rg-hero-text{display:none!important}.tpl-rg>*:not(.rg-hero):not(.rg-stage){display:none!important}.rg-hero{min-height:275px!important;height:275px!important}.rg-stage-pin{height:275px!important;position:absolute!important}"
+  },
+  "example": {
+    "story": "A corner café, two coffees and four hours that felt like one.\n\nOur first trip together started on the wrong train and ended with the right person.\n\nOn a hilltop at sunset, one very nervous question, and a yes.",
+    "events": [
+      {
+        "title": "Welcome drinks",
+        "venue": "Your first venue"
+      },
+      {
+        "title": "The wedding",
+        "venue": "Your wedding venue"
+      },
+      {
+        "title": "The party",
+        "venue": "Your party venue"
+      }
+    ],
+    "photos": 3,
+    "photoSet": [
+      "/assets/samples/boarding-pass-story1.webp",
+      "/assets/samples/boarding-pass-gallery1.webp",
+      "/assets/samples/boarding-pass-gallery2.webp",
+      "/assets/samples/boarding-pass-gallery3.webp"
+    ]
+  },
+  "copy": {
+    "nav_story": { "label": "Menu: story", "default": "Our story", "max": 18, "section": "home" },
+    "nav_events": { "label": "Menu: events", "default": "Celebration", "max": 18, "section": "home" },
+    "nav_gallery": { "label": "Menu: gallery", "default": "Moments", "max": 18, "section": "home" },
+    "nav_rsvp": { "label": "Menu: RSVP", "default": "Reply", "max": 16, "section": "home" },
+    "hero_line": { "label": "Cover: line under the names", "default": "are getting married", "max": 60, "section": "home" },
+    "hosts_line": { "label": "Cover: who invites (when not set)", "default": "Together with their families", "max": 50, "section": "home" },
+    "cue": { "label": "Cover: scroll hint", "default": "Turn the ring", "max": 24, "section": "home" },
+    "engrave_kicker": { "label": "Date: small heading", "default": "Engraved inside, for always", "max": 40, "section": "home" },
+    "time_label": { "label": "Date: time label", "default": "Time", "max": 12, "section": "home" },
+    "time_pending": { "label": "Date: when the time is not set", "default": "To be announced", "max": 24, "section": "home" },
+    "time_multi": { "label": "Date: when there are several events", "default": "See the schedule", "max": 24, "section": "home" },
+    "directions": { "label": "Directions link", "default": "Get directions", "max": 24, "section": "home" },
+    "invitation_note": { "label": "Note (when no welcome message)", "default": "It would mean the world to us to have you there.", "max": 160, "section": "home" },
+    "story_kicker": { "label": "Story: small heading", "default": "Our story", "max": 24, "section": "story" },
+    "story_title": { "label": "Story: title (*stars* for colour)", "default": "How it *began*", "max": 36, "section": "story" },
+    "chapter_label": { "label": "Story: chapter label", "default": "Chapter", "max": 16, "section": "story" },
+    "story_photo_hint": { "label": "Story: photo hint (editor only)", "default": "Your favourite photograph", "max": 30, "section": "story" },
+    "events_kicker": { "label": "Events: small heading", "default": "The celebration", "max": 30, "section": "functions" },
+    "events_title": { "label": "Events: title (*stars* for colour)", "default": "Through the *ring*", "max": 36, "section": "functions" },
+    "time_unknown": { "label": "Event: when the time is not set", "default": "Time to be confirmed", "max": 30, "section": "functions" },
+    "gallery_kicker": { "label": "Gallery: small heading", "default": "Moments", "max": 24, "section": "gallery" },
+    "gallery_title": { "label": "Gallery: title (*stars* for colour)", "default": "Kept in *gold*", "max": 36, "section": "gallery" },
+    "rsvp_kicker": { "label": "Reply: small heading", "default": "Kindly reply", "max": 24, "section": "rsvp" },
+    "rsvp_title": { "label": "Reply: title (*stars* for colour)", "default": "Will you *join* us?", "max": 36, "section": "rsvp" },
+    "rsvp_lead": { "label": "Reply: text", "default": "Say yes, and the second ring finds the first.", "max": 90, "section": "rsvp" },
+    "footer_wish": { "label": "Footer: closing line (*stars* for colour)", "default": "With love, and *always*.", "max": 50, "section": "home" },
+    "footer_top": { "label": "Footer: back to top", "default": "Back to the beginning", "max": 30, "section": "home" }
+  }
+}

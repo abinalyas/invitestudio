@@ -766,6 +766,7 @@ export function EditorPage() {
           {active === "functions" ? <EventsPanel snap={snap} request={eventRequest} /> : null}
           {active === "gallery" ? <GalleryPanel snap={snap} /> : null}
           {active === "rsvp" ? <RsvpPanel snap={snap} /> : null}
+          <DesignPanel snap={snap} section={active} />
           <WordingPanel snap={snap} section={active} />
         </aside>
       </div>
@@ -907,6 +908,30 @@ function ExampleNote({ snap, section }: { snap: EditorSnapshot; section: Section
     <p className="example-note" role="note">
       The preview shows example content here so you can see the design. It does not appear on your published invitation until you add your own.
     </p>
+  );
+}
+
+// Design options the template offers for this section (The Ring: metal, stone, background). Each is a row of choices;
+// the preview follows at once.
+function DesignPanel({ snap, section }: { snap: EditorSnapshot; section: SectionKey }) {
+  const fields = (snap.designFields || []).filter(field => field.section === section);
+  if (!fields.length) return null;
+  return (
+    <div className="editor-design">
+      {fields.map(field => (
+        <fieldset key={field.key} className="editor-design-row">
+          <legend>{field.label}</legend>
+          <div className="editor-design-choices">
+            {field.choices.map(choice => (
+              <button key={choice.id} type="button" className="editor-design-choice" aria-pressed={field.value === choice.id} onClick={() => bridge.setDesign(field.key, choice.id)}>
+                {choice.swatch ? <span className="editor-design-swatch" style={{ background: choice.swatch }} aria-hidden="true" /> : null}
+                {choice.label}
+              </button>
+            ))}
+          </div>
+        </fieldset>
+      ))}
+    </div>
   );
 }
 

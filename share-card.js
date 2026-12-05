@@ -247,6 +247,15 @@
         { t: 'title', font: '%px ' + PIN, size: 128, color: '#4a1c08', x: 543, y: 598, maxW: 560 }
       ].concat(column({ cx: 546, on: [664, 674, 722], at: [784, 794, 842], size: 44, labelSize: 24, font: cg(600, true), labelFont: cg(700), color: ink, accent: rust })) };
     })(),
+    'the-ring': (function () {
+      var ivory = '#f3ede2', gold = '#d6b06b';
+      return { w: 1086, h: 1448, shadow: true, parts: [
+        { t: 'text', text: 'TOGETHER WITH THEIR FAMILIES', font: '600 %px ' + MONT, size: 24, track: 5, color: ivory, x: 543, y: 150, maxW: 680, bold: 0 },
+        { t: 'names', mode: 'stack', font: cg(500), size: 132, color: ivory, amp: { color: gold, scale: .9, italic: true }, x: 543, y: [280, 390], maxW: 660 },
+        { t: 'text', text: INVITE, font: cg(600), size: 26, track: 4, color: ivory, x: 543, y: 458, maxW: 560 },
+        { t: 'orn', type: 'diamond', x: 543, y: 500, w: 300, color: gold }
+      ].concat(column({ cx: 546, on: [560, 569, 612], at: [664, 673, 716], size: 40, labelSize: 22, font: cg(500, true), labelFont: cg(600), color: ivory, accent: gold })) };
+    })(),
     'under-the-same-moon': (function () {
       var cream = '#fdf8e8', gold = '#f4c040';
       return { w: 1024, h: 1536, shadow: true, parts: [

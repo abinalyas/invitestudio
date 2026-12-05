@@ -84,7 +84,7 @@ test('public projection drops hidden events and hidden sections and the visible 
 
 test('public projection tolerates missing content without throwing', () => {
   const projected = publicWeddingProjection({ ...privateWedding, content: null, sections: null });
-  assert.deepEqual(projected.content, { functions: [], copy: {}, gallery: { preference: '', photos: [] } });
+  assert.deepEqual(projected.content, { functions: [], copy: {}, design: {}, gallery: { preference: '', photos: [] } });
   assert.deepEqual(projected.sections, []);
 });
 
@@ -181,4 +181,13 @@ test('the draft preview page marks itself as a draft, never names the couple in 
   assert.match(view, /data-draft-banner/);
   assert.match(view, /utm_source=draft-preview/);
   assert.doesNotMatch(view.slice(view.indexOf("view.status === 'ready' && view.preview")), /^[^\n]*data-public-invitation>/, 'a draft is never marked as a live invitation, so replies cannot be sent');
+});
+
+test('design choices are kept as short names, and anything else is refused', () => {
+  const ok = validateWeddingInput({ design: { metal: 'rose', stone: 'none', backdrop: 'blush' } });
+  assert.deepEqual(ok.content.design, { metal: 'rose', stone: 'none', backdrop: 'blush' });
+  assert.throws(() => validateWeddingInput({ design: { metal: '<b>gold</b>' } }), /highlighted fields/);
+  assert.throws(() => validateWeddingInput({ design: ['gold'] }), /highlighted fields/);
+  const projected = publicWeddingProjection({ content: { design: { metal: 'platinum', 'Bad Key': 'x', stone: 'ok value' } } });
+  assert.deepEqual(projected.content.design, { metal: 'platinum' });
 });

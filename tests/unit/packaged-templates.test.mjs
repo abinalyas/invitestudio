@@ -190,7 +190,15 @@ for (const { manifest, parts, css } of list) {
   test(`${id}: every picture and film the design uses is in the repository`, () => {
     const css = readFileSync(join(root, 'templates', id, 'template.css'), 'utf8');
     const used = new Set([...(markup + css).matchAll(/\/templates\/[a-z0-9-]+\/assets\/[^"')\s,]+/g)].map(m => m[0]));
-    for (const url of used) assert.ok(existsSync(join(root, url)), `${url} exists`);
+    // A path may name a design option (The Ring's ring-{{opt_metal}}-{{opt_stone}}.webp): every choice must have its file.
+    const expand = url => {
+      const m = /\{\{opt_(\w+)\}\}/.exec(url);
+      if (!m) return [url];
+      const choices = ((manifest.options || {})[m[1]] || {}).choices || [];
+      assert.ok(choices.length, `${url} names an option the manifest offers`);
+      return choices.flatMap(c => expand(url.replace(m[0], c.id)));
+    };
+    for (const url of [...used].flatMap(expand)) assert.ok(existsSync(join(root, url)), `${url} exists`);
   });
 
   test(`${id}: sample photographs only ever appear on the template page, and empty tiles there are designed`, () => {
@@ -682,3 +690,34 @@ for (const { manifest: t } of list) {
     assert.ok(source.includes('{{details}}{{calendar}}') || /\{\{details\}\}\s*\{\{calendar\}\}/.test(source), '{{details}} comes right before {{calendar}}');
   });
 }
+
+test('design options: the couple\'s choice is used, anything the template does not offer falls back to its default', () => {
+  const { renderPackagedTemplate } = renderer();
+  const t = { id: 'the-ring', packaged: 'the-ring' };
+  const base = { ...sampleOf('the-ring') };
+  const chosen = renderPackagedTemplate({ ...base, design: { metal: 'rose', stone: 'none', backdrop: 'blush' } }, t);
+  assert.match(chosen, /data-opt-metal="rose" data-opt-stone="none" data-opt-backdrop="blush"/);
+  assert.match(chosen, /ring-rose-none\.webp/);
+  assert.match(chosen, /data-metal="rose"/);
+  const odd = renderPackagedTemplate({ ...base, design: { metal: 'titanium', backdrop: '"><script>' } }, t);
+  assert.match(odd, /data-opt-metal="gold" data-opt-stone="diamond" data-opt-backdrop="velvet"/);
+  assert.doesNotMatch(odd, /<script>/);
+  // The engraving inside the band is the couple's names and date.
+  assert.match(renderPackagedTemplate({ ...base, title: 'Asha & Ravi', date: '2027-02-14' }, t), /data-engrave="Asha &amp; Ravi · 14 · FEB · 2027"/);
+});
+
+test('loops know each item\'s place and the list\'s length, and {{count:list}} counts a list', () => {
+  const { renderPackagedTemplate } = renderer();
+  const t = { id: 'the-ring', packaged: 'the-ring' };
+  const project = { ...sampleOf('the-ring'), functions: [
+    { id: 'e1', title: 'Mehndi', date: '2027-02-13', visible: true },
+    { id: 'e2', title: 'Wedding', date: '2027-02-14', visible: true },
+    { id: 'e3', title: 'Party', date: '2027-02-14', visible: true }
+  ] };
+  const html = renderPackagedTemplate(project, t, { sample: true });
+  // Each event gets its own scroll timeline, and the list beside the ring follows it.
+  for (const n of ['01', '02', '03']) assert.equal(html.split(`--rg-ev${n}`).length - 1, 3, `event ${n}: its card, its place in the list and its timeline`);
+  assert.match(html, /03 \/ 03/);
+  assert.match(html, /style="--n:\d+"/);
+  assert.match(html, /style="--i:0"/);
+});

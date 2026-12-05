@@ -127,8 +127,9 @@ for (const { manifest, parts, css } of list) {
 
   test(`${id}: the design places {{calendar}} in its events, and gets the control's styles`, () => {
     assert.equal((Object.values(parts).join('\n').match(/\{\{calendar\}\}/g) || []).length, 1, 'once, inside the events loop');
-    const loop = Object.values(parts).join('\n').match(/<!--each events-->([\s\S]*?)<!--\/each-->/)[1];
-    assert.ok(loop.includes('{{calendar}}'), 'inside the events loop');
+    // A design may loop over the events more than once (The Ring lists them beside the one in view): one of the loops holds it.
+    const loops = [...Object.values(parts).join('\n').matchAll(/<!--each events-->([\s\S]*?)<!--\/each-->/g)].map(m => m[1]);
+    assert.ok(loops.some(loop => loop.includes('{{calendar}}')), 'inside the events loop');
     assert.ok(css.includes(`.${manifest.root} [data-cal]`), 'carries calendar.css');
   });
 }

@@ -235,6 +235,8 @@
     if (ops[0] === "icon") return icon(ops[1]);
     if (expr === "calendar") return calendarHtml(chain);
     if (expr === "details") return detailsHtml(chain);
+    // {{count:list}}: how many items a list holds (a design can size a scene by it).
+    if (ops[0] === "count") { var list = lookup(chain, ops[1]); return String(Array.isArray(list) ? list.length : 0); }
     while (ops.length && (ops[0] === "upper" || ops[0] === "em")) mods.push(ops.shift());
     // {{edit:key}} (or {{upper:edit:key}}): the same value as {{key}}, marked for in-place editing. The editor
     // gets the plain value in data-raw, so an uppercased line is edited as typed, not in capitals.
@@ -278,7 +280,12 @@
       if (n === ELSE) return;
       var v = lookup(chain, n.key);
       if (n.type === "if") out += evaluate(branch(n, !truthy(v)), chain, ctx);
-      else if (Array.isArray(v)) v.forEach(function (item) { out += evaluate(n.kids, chain.concat([item]), ctx); });
+      // Inside a loop, {{loop_i}} is the item's place from 0, {{loop_no}} from "01", and {{loop_n}} / {{loop_total}} the list's length
+      // (a design can place items round a circle, or tie a progress mark to each one). The item's own fields come first.
+      else if (Array.isArray(v)) v.forEach(function (item, i) {
+        var meta = { loop_i: String(i), loop_no: String(i + 1).padStart(2, "0"), loop_n: String(v.length), loop_total: String(v.length).padStart(2, "0") };
+        out += evaluate(n.kids, chain.concat([meta, item]), ctx);
+      });
     });
     return out;
   }
@@ -446,6 +453,16 @@
     var d = derive(p, pkg, visible, Boolean(opts && opts.sample), Boolean(opts && opts.editable), Boolean(opts && opts.showcase)), chain = [d.values], ctx = { copy: d.copy, editable: Boolean(opts && opts.editable) };
     // The story is edited as one block in the editor, so the template only wraps it there.
     d.values.editable = ctx.editable;
+    // Design options (manifest "options"): choices the couple makes for the look, such as The Ring's metal. Each is a value
+    // for the markup (opt_metal) and an attribute on the invitation (data-opt-metal) for the styles. Anything not offered falls
+    // back to the template's own default.
+    var optAttrs = "", options = pkg.manifest.options || {}, design = p.design && typeof p.design === "object" ? p.design : {};
+    Object.keys(options).forEach(function (key) {
+      var opt = options[key] || {}, ids = (opt.choices || []).map(function (c) { return c.id; });
+      var value = ids.indexOf(design[key]) >= 0 ? design[key] : (opt.default || ids[0] || "");
+      d.values["opt_" + key] = value;
+      optAttrs += " data-opt-" + key + '="' + esc(value) + '"';
+    });
     var show = function (name) { return evaluate(cachedParse(pkg.parts[name] || "").kids, chain, ctx); };
     // An opening screen. Only a template that declares one (manifest.intro) has it, only where guests see the invitation
     // ("play") or in the template page's phone preview ("wait" for a click), never in the editor, and not when the couple
@@ -474,7 +491,7 @@
         icon("on", '<path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5H4Z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/>') +
         "</button></div>";
     }
-    return '<div class="' + esc(pkg.manifest.root) + '" data-packaged-template="' + esc(id) + '"' + (opts && opts.sample ? " data-preview" : "") + (opts && opts.showcase && !ctx.editable ? " data-showcase" : "") + ">" + body + "</div>";
+    return '<div class="' + esc(pkg.manifest.root) + '" data-packaged-template="' + esc(id) + '"' + optAttrs + (opts && opts.sample ? " data-preview" : "") + (opts && opts.showcase && !ctx.editable ? " data-showcase" : "") + ">" + body + "</div>";
   }
 
   root.renderPackagedTemplate = render;

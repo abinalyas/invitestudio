@@ -244,7 +244,7 @@ const allowedFields = new Set([
   'name', 'category', 'templateId', 'title', 'date', 'eventDate', 'location',
   'message', 'story', 'hosts', 'locale', 'theme', 'preferences',
   'culturalPreferences', 'content', 'sections', 'introSettings',
-  'animationSettings', 'functions', 'gallery', 'copy'
+  'animationSettings', 'functions', 'gallery', 'copy', 'design'
 ]);
 
 function validDate(value) {
@@ -331,6 +331,36 @@ function publicCopy(value) {
   return out;
 }
 
+// Design options the couple chose on a template that offers them (its manifest "options", such as The Ring's
+// metal): { option: choice }. Only short names are kept; the template ignores a choice it does not offer.
+const DESIGN_KEY = /^[a-z][a-z0-9_]{0,19}$/;
+const DESIGN_VALUE = /^[a-z0-9][a-z0-9-]{0,29}$/;
+function validateDesign(value, fields) {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) {
+    fields.design = 'Design choices must be an object.';
+    return {};
+  }
+  const out = {};
+  for (const [key, choice] of Object.entries(value)) {
+    if (!DESIGN_KEY.test(key) || typeof choice !== 'string' || !DESIGN_VALUE.test(choice)) {
+      fields.design = 'Design choices must map names to short choices.';
+      return {};
+    }
+    out[key] = choice;
+  }
+  if (Object.keys(out).length > 12) fields.design = 'Too many design choices.';
+  return out;
+}
+
+function publicDesign(value) {
+  const out = {};
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return out;
+  for (const [key, choice] of Object.entries(value).slice(0, 12)) {
+    if (DESIGN_KEY.test(key) && typeof choice === 'string' && DESIGN_VALUE.test(choice)) out[key] = choice;
+  }
+  return out;
+}
+
 function validateGallery(value, fields) {
   if (!value || typeof value !== 'object' || Array.isArray(value)) {
     fields.gallery = 'Gallery settings must be an object.';
@@ -409,7 +439,8 @@ export function validateWeddingInput(input, { create = false } = {}) {
   if (input.functions !== undefined) content.functions = validateFunctions(input.functions, fields);
   if (input.gallery !== undefined) content.gallery = validateGallery(input.gallery, fields);
   if (input.copy !== undefined) content.copy = validateCopy(input.copy, fields);
-  if (input.functions !== undefined || input.gallery !== undefined || input.copy !== undefined) output.content = content;
+  if (input.design !== undefined) content.design = validateDesign(input.design, fields);
+  if (input.functions !== undefined || input.gallery !== undefined || input.copy !== undefined || input.design !== undefined) output.content = content;
 
   if (create) {
     if (!output.template_id) fields.templateId = 'A template is required.';
@@ -734,7 +765,8 @@ export function publicWeddingProjection(wedding) {
     content: {
       functions: publicFunctions(content.functions),
       gallery: publicGallery(content.gallery),
-      copy: publicCopy(content.copy)
+      copy: publicCopy(content.copy),
+      design: publicDesign(content.design)
     },
     sections,
     rsvp: publicRsvp(wedding.preferences),
