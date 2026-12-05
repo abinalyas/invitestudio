@@ -173,13 +173,15 @@ section,.site-footer{position:relative;z-index:1}
   .celebration:not([data-still]) .ev-pin{position:sticky;top:0;height:var(--frame-h,760px);margin-bottom:calc(var(--frame-h,760px) * -1);overflow:hidden;padding-top:70px;animation:pin linear both;animation-timeline:--rg-cel}
   .celebration:not([data-still]) .ev-pin .kicker{margin-bottom:2px}
   .celebration:not([data-still]) .ev-pin .title{font-size:clamp(1.7rem,6.4cqw,2.6rem)}
-  .celebration:not([data-still]) .ev-list{display:flex;flex-direction:column;gap:6px;position:absolute;left:50%;top:calc(var(--frame-h,760px) * .69);translate:-50% 0;width:min(100% - 48px,460px);margin:0;padding:0;list-style:none}
+  .celebration:not([data-still]) .event-card h3{font-size:1.4rem}
+  .celebration:not([data-still]) .event-card .ev-link{min-height:34px}
+  .celebration:not([data-still]) .ev-list{display:flex;flex-direction:column;gap:6px;position:absolute;left:50%;top:calc(var(--frame-h,760px) * .76);translate:-50% 0;width:min(100% - 48px,460px);margin:0;padding:0;list-style:none}
   .celebration:not([data-still]) .ev-list li{display:flex;justify-content:space-between;align-items:baseline;gap:14px;padding:0 0 8px;border-bottom:1px solid var(--line);opacity:.5;animation:on linear both}
   .celebration:not([data-still]) .ev-list span{font:400 1.15rem/1.2 var(--serif)}
   .celebration:not([data-still]) .ev-list small{font:600 .66rem/1.2 var(--sans);letter-spacing:.12em;color:var(--soft);white-space:nowrap}
   .celebration:not([data-still]) .ev-track{display:block;margin:0;padding:calc(var(--frame-h,760px) * .3) 0 0}
   .celebration:not([data-still]) .event{height:var(--frame-h,760px);display:flex;justify-content:center;align-items:flex-start}
-  .celebration:not([data-still]) .event-card{position:sticky;top:calc(var(--frame-h,760px) * .43);translate:0 -50%;width:min(220px,58cqw);max-height:calc(var(--frame-h,760px) * .3);overflow:auto;padding:14px 14px;gap:3px;animation:through linear both}
+  .celebration:not([data-still]) .event-card{position:sticky;top:calc(var(--frame-h,760px) * .47);translate:0 -50%;width:min(230px,62cqw);padding:12px 14px 8px;gap:2px;animation:through linear both}
 
   .moments:not([data-still]){height:calc(var(--frame-h,760px) * (1 + var(--n,4) * .45));padding:0;view-timeline-name:--rg-mo}
   .moments:not([data-still]) .mo-pin{position:sticky;top:0;height:var(--frame-h,760px);overflow:hidden;padding-top:76px;display:flex;flex-direction:column;animation:pin linear both;animation-timeline:--rg-mo}
