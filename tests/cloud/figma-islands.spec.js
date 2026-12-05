@@ -20,7 +20,8 @@ const EXPECTED_TEMPLATES = {
   23: { backend: 'lantern-night', name: 'Lantern Night' },
   24: { backend: 'boarding-pass', name: 'Boarding Pass' },
   25: { backend: 'bookshelf', name: 'Bookshelf' },
-  26: { backend: 'the-ring', name: 'The Ring' }
+  26: { backend: 'the-ring', name: 'The Ring' },
+  27: { backend: 'snow-globe', name: 'The Snow Globe' }
 };
 const FIRST = 14;
 
