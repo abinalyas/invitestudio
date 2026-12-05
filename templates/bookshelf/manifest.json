@@ -510,6 +510,24 @@
       "default": "Back to the shelf",
       "max": 30,
       "section": "home"
+    },
+    "end_title": {
+      "label": "Last page of every book: heading",
+      "default": "The *end*",
+      "max": 24,
+      "section": "home"
+    },
+    "end_note": {
+      "label": "Last page of every book: line",
+      "default": "There are no more pages in this book.",
+      "max": 60,
+      "section": "home"
+    },
+    "end_next": {
+      "label": "Last page: button to the next book",
+      "default": "Next book",
+      "max": 16,
+      "section": "home"
     }
   }
 }

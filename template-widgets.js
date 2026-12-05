@@ -62,7 +62,9 @@
  *                           data-title / data-desc, [data-shelf-count] "03 / 07" (while reading, the page: "2 / 5"), and
  *                           [data-shelf-dots] gets one button per book. The chosen item's data-tone is copied to the shelf
  *                           (data-tone, for a room that changes colour with the book) and its data-palette to [data-shelf-palette].
- *                           A data-scroll-to whose target is a shelf item chooses it.
+ *                           A data-scroll-to whose target is a shelf item chooses it. [data-shelf-go="n"] chooses book n (an open book
+ *                           goes back first); [data-shelf-go="next"] the one after the chosen book and opens it, and is disabled on the last
+ *                           book (or when what follows is not a book, such as the editor's "Add an event").
  *                           The choice is kept while the editor redraws. Without this script the books simply show in a row.
  * Clicks are handled once on the document (composedPath reaches inside the editor's shadow root), so
  * scrolling stays inside the editor's device frame and never changes the page address.
@@ -751,6 +753,7 @@
     Array.prototype.forEach.call(el.querySelectorAll("[data-shelf-prev]"), function (b) { b.disabled = reading ? page === 0 : i === 0; });
     Array.prototype.forEach.call(el.querySelectorAll("[data-shelf-next]"), function (b) { b.disabled = reading ? page >= pages - 1 : i >= n - 1; });
     Array.prototype.forEach.call(el.querySelectorAll("[data-shelf-go]"), function (b) {
+      if (b.getAttribute("data-shelf-go") === "next") { b.disabled = i >= n - 1 || !items[i + 1].querySelector("[data-book]"); return; }
       var on = parseInt(b.getAttribute("data-shelf-go"), 10) === i;
       if (on) b.setAttribute("aria-current", "true"); else b.removeAttribute("aria-current");
     });
@@ -967,9 +970,12 @@
       var stage = closest(path, function (n) { return n.hasAttribute("data-shelf"); });
       if (!stage || !stage.hasAttribute("data-shelf-ready")) return;
       if (shelfCtl.hasAttribute("data-shelf-go")) {
-        var go = parseInt(shelfCtl.getAttribute("data-shelf-go"), 10) || 0;
-        if (stage.hasAttribute("data-reading")) { var back = shelfClose(stage); window.setTimeout(function () { shelfShow(stage, go, "touch"); }, back); }
-        else shelfShow(stage, go, "touch");
+        var goTo = shelfCtl.getAttribute("data-shelf-go"), go = goTo === "next" ? shelfIndex(stage) + 1 : parseInt(goTo, 10) || 0;
+        if (go >= shelfItems(stage).length) return;
+        // "next" also takes the next book off the shelf, once it has slid into place.
+        var thenOpen = function () { if (goTo === "next") window.setTimeout(function () { shelfOpen(stage); }, reduce() ? 0 : 700); };
+        if (stage.hasAttribute("data-reading")) { var back = shelfClose(stage); window.setTimeout(function () { shelfShow(stage, go, "touch"); thenOpen(); }, back); }
+        else { shelfShow(stage, go, "touch"); thenOpen(); }
       } else if (shelfCtl.hasAttribute("data-shelf-read")) shelfCover(stage);
       else if (shelfCtl.hasAttribute("data-shelf-open")) {
         if (stage.hasAttribute("data-reading")) shelfClose(stage); else shelfOpen(stage);
