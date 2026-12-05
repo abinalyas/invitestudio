@@ -235,6 +235,8 @@
     if (ops[0] === "icon") return icon(ops[1]);
     if (expr === "calendar") return calendarHtml(chain);
     if (expr === "details") return detailsHtml(chain);
+    // {{count:list}}: how many items a list holds (a design can size a scene by it).
+    if (ops[0] === "count") { var list = lookup(chain, ops[1]); return String(Array.isArray(list) ? list.length : 0); }
     while (ops.length && (ops[0] === "upper" || ops[0] === "em")) mods.push(ops.shift());
     // {{edit:key}} (or {{upper:edit:key}}): the same value as {{key}}, marked for in-place editing. The editor
     // gets the plain value in data-raw, so an uppercased line is edited as typed, not in capitals.
@@ -278,7 +280,12 @@
       if (n === ELSE) return;
       var v = lookup(chain, n.key);
       if (n.type === "if") out += evaluate(branch(n, !truthy(v)), chain, ctx);
-      else if (Array.isArray(v)) v.forEach(function (item) { out += evaluate(n.kids, chain.concat([item]), ctx); });
+      // Inside a loop, {{loop_i}} is the item's place from 0, {{loop_no}} from "01", and {{loop_n}} / {{loop_total}} the list's length
+      // (a design can place items round a circle, or tie a progress mark to each one). The item's own fields come first.
+      else if (Array.isArray(v)) v.forEach(function (item, i) {
+        var meta = { loop_i: String(i), loop_no: String(i + 1).padStart(2, "0"), loop_n: String(v.length), loop_total: String(v.length).padStart(2, "0") };
+        out += evaluate(n.kids, chain.concat([meta, item]), ctx);
+      });
     });
     return out;
   }

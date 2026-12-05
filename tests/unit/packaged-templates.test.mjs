@@ -705,3 +705,19 @@ test('design options: the couple\'s choice is used, anything the template does n
   // The engraving inside the band is the couple's names and date.
   assert.match(renderPackagedTemplate({ ...base, title: 'Asha & Ravi', date: '2027-02-14' }, t), /data-engrave="Asha &amp; Ravi · 14 · FEB · 2027"/);
 });
+
+test('loops know each item\'s place and the list\'s length, and {{count:list}} counts a list', () => {
+  const { renderPackagedTemplate } = renderer();
+  const t = { id: 'the-ring', packaged: 'the-ring' };
+  const project = { ...sampleOf('the-ring'), functions: [
+    { id: 'e1', title: 'Mehndi', date: '2027-02-13', visible: true },
+    { id: 'e2', title: 'Wedding', date: '2027-02-14', visible: true },
+    { id: 'e3', title: 'Party', date: '2027-02-14', visible: true }
+  ] };
+  const html = renderPackagedTemplate(project, t, { sample: true });
+  // Each event gets its own scroll timeline, and the list beside the ring follows it.
+  for (const n of ['01', '02', '03']) assert.equal(html.split(`--rg-ev${n}`).length - 1, 3, `event ${n}: its card, its place in the list and its timeline`);
+  assert.match(html, /03 \/ 03/);
+  assert.match(html, /style="--n:\d+"/);
+  assert.match(html, /style="--i:0"/);
+});

@@ -892,18 +892,21 @@
   }
   // Where the ring should be now: the poses of the two marked sections whose middles are either side of the middle of the
   // visible frame, blended by how far between them it is.
+  // The pose of the section that covers the middle of the frame. Near the line between two sections the ring moves from one
+  // pose to the next (over about half a frame), so it holds still while a section is being read and moves between them.
   function ringTarget(el, root) {
-    var box = viewBox(el), mid = (box.top + box.bottom) / 2;
+    var box = viewBox(el), mid = (box.top + box.bottom) / 2, w = Math.max(80, (box.bottom - box.top) * 0.28);
     var marks = Array.prototype.map.call(root.querySelectorAll("[data-ring-pose]"), function (sec) {
       var r = sec.getBoundingClientRect();
-      return { c: (r.top + r.bottom) / 2, pose: ringPose(sec.getAttribute("data-ring-pose")) };
-    }).filter(function (m) { return isFinite(m.c); });
+      return { top: r.top, pose: ringPose(sec.getAttribute("data-ring-pose")) };
+    }).filter(function (m) { return isFinite(m.top); });
     if (!marks.length) return ringPose("");
     var i = 0;
-    while (i < marks.length - 1 && marks[i + 1].c <= mid) i++;
-    var a = marks[i], b = marks[Math.min(i + 1, marks.length - 1)];
-    var t = b === a || b.c === a.c ? 0 : Math.max(0, Math.min(1, (mid - a.c) / (b.c - a.c)));
-    if (mid < marks[0].c) { a = b = marks[0]; t = 0; }
+    while (i < marks.length - 1 && marks[i + 1].top <= mid) i++;
+    var a = marks[i], b = a, t = 0;
+    if (i + 1 < marks.length && marks[i + 1].top - mid < w) { b = marks[i + 1]; t = (mid - (b.top - w)) / (2 * w); }
+    else if (i > 0 && mid - a.top < w) { b = a; a = marks[i - 1]; t = (mid - (b.top - w)) / (2 * w); }
+    t = Math.max(0, Math.min(1, t));
     t = t * t * (3 - 2 * t);
     var out = {};
     RING_KEYS.forEach(function (k) { out[k] = a.pose[k] + (b.pose[k] - a.pose[k]) * t; });

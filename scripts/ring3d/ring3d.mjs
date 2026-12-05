@@ -212,7 +212,8 @@ export function mountRing(host, options) {
     if (pose.spin < 0.02) angle += (Math.round(angle / (Math.PI * 2)) * Math.PI * 2 - angle) * k;
     // Size and place are fractions of the shorter side of the frame, so the ring sits the same on a phone and a laptop.
     const halfH = Math.tan((camera.fov * Math.PI) / 360) * camera.position.z;
-    const unit = Math.min(halfH, halfH * camera.aspect);
+    // Sized by the width on a phone; on a wide screen by the height, a little smaller, so the words below keep their room.
+    const unit = Math.min(halfH * camera.aspect, halfH * 0.6);
     holder.position.set(shown.x * unit, shown.y * halfH, 0);
     holder.scale.setScalar(shown.s * unit * 0.62);
     holder.rotation.set(shown.rx, shown.ry + angle, shown.rz);

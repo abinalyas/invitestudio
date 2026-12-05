@@ -530,6 +530,10 @@ An original editorial design on one screen, with no page scrolling: a shelf of f
 - **Sizes**: the stage is the visible frame's height (`--frame-h`, at least 560px); the page size is worked out from it so an open book always fits between the top line and the bar, and long pages scroll inside the page.
 - **Offered**: in `offeredTemplateIds`, the server registry, a migration (`202612040001_bookshelf_template.sql`), the home-page gallery (gallery id 25), the Signature pricing tier, the SEO pages, the admin names and a share card (`assets/share-cards/bookshelf.webp`). Try it at `/design-check?design=bookshelf`.
 
+### Loop places and counts
+
+Inside `<!--each list-->`, `{{loop_i}}` is the item's place from 0, `{{loop_no}}` from "01", `{{loop_n}}` the list's length and `{{loop_total}}` the same as "03". `{{count:list}}` gives a list's length anywhere. The Ring uses them to place photos round an orbit (`--i`, `--n`) and to give each event and chapter its own scroll timeline (`--rg-ev01`), so the list beside the ring lights the event in view.
+
 ### Design options (The Ring, first user)
 
 A manifest may declare `options`: a few named choices the couple picks in the editor's **Design** panel, such as metal, stone and backdrop. Each has a `key`, a `label`, a `default` and `choices` (`value`, `label`, optional `swatch`). The choice is saved as `design` on the project (`content.design` in the cloud, checked by the server: lower-case keys and values, at most 12). The renderer gives the template `{{opt_<key>}}` and puts `data-opt-<key>="value"` on the root, so the CSS can write `:root[data-opt-backdrop="ivory"] …` (the build scopes it to the template's root). A missing or unknown value falls back to the default. Every choice must still pass the contrast pairs, so declare pairs for each backdrop.
