@@ -107,7 +107,8 @@ for (const { manifest, parts, css } of list) {
   test(`${id}: stylesheet is scoped, container based and self contained`, () => {
     for (const rule of css.split('\n')) {
       if (!rule.trim() || rule.startsWith('@font-face')) continue;
-      assert.match(rule, /^(\.|@container|@media|@keyframes )/, rule.slice(0, 60));
+      // @supports is allowed (its rules are scoped like any other), so scroll-linked motion can keep a plain layout where it is missing.
+      assert.match(rule, /^(\.|@container|@media|@supports|@keyframes )/, rule.slice(0, 60));
     }
     assert.doesNotMatch(css, /\d(vw|vh|svh|dvh)\b/, 'size by the invitation (cqw), not the window');
     assert.doesNotMatch(css, /position:\s*fixed/);
