@@ -39,7 +39,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offse
 /* the globe: in the cover until the page can pin it */
 .stage{position:absolute;inset:0;z-index:0;pointer-events:none}
 .stage-pin{position:absolute;top:0;left:0;right:0;height:var(--fh);overflow:hidden;background:radial-gradient(70% 48% at 50% 42%,var(--glow),var(--bg) 72%)}
-.globe{position:absolute;left:50%;top:var(--gtop);width:var(--gw);aspect-ratio:560/647;translate:-50% 0}
+.globe{position:absolute;left:50%;top:var(--gtop);width:var(--gw);aspect-ratio:560/647;translate:-50% 0;transform-origin:50% 0}
 .globe:after{content:"";position:absolute;left:8%;right:8%;bottom:-3%;height:7%;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.55),rgba(0,0,0,0));z-index:-1}
 .g{position:absolute;inset:0;width:100%;height:100%;opacity:0}
 .g-day{opacity:1}
@@ -164,28 +164,28 @@ section,.site-footer{position:relative;z-index:1}
 
 /* The globe's turn. Where scroll-linked animation runs (and motion is welcome) the globe is pinned: the top of a phone's
  * frame is the globe's, the words live below and fade as they rise into it, and each section's scene fades in as the globe
- * turns to it (a quick squeeze, like glass catching the light). Wide screens keep the words beside the globe. */
+ * turns to it: the new scene dissolves in over the last, so the globe never thins out. Wide screens keep the words beside the globe. */
 @supports (animation-timeline:view()){
 @media (prefers-reduced-motion:no-preference){
   :root{timeline-scope:--sg-hero,--sg-band,--sg-story,--sg-cel,--sg-reply,--sg-end}
   .stage:not([data-still]) .stage-pin{position:sticky}
   .hero:not([data-still]){view-timeline-name:--sg-hero}
-  .band:not([data-still]){view-timeline-name:--sg-band;min-height:var(--fh);padding-top:calc(var(--fh) * .6)}
-  .story:not([data-still]){view-timeline-name:--sg-story;min-height:var(--fh);padding-top:calc(var(--fh) * .6)}
-  .celebration:not([data-still]){view-timeline-name:--sg-cel;min-height:var(--fh);padding-top:calc(var(--fh) * .6)}
-  .reply-sec:not([data-still]){view-timeline-name:--sg-reply;min-height:var(--fh);padding-top:calc(var(--fh) * .6)}
-  .site-footer:not([data-still]){view-timeline-name:--sg-end;min-height:var(--fh);padding-top:calc(var(--fh) * .62)}
+  .band:not([data-still]){view-timeline-name:--sg-band;min-height:var(--fh);padding-top:calc(var(--fh) * .42)}
+  .story:not([data-still]){view-timeline-name:--sg-story;min-height:var(--fh);padding-top:calc(var(--fh) * .42)}
+  .celebration:not([data-still]){view-timeline-name:--sg-cel;min-height:var(--fh);padding-top:calc(var(--fh) * .42)}
+  .reply-sec:not([data-still]){view-timeline-name:--sg-reply;min-height:var(--fh);padding-top:calc(var(--fh) * .42)}
+  .site-footer:not([data-still]){view-timeline-name:--sg-end;min-height:var(--fh);padding-top:calc(var(--fh) * .44)}
   .moments:not([data-still]){padding:calc(var(--fh) * .16) 0 calc(var(--fh) * .16);background:radial-gradient(80% 50% at 50% 50%,var(--glow),var(--bg) 75%);-webkit-mask-image:linear-gradient(transparent,#000 calc(var(--fh) * .12),#000 calc(100% - var(--fh) * .12),transparent);mask-image:linear-gradient(transparent,#000 calc(var(--fh) * .12),#000 calc(100% - var(--fh) * .12),transparent)}
   section:not([data-still]) .inline-globe{display:none}
   .stage:not([data-still]) .globe{animation:rise linear both;animation-timeline:--sg-hero;animation-range:exit 0% exit 70%}
   .stage:not([data-still]) .g-day{animation:hold-out linear both;animation-timeline:--sg-hero}
   .stage:not([data-still]) .g-day2{animation:hold-in linear both;animation-timeline:--sg-band}
   .stage:not([data-still]) .g-cafe{animation:turn linear both;animation-timeline:--sg-story}
-  .stage:not([data-still]) .g-dusk{animation:turn linear both;animation-timeline:--sg-cel}
+  .stage:not([data-still]) .g-dusk{animation:turn-stay linear both;animation-timeline:--sg-cel}
   .stage:not([data-still]) .g-shake{animation:turn linear both;animation-timeline:--sg-reply}
   .stage:not([data-still]) .g-end{animation:turn linear both;animation-timeline:--sg-end}
   .hero:not([data-still]) .hero-foot{animation:fade-early linear both;animation-timeline:--sg-hero}
-  .band:not([data-still]) .band-text>*,.story:not([data-still]) .section-head>*,.story:not([data-still]) .chapter,.celebration:not([data-still]) .section-head>*,.celebration:not([data-still]) .event,.reply-sec:not([data-still]) .reply-text>*,.site-footer:not([data-still])>*{animation:lift linear both;animation-timeline:view(block 56% 0%)}
+  .band:not([data-still]) .band-text>*,.story:not([data-still]) .section-head>*,.story:not([data-still]) .chapter,.celebration:not([data-still]) .section-head>*,.celebration:not([data-still]) .event,.reply-sec:not([data-still]) .reply-text>*,.site-footer:not([data-still])>*{animation:lift linear both;animation-timeline:view(block 40% 0%)}
   @container (min-width:860px){
     .stage:not([data-still]) .globe{animation:none}
     .band:not([data-still]),.story:not([data-still]),.celebration:not([data-still]),.reply-sec:not([data-still]),.site-footer:not([data-still]){padding-top:calc(var(--fh) * .3)}
@@ -202,10 +202,11 @@ section,.site-footer{position:relative;z-index:1}
   .inline-globe{position:absolute;left:27%;top:90px;width:min(34cqw,420px);translate:-50% 0;margin:0}
   section{min-height:min(620px,var(--fh))}
 }
-@keyframes rise{from{translate:-50% 0}to{translate:-50% calc(max(190px,var(--fh) * .25) * -1 + max(72px,var(--fh) * .09))}}
-@keyframes hold-out{exit 0%{opacity:1}exit 55%{opacity:1}exit 95%{opacity:0}exit 100%{opacity:0}}
-@keyframes hold-in{entry 0%{opacity:0}entry 40%{opacity:1}exit 55%{opacity:1}exit 95%{opacity:0}exit 100%{opacity:0}}
-@keyframes turn{entry 0%{opacity:0;transform:scaleX(.7)}entry 15%{opacity:0;transform:scaleX(.7)}entry 55%{opacity:1;transform:none}exit 45%{opacity:1;transform:none}exit 85%{opacity:0;transform:scaleX(.7)}exit 100%{opacity:0;transform:scaleX(.7)}}
+@keyframes rise{from{translate:-50% 0;scale:1}to{translate:-50% calc(max(190px,var(--fh) * .25) * -1 + max(68px,var(--fh) * .08));scale:.6}}
+@keyframes hold-out{exit 0%{opacity:1}exit 70%{opacity:1}exit 71%{opacity:0}exit 100%{opacity:0}}
+@keyframes hold-in{entry 0%{opacity:0}entry 60%{opacity:0}entry 61%{opacity:1}exit 70%{opacity:1}exit 71%{opacity:0}exit 100%{opacity:0}}
+@keyframes turn{entry 0%{opacity:0}entry 15%{opacity:0}entry 60%{opacity:1}exit 70%{opacity:1}exit 71%{opacity:0}exit 100%{opacity:0}}
 @keyframes fade-early{exit 0%{opacity:1}exit 18%{opacity:0}exit 100%{opacity:0}}
+@keyframes turn-stay{entry 0%{opacity:0}entry 15%{opacity:0}entry 60%{opacity:1}exit 100%{opacity:1}}
 @keyframes lift{entry 0%{opacity:0}entry 100%{opacity:1}exit 0%{opacity:1}exit 35%{opacity:0}exit 100%{opacity:0}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{transition:none!important;animation:none!important}}
