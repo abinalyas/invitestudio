@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Daniel & Amelia · Bloom Reveal</title><link rel="stylesheet" href="style.css"><script src="vendor/gsap.min.js" defer></script><script src="bloom.js" type="module"></script></head>
+<body>
+<section id="opening" aria-label="Open Daniel and Amelia's invitation">
+ <p class="wordmark">INVITESTUDIO / <b>BLOOM REVEAL</b></p>
+ <h1>Daniel &amp;<br>Amelia</h1><p class="eyebrow">Together, we begin.</p>
+ <div class="flower"><img src="peony.png" alt="A blush peony ready to bloom"><svg id="petals" viewBox="0 0 400 430" aria-hidden="true"><defs><linearGradient id="pink" x2="1" y2="1"><stop stop-color="#fff1e6"/><stop offset=".55" stop-color="#f4b7ad"/><stop offset="1" stop-color="#d98d8d"/></linearGradient></defs><g id="bud"></g></svg></div>
+ <button id="bloom">Tap to bloom</button><p class="signoff">An invitation to our forever.</p>
+ <button id="skip" class="quiet">Skip opening ↗</button>
+</section>
+<canvas id="dust" aria-hidden="true"></canvas><canvas id="falling" aria-hidden="true"></canvas>
+<main id="invitation" hidden tabindex="-1">
+ <nav><a href="#welcome">D <i>&amp;</i> A</a><div><a href="#celebration">The day</a><a href="#gallery">Gallery</a><a href="#reply">RSVP</a></div><button id="sound" aria-pressed="false">Music off</button></nav>
+ <header id="welcome" class="scene"><span class="eyebrow">With joyful hearts</span><h2>Some things<br>are meant to <i>bloom.</i></h2><img class="portrait" src="/assets/samples/couple-portrait.webp" alt="Daniel and Amelia together"><p class="script">Daniel &amp; Amelia</p><p class="eyebrow">21 June 2027 · The Garden House</p><p>We would love to have you with us<br>as our next chapter begins.</p><a class="pill" href="#celebration">Discover the celebration ↓</a></header>
+ <section id="celebration" class="scene"><p class="eyebrow">A day, unfolding</p><h2>Meet us<br>in the <i>garden.</i></h2><div class="schedule"><article><span>01 / 3:30 PM</span><h3>The ceremony</h3><p>Under the old oak tree<br>The Garden House</p></article><article><span>02 / 5:00 PM</span><h3>A little toast</h3><p>Drinks, laughter and golden light<br>The rose terrace</p></article><article><span>03 / 6:30 PM</span><h3>Dinner &amp; dancing</h3><p>Stay for the stars<br>The glasshouse</p></article></div><a class="pill" href="https://www.google.com/maps/search/?api=1&query=garden+wedding+venue" target="_blank" rel="noopener">Explore the location ↗</a></section>
+ <section id="gallery" class="scene"><p class="eyebrow">The little things, forever</p><h2>A collection<br>of <i>us.</i></h2><div class="gallery"><button><img src="/assets/samples/walk.webp" alt="A walk together"></button><button><img src="/assets/samples/rings.webp" alt="Our wedding rings"></button><button><img src="/assets/samples/couple-portrait.webp" alt="Our favourite moment"></button></div><p class="script">And the best is yet to come.</p></section>
+ <section id="reply" class="scene"><p class="eyebrow">Save a place in our garden</p><h2>It wouldn't be<br>the same <i>without you.</i></h2><p>This prototype demonstrates the guest reply experience.<br>Replies stay in this page and are not sent.</p><form id="rsvp"><label>Your name<input name="name" autocomplete="name" required maxlength="100"></label><fieldset><legend>Will you celebrate with us?</legend><label><input type="radio" name="attending" value="yes" required> Joyfully accepts</label><label><input type="radio" name="attending" value="no"> Regretfully declines</label></fieldset><button class="pill">Send demo reply</button></form><p id="thanks" role="status" hidden></p></section>
+ <footer><p class="script">With full hearts,</p><h2>Daniel &amp; Amelia</h2><button id="replay" class="pill">Replay the bloom ↺</button><p class="eyebrow">Made with love · InviteStudio</p></footer>
+</main>
+<dialog id="lightbox"><button aria-label="Close photo">Close ×</button><img alt=""></dialog>
+<audio id="music" loop preload="none" src="/assets/music/romantic-piano.mp3"></audio>
+</body></html>
