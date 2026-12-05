@@ -1,0 +1,27 @@
+{
+  "title": "Meera & Abin",
+  "date": "2027-08-24",
+  "location": "St Athanasius Jacobite Syrian Cathedral, Puthencruz, Kerala",
+  "message": "Some stories are written slowly, one page at a time. Ours has reached its happiest chapter, and we would love for you to be there when we turn the page together.",
+  "hosts": "Together with their families",
+  "story": "We met over a borrowed book that neither of us ever returned. One conversation turned into a hundred, and the hundred turned into a habit we never wanted to break.\n\nThere were long drives, late dinners, and more than one argument about how a story should end.\n\nNow we are writing the next chapter, and we would love for you to be part of it.",
+  "functions": [
+    {
+      "title": "The Wedding",
+      "date": "2027-08-24",
+      "time": "",
+      "venue": "St Athanasius Jacobite Syrian Cathedral, Puthencruz",
+      "directionsUrl": "https://www.google.com/maps/search/?api=1&query=St+Athanasius+Jacobite+Syrian+Cathedral+Puthencruz+Kerala",
+      "visible": true
+    },
+    {
+      "title": "The Reception",
+      "date": "2027-08-24",
+      "time": "18:30",
+      "venue": "Petrose Convention Centre, Vadayampady",
+      "directionsUrl": "https://www.google.com/maps/search/?api=1&query=Petrose+Convention+Centre+Vadayampady+Kerala",
+      "visible": true
+    }
+  ],
+  "photos": []
+}

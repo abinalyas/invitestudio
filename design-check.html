@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>InviteStudio — design check</title>
+<style>
+body{margin:0;background:#f4eee3;font:14px/1.5 system-ui,sans-serif}
+.dc-bar{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding:10px 16px;background:#221d18;color:#f4eee3;font-size:13px}
+.dc-bar a{color:#e8cf9b}
+.dc-note{padding:40px 20px;text-align:center;color:#5e564d}
+</style>
+</head>
+<body>
+<!-- A private page for trying a design before it is offered in the gallery: /design-check?design=<id>. It draws the design
+     with its own sample content (sample.json) and the template page's sample photographs, as guests would see it.
+     Add &photos=0 to see it without photographs, and &hide=story,gallery to leave sections out. Replies are not sent. -->
+<div class="dc-bar"><strong>Design check</strong><span id="dc-what"></span><a id="dc-toggle" href="#"></a></div>
+<div id="dc-out"><p class="dc-note">Loading the design…</p></div>
+<script src="/rsvp-view.js"></script>
+<script src="/template-loader.js"></script>
+<script>
+(function () {
+  var q = new URLSearchParams(location.search);
+  var id = (q.get('design') || 'bookshelf').replace(/[^a-z0-9-]/g, '');
+  var photos = q.get('photos') !== '0';
+  var hide = (q.get('hide') || '').split(',').filter(Boolean);
+  var out = document.getElementById('dc-out');
+  document.getElementById('dc-what').textContent = id + (photos ? ' · with sample photos' : ' · no photos') + (hide.length ? ' · hidden: ' + hide.join(', ') : '');
+  var toggle = new URLSearchParams(location.search); toggle.set('photos', photos ? '0' : '1');
+  var link = document.getElementById('dc-toggle'); link.href = '?' + toggle.toString(); link.textContent = photos ? 'Show without photos' : 'Show with photos';
+  var t = { id: id, packaged: id };
+  Promise.all([fetch('/templates/' + id + '/sample.json').then(function (r) { if (!r.ok) throw new Error('No design called "' + id + '"'); return r.json(); }), InviteTemplates.need(t)])
+    .then(function (res) {
+      var project = res[0];
+      project.sections = ['hero', 'welcome', 'story', 'functions', 'gallery', 'rsvp'].map(function (s) { return { id: s, visible: hide.indexOf(s) < 0 }; });
+      out.innerHTML = window.renderPackagedTemplate(project, t, { sample: true, showcase: photos, sound: true, intro: 'play' });
+      window.hydratePackagedTemplates(out);
+      // The design is drawn to the height of the screen; this page's own bar above it takes some of that, so the design is
+      // given what is left, whenever the platform sizes it again.
+      var root = out.querySelector('[data-packaged-template]'), bar = document.querySelector('.dc-bar');
+      if (root) {
+        var fit = function () {
+          var want = Math.max(320, window.innerHeight - bar.offsetHeight) + 'px';
+          if (root.style.getPropertyValue('--frame-h') !== want) root.style.setProperty('--frame-h', want);
+        };
+        new MutationObserver(fit).observe(root, { attributes: true, attributeFilter: ['style'] });
+        window.addEventListener('resize', fit);
+        fit();
+      }
+    })
+    .catch(function (err) { out.innerHTML = ''; var p = document.createElement('p'); p.className = 'dc-note'; p.textContent = err.message; out.appendChild(p); });
+})();
+</script>
+</body>
+</html>

@@ -237,6 +237,16 @@
         { t: 'title', font: '%px ' + PIN, size: 124, color: gold, x: 543, y: 612, maxW: 470 }
       ].concat(column({ cx: 546, on: [677, 686, 732], at: [792, 802, 848], size: 43, labelSize: 24, font: cg(500, true), labelFont: cg(600), color: cream, accent: gold })) };
     })(),
+    'bookshelf': (function () {
+      var ink = '#2a1a10', rust = '#7a3214';
+      return { w: 1086, h: 1448, parts: [
+        { t: 'text', text: 'A SMALL LIBRARY OF OUR LOVE', font: '600 %px ' + MONT, size: 26, track: 5, color: ink, x: 543, y: 132, maxW: 700 },
+        { t: 'orn', type: 'diamond', x: 543, y: 176, w: 310, color: rust },
+        { t: 'names', mode: 'stack', font: '400 %px ' + PF, size: 136, color: ink, amp: { color: rust, scale: .8, italic: true }, x: 543, y: [306, 422], maxW: 700 },
+        { t: 'text', text: INVITE, font: cg(600), size: 28, track: 4, color: ink, x: 543, y: 494, maxW: 640 },
+        { t: 'title', font: '%px ' + PIN, size: 128, color: '#4a1c08', x: 543, y: 598, maxW: 560 }
+      ].concat(column({ cx: 546, on: [664, 674, 722], at: [784, 794, 842], size: 44, labelSize: 24, font: cg(600, true), labelFont: cg(700), color: ink, accent: rust })) };
+    })(),
     'under-the-same-moon': (function () {
       var cream = '#fdf8e8', gold = '#f4c040';
       return { w: 1024, h: 1536, shadow: true, parts: [

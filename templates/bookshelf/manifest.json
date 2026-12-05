@@ -1,0 +1,533 @@
+{
+  "id": "bookshelf",
+  "name": "Bookshelf",
+  "version": 1,
+  "root": "tpl-bs",
+  "prefix": "bs-",
+  "music": {
+    "src": "/assets/music/romantic-piano.mp3",
+    "volume": 0.32
+  },
+  "sections": [
+    "hero",
+    "welcome",
+    "story",
+    "functions",
+    "gallery",
+    "rsvp"
+  ],
+  "photoSlots": [
+    "story"
+  ],
+  "galleryMin": 3,
+  "fonts": [
+    "Libre Baskerville",
+    "Cormorant Garamond",
+    "Inter"
+  ],
+  "contrast": [
+    [
+      "#2a1a10",
+      "#c87046",
+      "dark on terracotta cloth"
+    ],
+    [
+      "#1d2a3a",
+      "#9fc3d4",
+      "navy on sky cloth"
+    ],
+    [
+      "#f6ead3",
+      "#25324a",
+      "cream on navy cloth"
+    ],
+    [
+      "#2a1a10",
+      "#e07a63",
+      "dark on coral cloth"
+    ],
+    [
+      "#2a1a10",
+      "#d9a441",
+      "dark on mustard cloth"
+    ],
+    [
+      "#f4eee3",
+      "#221d18",
+      "cream on ink cloth"
+    ],
+    [
+      "#221d18",
+      "#fbf7ef",
+      "ink on page"
+    ],
+    [
+      "#5e564d",
+      "#fbf7ef",
+      "muted on page"
+    ],
+    [
+      "#98471f",
+      "#fbf7ef",
+      "terracotta text on page"
+    ],
+    [
+      "#5e564d",
+      "#f8f3e9",
+      "muted on verso"
+    ],
+    [
+      "#f4eee3",
+      "#221d18",
+      "reply button"
+    ],
+    [
+      "#98471f",
+      "#efe4d0",
+      "terracotta on endpaper"
+    ],
+    [
+      "#221d18",
+      "#fbf7ef",
+      "ink on ex libris"
+    ],
+    [
+      "#fbeee2",
+      "#9e4530",
+      "text on the terra room"
+    ],
+    [
+      "#f3d6c4",
+      "#9e4530",
+      "quiet text on the terra room"
+    ],
+    [
+      "#fbeee2",
+      "#853a28",
+      "text on the terra bar"
+    ],
+    [
+      "#f3d6c4",
+      "#853a28",
+      "quiet text on the terra bar"
+    ],
+    [
+      "#1d2a3a",
+      "#bcd3dd",
+      "text on the sky room"
+    ],
+    [
+      "#2f4354",
+      "#bcd3dd",
+      "quiet text on the sky room"
+    ],
+    [
+      "#1d2a3a",
+      "#c7dae2",
+      "text on the sky bar"
+    ],
+    [
+      "#2f4354",
+      "#c7dae2",
+      "quiet text on the sky bar"
+    ],
+    [
+      "#efe9de",
+      "#25262c",
+      "text on the navy room"
+    ],
+    [
+      "#bdb6aa",
+      "#25262c",
+      "quiet text on the navy room"
+    ],
+    [
+      "#efe9de",
+      "#1f2025",
+      "text on the navy bar"
+    ],
+    [
+      "#bdb6aa",
+      "#1f2025",
+      "quiet text on the navy bar"
+    ],
+    [
+      "#fdf0e8",
+      "#a9473a",
+      "text on the coral room"
+    ],
+    [
+      "#fbe3da",
+      "#a9473a",
+      "quiet text on the coral room"
+    ],
+    [
+      "#fdf0e8",
+      "#8e3c31",
+      "text on the coral bar"
+    ],
+    [
+      "#fbe3da",
+      "#8e3c31",
+      "quiet text on the coral bar"
+    ],
+    [
+      "#24220e",
+      "#cbbd55",
+      "text on the mustard room"
+    ],
+    [
+      "#3e3a17",
+      "#cbbd55",
+      "quiet text on the mustard room"
+    ],
+    [
+      "#24220e",
+      "#d3c870",
+      "text on the mustard bar"
+    ],
+    [
+      "#3e3a17",
+      "#d3c870",
+      "quiet text on the mustard bar"
+    ],
+    [
+      "#221d18",
+      "#e3dccf",
+      "text on the ink room"
+    ],
+    [
+      "#4f463e",
+      "#e3dccf",
+      "quiet text on the ink room"
+    ],
+    [
+      "#221d18",
+      "#e7e2d7",
+      "text on the ink bar"
+    ],
+    [
+      "#4f463e",
+      "#e7e2d7",
+      "quiet text on the ink bar"
+    ],
+    [
+      "#f0b48f",
+      "#25324a",
+      "copper foil on navy cloth"
+    ],
+    [
+      "#e8cf9b",
+      "#221d18",
+      "gold foil on ink cloth"
+    ]
+  ],
+  "thumbnail": {
+    "phone": ".bs-dots{visibility:hidden!important}",
+    "wide": ".bs-top,.bs-bar{display:none!important}.tpl-bs [data-shelf-ready]{--stage-h:275px!important;--top-h:0px!important;--bar-h:0px!important;--plank:34px!important;--ph:218px!important}"
+  },
+  "example": {
+    "story": "It started with a conversation that neither of us wanted to end. Since then every chapter has been better than the last.\n\nNow, with the people we love around us, we are ready to begin the next one together.",
+    "events": [
+      {
+        "title": "The first gathering",
+        "venue": "Your venue"
+      },
+      {
+        "title": "The second gathering",
+        "venue": "Your venue"
+      }
+    ],
+    "photos": 3
+  },
+  "copy": {
+    "hero_kicker": {
+      "label": "Top left: line under the names",
+      "default": "A small library of our love",
+      "max": 40,
+      "section": "home"
+    },
+    "hero_line": {
+      "label": "Line beside the names",
+      "default": "invite you to take a book from the shelf",
+      "max": 60,
+      "section": "home"
+    },
+    "meta_date": {
+      "label": "Label: the date",
+      "default": "The date",
+      "max": 16,
+      "section": "home"
+    },
+    "meta_place": {
+      "label": "Label: the place",
+      "default": "The place",
+      "max": 16,
+      "section": "home"
+    },
+    "nav_letter": {
+      "label": "Letter book: title",
+      "default": "A letter",
+      "max": 16,
+      "section": "home"
+    },
+    "nav_story": {
+      "label": "Story book: title",
+      "default": "Our story",
+      "max": 16,
+      "section": "story"
+    },
+    "nav_gallery": {
+      "label": "Pictures book: title",
+      "default": "Our pictures",
+      "max": 16,
+      "section": "gallery"
+    },
+    "nav_rsvp": {
+      "label": "Reply book: title",
+      "default": "Kindly reply",
+      "max": 16,
+      "section": "rsvp"
+    },
+    "countdown_kicker": {
+      "label": "Countdown: line above",
+      "default": "Until the next chapter begins",
+      "max": 40,
+      "section": "home"
+    },
+    "open_book": {
+      "label": "Button: open the chosen book",
+      "default": "Open",
+      "max": 12,
+      "section": "home"
+    },
+    "close_book": {
+      "label": "Button: put the book back",
+      "default": "Close",
+      "max": 12,
+      "section": "home"
+    },
+    "letter_kicker": {
+      "label": "Letter: small heading",
+      "default": "Before you turn the page",
+      "max": 40,
+      "section": "home"
+    },
+    "letter_title": {
+      "label": "Letter: heading",
+      "default": "A letter *to you*",
+      "max": 30,
+      "section": "home"
+    },
+    "letter_sign": {
+      "label": "Letter: sign-off",
+      "default": "With love,",
+      "max": 24,
+      "section": "home"
+    },
+    "story_kicker": {
+      "label": "Story: small heading",
+      "default": "Chapter by chapter",
+      "max": 40,
+      "section": "story"
+    },
+    "story_title": {
+      "label": "Story: heading",
+      "default": "Our *story*",
+      "max": 30,
+      "section": "story"
+    },
+    "story_photo_hint": {
+      "label": "Story: add a photo (editor only)",
+      "default": "Add a photo of you two",
+      "max": 30,
+      "section": "story"
+    },
+    "chapter": {
+      "label": "Events: word before each number",
+      "default": "Chapter",
+      "max": 16,
+      "section": "functions"
+    },
+    "time_unknown": {
+      "label": "Events: when no time is set",
+      "default": "Time to be confirmed",
+      "max": 30,
+      "section": "functions"
+    },
+    "directions": {
+      "label": "Directions link",
+      "default": "Directions",
+      "max": 24,
+      "section": "functions"
+    },
+    "plate": {
+      "label": "Gallery: word before each number",
+      "default": "Plate",
+      "max": 12,
+      "section": "gallery"
+    },
+    "rsvp_kicker": {
+      "label": "Reply: card heading",
+      "default": "Library card",
+      "max": 30,
+      "section": "rsvp"
+    },
+    "rsvp_title": {
+      "label": "Reply: heading",
+      "default": "Kindly *reply*",
+      "max": 30,
+      "section": "rsvp"
+    },
+    "rsvp_lead": {
+      "label": "Reply: line",
+      "default": "Sign the card and let us know you will be there. We are keeping a seat for you.",
+      "max": 100,
+      "section": "rsvp"
+    },
+    "rsvp_due": {
+      "label": "Reply: label beside the date",
+      "default": "Due back",
+      "max": 16,
+      "section": "rsvp"
+    },
+    "rsvp_borrower": {
+      "label": "Reply: label above the lines",
+      "default": "Borrowed by",
+      "max": 20,
+      "section": "rsvp"
+    },
+    "footer_wish": {
+      "label": "Reply book: closing line",
+      "default": "Thank you for reading *our story*",
+      "max": 40,
+      "section": "home"
+    },
+    "colophon": {
+      "label": "Reply book: small print",
+      "default": "Bound by hand, with love",
+      "max": 40,
+      "section": "home"
+    },
+    "edition": {
+      "label": "Top right: edition line",
+      "default": "First edition",
+      "max": 24,
+      "section": "home"
+    },
+    "vol_invitation": {
+      "label": "First book: title",
+      "default": "The invitation",
+      "max": 24,
+      "section": "home"
+    },
+    "desc_invitation": {
+      "label": "First book: line under the title",
+      "default": "Our names, the date and the place",
+      "max": 60,
+      "section": "home"
+    },
+    "desc_letter": {
+      "label": "Letter book: line under the title",
+      "default": "A few words before you begin",
+      "max": 60,
+      "section": "home"
+    },
+    "desc_story": {
+      "label": "Story book: line under the title",
+      "default": "How we found each other, chapter by chapter",
+      "max": 60,
+      "section": "story"
+    },
+    "desc_gallery": {
+      "label": "Pictures book: line under the title",
+      "default": "Moments pressed between the pages",
+      "max": 60,
+      "section": "gallery"
+    },
+    "desc_rsvp": {
+      "label": "Reply book: line under the title",
+      "default": "Sign the card and tell us you are coming",
+      "max": 60,
+      "section": "rsvp"
+    },
+    "add_event": {
+      "label": "Editor: empty slot for one more event",
+      "default": "One more event",
+      "max": 30,
+      "section": "functions"
+    },
+    "controls_hint": {
+      "label": "Bottom right: how to move",
+      "default": "Wheel · Arrows · Select",
+      "max": 40,
+      "section": "home"
+    },
+    "volume": {
+      "label": "Word before each book number",
+      "default": "Volume",
+      "max": 12,
+      "section": "home"
+    },
+    "meta_time": {
+      "label": "Label: the time",
+      "default": "The time",
+      "max": 16,
+      "section": "functions"
+    },
+    "info_hint": {
+      "label": "Open book: how to turn the pages",
+      "default": "Drag a page or use the arrows",
+      "max": 40,
+      "section": "home"
+    },
+    "closed_label": {
+      "label": "Closed book: label",
+      "default": "Closed",
+      "max": 16,
+      "section": "home"
+    },
+    "closed_hint": {
+      "label": "Closed book: how to open it",
+      "default": "Tap the book to open",
+      "max": 30,
+      "section": "home"
+    },
+    "open_cover": {
+      "label": "Button: open the cover",
+      "default": "Open book",
+      "max": 16,
+      "section": "home"
+    },
+    "close_cover": {
+      "label": "Button: close the cover",
+      "default": "Close book",
+      "max": 16,
+      "section": "home"
+    },
+    "back_to_shelf": {
+      "label": "Button: put the book back (screen readers)",
+      "default": "Back to the shelf",
+      "max": 30,
+      "section": "home"
+    },
+    "end_title": {
+      "label": "Last page of every book: heading",
+      "default": "The *end*",
+      "max": 24,
+      "section": "home"
+    },
+    "end_note": {
+      "label": "Last page of every book: line",
+      "default": "There are no more pages in this book.",
+      "max": 60,
+      "section": "home"
+    },
+    "end_next": {
+      "label": "Last page: button to the next book",
+      "default": "Next book",
+      "max": 16,
+      "section": "home"
+    }
+  }
+}
