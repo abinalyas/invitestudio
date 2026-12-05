@@ -20,8 +20,8 @@
     <div class="leaves">
       <div class="leaf cover" data-book-leaf>
         <div class="face front">
+          <img class="cover-img" src="/templates/bookshelf/assets/cover-invitation.webp" alt="" decoding="sync" draggable="false">
           <p class="cover-top"><span>{{ia}}<!--if ib--> &amp; {{ib}}<!--/if--></span><span class="vol-n"></span></p>
-          <svg class="cover-art" viewBox="0 0 200 220" aria-hidden="true"><circle cx="100" cy="110" r="78"/><circle cx="100" cy="110" r="58" class="thin"/><circle cx="100" cy="110" r="30" class="fill-a"/><circle cx="100" cy="110" r="14" class="fill-b"/><path d="M100 14v30M100 176v30M4 110h30M166 110h30M32 42l20 20M148 158l20 20M168 42l-20 20M52 158l-20 20" class="thin"/><path d="M100 70l12 40-12 40-12-40Z" class="fill-c"/><circle cx="100" cy="32" r="4" class="fill-b"/><circle cx="178" cy="110" r="3" class="fill-b"/></svg>
           <div class="cover-foot"><p class="cover-title">{{copy:vol_invitation}}</p><p class="cover-sub">{{date_long}}</p></div>
         </div>
         <div class="face back endpaper"><span class="ex-libris" aria-hidden="true"><small>EX LIBRIS</small>{{ia}}<!--if ib--> &amp; {{ib}}<!--/if--></span></div>
@@ -55,6 +55,15 @@
         <div class="face back verso"></div>
       </div>
       <!--/if-->
+      <div class="leaf" data-book-leaf>
+        <div class="face front page end-page">
+          <span class="end-orn" aria-hidden="true">{{icon:sparkle-line}}</span>
+          <p class="end-title">{{em:copy:end_title}}</p>
+          <p class="end-note">{{copy:end_note}}</p>
+          <div class="end-actions"><button type="button" class="end-next" data-shelf-go="next">{{upper:copy:end_next}} {{icon:chevron-right}}</button><button type="button" class="end-back" data-shelf-open>{{upper:copy:back_to_shelf}}</button></div>
+        </div>
+        <div class="face back endpaper"><span class="ex-libris" aria-hidden="true"><small>EX LIBRIS</small>{{ia}}<!--if ib--> &amp; {{ib}}<!--/if--></span></div>
+      </div>
     </div>
   </div>
   <aside class="info">
@@ -74,8 +83,8 @@
     <div class="leaves">
       <div class="leaf cover" data-book-leaf>
         <div class="face front">
+          <img class="cover-img" src="/templates/bookshelf/assets/cover-letter.webp" alt="" decoding="sync" draggable="false">
           <p class="cover-top"><span>{{ia}}<!--if ib--> &amp; {{ib}}<!--/if--></span><span class="vol-n"></span></p>
-          <svg class="cover-art" viewBox="0 0 200 220" aria-hidden="true"><rect x="24" y="58" width="152" height="104" rx="3" class="fill-a"/><path d="M24 62l76 58 76-58"/><path d="M24 160l58-46M176 160l-58-46" class="thin"/><circle cx="100" cy="122" r="18" class="fill-c"/><path d="M93 122h14M100 115v14" class="thin"/><path d="M100 20v24M88 30l12-10 12 10" class="thin"/><circle cx="100" cy="196" r="3" class="fill-b"/></svg>
           <div class="cover-foot"><p class="cover-title">{{copy:nav_letter}}</p><p class="cover-sub">{{copy:desc_letter}}</p></div>
         </div>
         <div class="face back endpaper"><span class="ex-libris" aria-hidden="true"><small>EX LIBRIS</small>{{ia}}<!--if ib--> &amp; {{ib}}<!--/if--></span></div>
@@ -89,6 +98,15 @@
           <span class="page-no" aria-hidden="true"></span>
         </div>
         <div class="face back verso"></div>
+      </div>
+      <div class="leaf" data-book-leaf>
+        <div class="face front page end-page">
+          <span class="end-orn" aria-hidden="true">{{icon:sparkle-line}}</span>
+          <p class="end-title">{{em:copy:end_title}}</p>
+          <p class="end-note">{{copy:end_note}}</p>
+          <div class="end-actions"><button type="button" class="end-next" data-shelf-go="next">{{upper:copy:end_next}} {{icon:chevron-right}}</button><button type="button" class="end-back" data-shelf-open>{{upper:copy:back_to_shelf}}</button></div>
+        </div>
+        <div class="face back endpaper"><span class="ex-libris" aria-hidden="true"><small>EX LIBRIS</small>{{ia}}<!--if ib--> &amp; {{ib}}<!--/if--></span></div>
       </div>
     </div>
   </div>
@@ -109,8 +127,8 @@
     <div class="leaves">
       <div class="leaf cover" data-book-leaf>
         <div class="face front">
+          <img class="cover-img" src="/templates/bookshelf/assets/cover-story.webp" alt="" decoding="sync" draggable="false">
           <p class="cover-top"><span>{{ia}}<!--if ib--> &amp; {{ib}}<!--/if--></span><span class="vol-n"></span></p>
-          <svg class="cover-art" viewBox="0 0 200 220" aria-hidden="true"><circle cx="78" cy="112" r="46" class="fill-a"/><circle cx="122" cy="112" r="46"/><path d="M100 72a46 46 0 0 1 0 80a46 46 0 0 1 0-80Z" class="fill-c"/><ellipse cx="100" cy="112" rx="92" ry="28" class="thin"/><circle cx="20" cy="104" r="4" class="fill-b"/><circle cx="182" cy="122" r="3" class="fill-b"/><path d="M100 22v26M100 176v26" class="thin dash"/></svg>
           <div class="cover-foot"><p class="cover-title">{{copy:nav_story}}</p><p class="cover-sub">{{copy:desc_story}}</p></div>
         </div>
         <div class="face back endpaper"><span class="ex-libris" aria-hidden="true"><small>EX LIBRIS</small>{{ia}}<!--if ib--> &amp; {{ib}}<!--/if--></span></div>
@@ -141,6 +159,15 @@
         <div class="face back verso"></div>
       </div>
       <!--/each--><!--/if-->
+      <div class="leaf" data-book-leaf>
+        <div class="face front page end-page">
+          <span class="end-orn" aria-hidden="true">{{icon:sparkle-line}}</span>
+          <p class="end-title">{{em:copy:end_title}}</p>
+          <p class="end-note">{{copy:end_note}}</p>
+          <div class="end-actions"><button type="button" class="end-next" data-shelf-go="next">{{upper:copy:end_next}} {{icon:chevron-right}}</button><button type="button" class="end-back" data-shelf-open>{{upper:copy:back_to_shelf}}</button></div>
+        </div>
+        <div class="face back endpaper"><span class="ex-libris" aria-hidden="true"><small>EX LIBRIS</small>{{ia}}<!--if ib--> &amp; {{ib}}<!--/if--></span></div>
+      </div>
     </div>
   </div>
   <aside class="info">
@@ -161,8 +188,8 @@
     <div class="leaves">
       <div class="leaf cover" data-book-leaf>
         <div class="face front">
+          <img class="cover-img" src="/templates/bookshelf/assets/cover-events.webp" alt="" decoding="sync" draggable="false">
           <p class="cover-top"><span>{{upper:copy:chapter}} {{n}}</span><span class="vol-n"></span></p>
-          <svg class="cover-art" viewBox="0 0 200 220" aria-hidden="true"><path d="M44 196V96a56 56 0 0 1 112 0v100Z" class="fill-a"/><path d="M64 196V100a36 36 0 0 1 72 0v96Z" class="fill-c"/><path d="M64 196h72M72 180h56M80 164h40M88 148h24" class="thin"/><path d="M100 18v20M58 34l10 16M142 34l-10 16M28 66l16 10M172 66l-16 10" class="thin"/><circle cx="100" cy="100" r="10" class="fill-b"/></svg>
           <div class="cover-foot"><p class="cover-title">{{title}}</p><!--if date_text--><p class="cover-sub">{{date_text}}</p><!--/if--></div>
         </div>
         <div class="face back endpaper"><span class="ex-libris" aria-hidden="true"><small>EX LIBRIS</small>{{ia}}<!--if ib--> &amp; {{ib}}<!--/if--></span></div>
@@ -180,6 +207,15 @@
           <span class="page-no" aria-hidden="true"></span>
         </article>
         <div class="face back verso"></div>
+      </div>
+      <div class="leaf" data-book-leaf>
+        <div class="face front page end-page">
+          <span class="end-orn" aria-hidden="true">{{icon:sparkle-line}}</span>
+          <p class="end-title">{{em:copy:end_title}}</p>
+          <p class="end-note">{{copy:end_note}}</p>
+          <div class="end-actions"><button type="button" class="end-next" data-shelf-go="next">{{upper:copy:end_next}} {{icon:chevron-right}}</button><button type="button" class="end-back" data-shelf-open>{{upper:copy:back_to_shelf}}</button></div>
+        </div>
+        <div class="face back endpaper"><span class="ex-libris" aria-hidden="true"><small>EX LIBRIS</small>{{ia}}<!--if ib--> &amp; {{ib}}<!--/if--></span></div>
       </div>
     </div>
   </div>
@@ -202,8 +238,8 @@
     <div class="leaves">
       <div class="leaf cover" data-book-leaf>
         <div class="face front">
+          <img class="cover-img" src="/templates/bookshelf/assets/cover-gallery.webp" alt="" decoding="sync" draggable="false">
           <p class="cover-top"><span>{{ia}}<!--if ib--> &amp; {{ib}}<!--/if--></span><span class="vol-n"></span></p>
-          <svg class="cover-art" viewBox="0 0 200 220" aria-hidden="true"><rect x="58" y="34" width="96" height="120" transform="rotate(8 106 94)" class="fill-a"/><rect x="40" y="52" width="96" height="120" transform="rotate(-6 88 112)" class="fill-c"/><rect x="52" y="64" width="72" height="72" transform="rotate(-6 88 100)" class="thin"/><circle cx="76" cy="90" r="9" class="fill-b"/><path d="M54 132l26-26 18 18 12-12 16 16" class="thin"/><path d="M150 186h30M160 196h20" class="thin"/></svg>
           <div class="cover-foot"><p class="cover-title">{{copy:nav_gallery}}</p><p class="cover-sub">{{copy:desc_gallery}}</p></div>
         </div>
         <div class="face back endpaper"><span class="ex-libris" aria-hidden="true"><small>EX LIBRIS</small>{{ia}}<!--if ib--> &amp; {{ib}}<!--/if--></span></div>
@@ -217,6 +253,15 @@
         <div class="face back verso tissue"></div>
       </div>
       <!--/each-->
+      <div class="leaf" data-book-leaf>
+        <div class="face front page end-page">
+          <span class="end-orn" aria-hidden="true">{{icon:sparkle-line}}</span>
+          <p class="end-title">{{em:copy:end_title}}</p>
+          <p class="end-note">{{copy:end_note}}</p>
+          <div class="end-actions"><button type="button" class="end-next" data-shelf-go="next">{{upper:copy:end_next}} {{icon:chevron-right}}</button><button type="button" class="end-back" data-shelf-open>{{upper:copy:back_to_shelf}}</button></div>
+        </div>
+        <div class="face back endpaper"><span class="ex-libris" aria-hidden="true"><small>EX LIBRIS</small>{{ia}}<!--if ib--> &amp; {{ib}}<!--/if--></span></div>
+      </div>
     </div>
   </div>
   <aside class="info">
@@ -236,8 +281,8 @@
     <div class="leaves">
       <div class="leaf cover" data-book-leaf>
         <div class="face front">
+          <img class="cover-img" src="/templates/bookshelf/assets/cover-rsvp.webp" alt="" decoding="sync" draggable="false">
           <p class="cover-top"><span>{{ia}}<!--if ib--> &amp; {{ib}}<!--/if--></span><span class="vol-n"></span></p>
-          <svg class="cover-art" viewBox="0 0 200 220" aria-hidden="true"><rect x="46" y="40" width="108" height="140" rx="4" class="fill-a"/><path d="M62 72h76M62 96h76M62 120h50" class="thin"/><circle cx="132" cy="146" r="26" class="fill-c"/><path d="M120 146l9 9 16-18"/><path d="M30 196h140" class="thin dash"/><circle cx="100" cy="24" r="4" class="fill-b"/></svg>
           <div class="cover-foot"><p class="cover-title">{{copy:nav_rsvp}}</p><p class="cover-sub">{{copy:desc_rsvp}}</p></div>
         </div>
         <div class="face back endpaper"><span class="ex-libris" aria-hidden="true"><small>EX LIBRIS</small>{{ia}}<!--if ib--> &amp; {{ib}}<!--/if--></span></div>
@@ -257,6 +302,15 @@
           <p class="colophon">{{upper:copy:colophon}}</p>
         </div>
         <div class="face back verso"></div>
+      </div>
+      <div class="leaf" data-book-leaf>
+        <div class="face front page end-page">
+          <span class="end-orn" aria-hidden="true">{{icon:sparkle-line}}</span>
+          <p class="end-title">{{em:copy:end_title}}</p>
+          <p class="end-note">{{copy:end_note}}</p>
+          <div class="end-actions"><button type="button" class="end-next" data-shelf-go="next">{{upper:copy:end_next}} {{icon:chevron-right}}</button><button type="button" class="end-back" data-shelf-open>{{upper:copy:back_to_shelf}}</button></div>
+        </div>
+        <div class="face back endpaper"><span class="ex-libris" aria-hidden="true"><small>EX LIBRIS</small>{{ia}}<!--if ib--> &amp; {{ib}}<!--/if--></span></div>
       </div>
     </div>
   </div>
