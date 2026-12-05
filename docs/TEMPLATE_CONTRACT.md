@@ -504,6 +504,18 @@ whole invitation, rising lanterns, a date to scratch from a dark foil pill). Wha
 - **Removed**: the page's own RSVP form (the platform's Reply), the "Enable sound" button (the platform's music button),
   the Google Fonts request (Cormorant Garamond, Lora and DM Sans are self-hosted, OFL), hard-coded names, venues and times.
 
+### 15.14 Twelfth template: Boarding Pass (implemented)
+
+An original design (no supplied prototype): the invitation is each guest's own boarding pass, and scrolling is the flight.
+
+- **No opening screen.** The cover is a paper ticket in a sleeve over a dusk sky above the clouds. As the guest scrolls, the ticket slides up out of the sleeve and the sleeve drops away.
+- **Scroll-linked motion with no script.** The ticket, the sleeve and the event stamps use CSS scroll timelines (`view-timeline-name` on the cover, `animation-timeline: view()` on each stamp). Their animations are `1ms ... both`, so a browser without scroll timelines (Firefox today) simply shows the resting state, and nothing depends on them. The editor marks the cover and the events `data-still`, which turns them off; reduced motion turns everything off and hides the sleeve.
+- **Sections**: cover (names, "from you, to the place", date, the time beside the date, a seat stub with a check-in button that scrolls to the reply), a passenger-manifest note with a split-flap countdown and a gate card (venue, place, directions, a drawn map), the story as a stack of used stubs (one per paragraph, `position: sticky`, so they pile up as you scroll; the first holds the story photo), events as passport stamps (`{{details}}` and `{{calendar}}` in each), the gallery as a plane window with a looping cloud film (`data-film`, never in the editor) and the photos in a row of portholes, the reply on a boarding stub, and the closing.
+- **Artwork**: the sky, the window still and the cloud film (about 170 KB in all) and four sample photographs for the template page (`/assets/samples/boarding-pass-*.webp`), all generated for this design; no stock photos of people. The film is a 6-second loop whose first and last frames match.
+- **Fonts**: Instrument Serif, Space Grotesk and JetBrains Mono, self-hosted from Fontsource (OFL) in `assets/scene-fonts`.
+- **Wording**: 42 keys, all editable; none names a kind of event. Music: "romantic piano".
+- **Registered** like the others: catalogue and offered list in `index.html`, the server allow-list, pricing (Signature), the SEO list, the Figma gallery (id 24), admin names, the share card (its own artwork), thumbnails, and a migration (`202612050001_boarding_pass_template.sql`, to be applied in Supabase before the frontend is deployed). It is not in the home page's openings strip, which plays each design's recorded opening; this design has none to record.
+
 ## Click-to-edit markers (editor preview only)
 
 In the editor preview the couple can click text to edit it in place. A template opts a piece of text in with an `edit:` marker; the published page renders the same text with no extra markup.

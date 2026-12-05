@@ -4,7 +4,7 @@ const { test, expect } = require('@playwright/test');
 const fs = require('node:fs');
 const path = require('node:path');
 
-const ids = ['minimalist', 'cinematic', 'fairy-tale', 'bloom-reveal', 'velvet-reveal', 'under-the-same-moon', 'golden-butterfly', 'cherry-blossom', 'lantern-night'];
+const ids = ['minimalist', 'cinematic', 'fairy-tale', 'bloom-reveal', 'velvet-reveal', 'under-the-same-moon', 'golden-butterfly', 'cherry-blossom', 'lantern-night', 'boarding-pass'];
 const cases = {
   normal: { names: 'Daniel & Amelia', event: { title: 'Wedding', date: '2026-11-28', time: '19:30', venue: 'Govindmani Lawns, Thane' } },
   long: { names: 'Alexandria-Rose & Bartholomew', event: { title: 'Reception Dinner', date: '2027-02-06', time: '', venue: 'The Grand Imperial Convention Centre and Banquet Hall, MG Road, Kochi, Kerala' } },
