@@ -102,16 +102,6 @@
       "quiet text on the terra room"
     ],
     [
-      "#fbeee2",
-      "#853a28",
-      "text on the terra bar"
-    ],
-    [
-      "#f3d6c4",
-      "#853a28",
-      "quiet text on the terra bar"
-    ],
-    [
       "#1d2a3a",
       "#bcd3dd",
       "text on the sky room"
@@ -120,16 +110,6 @@
       "#2f4354",
       "#bcd3dd",
       "quiet text on the sky room"
-    ],
-    [
-      "#1d2a3a",
-      "#c7dae2",
-      "text on the sky bar"
-    ],
-    [
-      "#2f4354",
-      "#c7dae2",
-      "quiet text on the sky bar"
     ],
     [
       "#efe9de",
@@ -142,16 +122,6 @@
       "quiet text on the navy room"
     ],
     [
-      "#efe9de",
-      "#1f2025",
-      "text on the navy bar"
-    ],
-    [
-      "#bdb6aa",
-      "#1f2025",
-      "quiet text on the navy bar"
-    ],
-    [
       "#fdf0e8",
       "#a9473a",
       "text on the coral room"
@@ -160,16 +130,6 @@
       "#fbe3da",
       "#a9473a",
       "quiet text on the coral room"
-    ],
-    [
-      "#fdf0e8",
-      "#8e3c31",
-      "text on the coral bar"
-    ],
-    [
-      "#fbe3da",
-      "#8e3c31",
-      "quiet text on the coral bar"
     ],
     [
       "#24220e",
@@ -182,16 +142,6 @@
       "quiet text on the mustard room"
     ],
     [
-      "#24220e",
-      "#d3c870",
-      "text on the mustard bar"
-    ],
-    [
-      "#3e3a17",
-      "#d3c870",
-      "quiet text on the mustard bar"
-    ],
-    [
       "#221d18",
       "#e3dccf",
       "text on the ink room"
@@ -202,16 +152,6 @@
       "quiet text on the ink room"
     ],
     [
-      "#221d18",
-      "#e7e2d7",
-      "text on the ink bar"
-    ],
-    [
-      "#4f463e",
-      "#e7e2d7",
-      "quiet text on the ink bar"
-    ],
-    [
       "#f0b48f",
       "#25324a",
       "copper foil on navy cloth"
@@ -220,11 +160,21 @@
       "#e8cf9b",
       "#221d18",
       "gold foil on ink cloth"
+    ],
+    [
+      "#221d18",
+      "#ece3d2",
+      "text on the room"
+    ],
+    [
+      "#5e564d",
+      "#ece3d2",
+      "quiet text on the room"
     ]
   ],
   "thumbnail": {
-    "phone": ".bs-dots{visibility:hidden!important}",
-    "wide": ".bs-top,.bs-bar{display:none!important}.tpl-bs [data-shelf-ready]{--stage-h:275px!important;--top-h:0px!important;--bar-h:0px!important;--plank:34px!important;--ph:218px!important}"
+    "phone": ".bs-tile{animation:none!important}",
+    "wide": ".bs-top,.bs-bar{display:none!important}.bs-tile{animation:none!important}.tpl-bs [data-shelf-ready]{--top-h:0px!important;--bar-h:0px!important}"
   },
   "example": {
     "story": "It started with a conversation that neither of us wanted to end. Since then every chapter has been better than the last.\n\nNow, with the people we love around us, we are ready to begin the next one together.",
@@ -458,8 +408,8 @@
       "section": "functions"
     },
     "controls_hint": {
-      "label": "Bottom right: how to move",
-      "default": "Wheel · Arrows · Select",
+      "label": "Bottom right: how to open a book",
+      "default": "Choose a book to open it",
       "max": 40,
       "section": "home"
     },
