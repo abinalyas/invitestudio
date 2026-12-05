@@ -75,12 +75,21 @@ function engravingTexture(text) {
   const ctx = c.getContext("2d");
   ctx.clearRect(0, 0, c.width, c.height);
   ctx.fillStyle = "#fff";
-  ctx.font = "italic 92px 'Bodoni Moda', 'Playfair Display', Georgia, serif";
+  const font = (px) => `italic ${px}px 'Bodoni Moda', 'Playfair Display', Georgia, serif`;
   ctx.textAlign = "center"; ctx.textBaseline = "middle";
   const line = String(text || "").trim();
-  // Twice round the inside of the band, so some of it always faces the guest.
-  ctx.fillText(line, c.width * 0.25, c.height / 2 + 4);
-  ctx.fillText(line, c.width * 0.75, c.height / 2 + 4);
+  // Twice round the inside of the band when it fits in half the way round, so some of it always faces the guest;
+  // otherwise once, smaller if need be. The two ends never run into each other.
+  let px = 92;
+  ctx.font = font(px);
+  const w = ctx.measureText(line).width, gap = 120;
+  if (w + gap <= c.width / 2) {
+    ctx.fillText(line, c.width * 0.25, c.height / 2 + 4);
+    ctx.fillText(line, c.width * 0.75, c.height / 2 + 4);
+  } else {
+    if (w + gap > c.width) { px = Math.max(40, Math.floor(px * (c.width - gap) / w)); ctx.font = font(px); }
+    ctx.fillText(line, c.width * 0.5, c.height / 2 + 4, c.width - gap);
+  }
   const tex = new CanvasTexture(c);
   tex.colorSpace = SRGBColorSpace;
   tex.wrapS = RepeatWrapping; tex.wrapT = ClampToEdgeWrapping;
