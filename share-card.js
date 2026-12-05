@@ -227,6 +227,16 @@
         { t: 'title', font: '%px ' + PIN, size: 124, color: gold, x: 543, y: 612, maxW: 470 }
       ].concat(column({ cx: 546, on: [677, 686, 732], at: [792, 802, 848], size: 43, labelSize: 24, font: cg(500, true), labelFont: cg(600), color: cream, accent: gold })) };
     })(),
+    'boarding-pass': (function () {
+      var cream = '#f4efe6', gold = '#e0a458';
+      return { w: 1086, h: 1448, shadow: true, parts: [
+        { t: 'text', text: 'BOARDING PASS · ECONOMY OF LOVE', font: '600 %px ' + MONT, size: 26, track: 5, color: cream, x: 543, y: 165, maxW: 680, bold: 0 },
+        { t: 'orn', type: 'diamond', x: 543, y: 206, w: 310, color: gold },
+        { t: 'names', mode: 'stack', font: cg(500), size: 138, color: cream, amp: { color: gold, scale: .9, italic: true }, x: 543, y: [335, 445], maxW: 640 },
+        { t: 'text', text: INVITE, font: cg(600), size: 26, track: 4, color: cream, x: 543, y: 511, maxW: 560 },
+        { t: 'title', font: '%px ' + PIN, size: 124, color: gold, x: 543, y: 612, maxW: 470 }
+      ].concat(column({ cx: 546, on: [677, 686, 732], at: [792, 802, 848], size: 43, labelSize: 24, font: cg(500, true), labelFont: cg(600), color: cream, accent: gold })) };
+    })(),
     'under-the-same-moon': (function () {
       var cream = '#fdf8e8', gold = '#f4c040';
       return { w: 1024, h: 1536, shadow: true, parts: [

@@ -1,0 +1,115 @@
+{
+  "id": "boarding-pass",
+  "name": "Boarding Pass",
+  "version": 1,
+  "root": "tpl-bp",
+  "prefix": "bp-",
+  "music": {
+    "src": "/assets/music/romantic-piano.mp3",
+    "volume": 0.35
+  },
+  "sections": [
+    "hero",
+    "welcome",
+    "story",
+    "functions",
+    "gallery",
+    "rsvp"
+  ],
+  "photoSlots": [
+    "story"
+  ],
+  "galleryMin": 2,
+  "fonts": [
+    "Instrument Serif",
+    "Space Grotesk",
+    "JetBrains Mono"
+  ],
+  "contrast": [
+    ["#f4efe6", "#0e1726", "paper text on night"],
+    ["#c3cbda", "#0e1726", "soft text on night"],
+    ["#9aa6ba", "#0e1726", "labels on night"],
+    ["#e0a458", "#0e1726", "accent on night"],
+    ["#0e1726", "#f4efe6", "ink on paper"],
+    ["#535c70", "#f4efe6", "labels on paper"],
+    ["#3b4357", "#f4efe6", "body on paper"],
+    ["#8a4b14", "#f4efe6", "accent on paper"],
+    ["#2f4a7a", "#f4efe6", "blue stamp on paper"],
+    ["#9a3f35", "#f4efe6", "red stamp on paper"],
+    ["#2b6457", "#f4efe6", "green stamp on paper"],
+    ["#0e1726", "#e0a458", "button on accent"],
+    ["#f4efe6", "#18233a", "flap digits"]
+  ],
+  "thumbnail": {
+    "phone": ".bp-site-header,.bp-cue{display:none!important}",
+    "wide": ".bp-site-header,.bp-cue,.bp-ticket,.bp-sleeve{display:none!important}.tpl-bp>*:not(.bp-hero){display:none!important}.bp-hero{min-height:275px!important;height:275px!important}"
+  },
+  "example": {
+    "story": "We met over two coffees and stayed for four hours.\n\nOur first trip together started on the wrong train and ended with the right person.\n\nOn a hilltop at sunset, one very nervous question, and a yes.",
+    "events": [
+      {
+        "title": "Welcome drinks",
+        "venue": "Your first venue"
+      },
+      {
+        "title": "The wedding",
+        "venue": "Your wedding venue"
+      },
+      {
+        "title": "The reception",
+        "venue": "Your reception venue"
+      }
+    ],
+    "photos": 3,
+    "photoSet": [
+      "/assets/samples/boarding-pass-story1.webp",
+      "/assets/samples/boarding-pass-gallery1.webp",
+      "/assets/samples/boarding-pass-gallery2.webp",
+      "/assets/samples/boarding-pass-gallery3.webp"
+    ]
+  },
+  "copy": {
+    "nav_story": { "label": "Menu: story", "default": "Flight history", "max": 18, "section": "home" },
+    "nav_events": { "label": "Menu: events", "default": "Itinerary", "max": 18, "section": "home" },
+    "nav_gallery": { "label": "Menu: gallery", "default": "Window seat", "max": 18, "section": "home" },
+    "nav_rsvp": { "label": "Menu: RSVP", "default": "Check in", "max": 16, "section": "home" },
+    "pass_label": { "label": "Ticket: top left label", "default": "Boarding pass", "max": 24, "section": "home" },
+    "pass_class": { "label": "Ticket: top right label", "default": "Economy of love", "max": 24, "section": "home" },
+    "hosts_line": { "label": "Ticket: who invites (when not set)", "default": "Together with their families", "max": 50, "section": "home" },
+    "hero_line": { "label": "Ticket: invitation line", "default": "are getting married, and you are on the list.", "max": 70, "section": "home" },
+    "from_label": { "label": "Ticket: from label", "default": "From", "max": 12, "section": "home" },
+    "from_value": { "label": "Ticket: from value", "default": "You", "max": 12, "section": "home" },
+    "to_label": { "label": "Ticket: to label", "default": "To", "max": 12, "section": "home" },
+    "date_label": { "label": "Ticket: date label", "default": "Date", "max": 12, "section": "home" },
+    "board_label": { "label": "Ticket: time label", "default": "Time", "max": 14, "section": "home" },
+    "time_pending": { "label": "Ticket: when the time is not set", "default": "To be announced", "max": 24, "section": "home" },
+    "time_multi": { "label": "Ticket: when there are several events", "default": "See the schedule", "max": 24, "section": "home" },
+    "seat_label": { "label": "Ticket: seat label", "default": "Seat", "max": 12, "section": "home" },
+    "seat": { "label": "Ticket: seat", "default": "12A", "max": 6, "section": "home" },
+    "seat_note": { "label": "Ticket: line under the seat", "default": "Window, row of honour", "max": 30, "section": "home" },
+    "checkin_button": { "label": "Ticket: check-in button", "default": "Check in", "max": 18, "section": "home" },
+    "cue": { "label": "Cover: scroll hint", "default": "Scroll to board", "max": 24, "section": "home" },
+    "manifest_kicker": { "label": "Note: small heading", "default": "Passenger manifest", "max": 30, "section": "home" },
+    "manifest_title": { "label": "Note: title", "default": "You are on the list", "max": 36, "section": "home" },
+    "invitation_note": { "label": "Note: text (when no welcome message)", "default": "It would mean the world to us to have you on board for this one.", "max": 160, "section": "home" },
+    "countdown_kicker": { "label": "Countdown: small heading", "default": "Departs in", "max": 24, "section": "home" },
+    "gate_label": { "label": "Gate: small heading", "default": "Gate", "max": 16, "section": "home" },
+    "directions": { "label": "Gate and events: directions link", "default": "Get directions", "max": 24, "section": "home" },
+    "story_kicker": { "label": "Story: small heading", "default": "Flight history", "max": 30, "section": "story" },
+    "story_title": { "label": "Story: title", "default": "How we got here", "max": 36, "section": "story" },
+    "story_stub": { "label": "Story: label on each stub", "default": "Past flight", "max": 20, "section": "story" },
+    "story_used": { "label": "Story: stamp on each stub", "default": "Used", "max": 10, "section": "story" },
+    "story_photo_hint": { "label": "Story: photo hint (editor only)", "default": "Your favourite photograph", "max": 30, "section": "story" },
+    "events_kicker": { "label": "Events: small heading", "default": "Itinerary", "max": 24, "section": "functions" },
+    "events_title": { "label": "Events: title", "default": "Your stops", "max": 30, "section": "functions" },
+    "time_unknown": { "label": "Event: when the time is not set", "default": "Time to be confirmed", "max": 30, "section": "functions" },
+    "gallery_kicker": { "label": "Gallery: small heading", "default": "Window seat", "max": 24, "section": "gallery" },
+    "gallery_title": { "label": "Gallery: title", "default": "The view from up here", "max": 36, "section": "gallery" },
+    "gallery_intro": { "label": "Gallery: line under the title", "default": "A few favourite moments, drifting past the window.", "max": 90, "section": "gallery" },
+    "rsvp_kicker": { "label": "Reply: small heading", "default": "Check-in", "max": 24, "section": "rsvp" },
+    "rsvp_title": { "label": "Reply: title", "default": "Will you fly with us?", "max": 30, "section": "rsvp" },
+    "rsvp_lead": { "label": "Reply: text", "default": "Check in so we can save your seat.", "max": 90, "section": "rsvp" },
+    "footer_wish": { "label": "Footer: closing line (*stars* for colour)", "default": "Thank you for flying with *us*.", "max": 50, "section": "home" },
+    "footer_top": { "label": "Footer: back to top", "default": "Back to the beginning", "max": 30, "section": "home" }
+  }
+}

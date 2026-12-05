@@ -1,0 +1,156 @@
+<!--part:header-->
+<header class="site-header">
+  <button class="brand" type="button" data-scroll-to="home" aria-label="{{names}} home">{{ia}}<!--if ib--> <span>&amp;</span> {{ib}}<!--/if--></button>
+  <button class="menu-toggle" type="button" data-menu-toggle aria-label="Open navigation" aria-expanded="false">{{icon:menu}}</button>
+  <nav class="nav" data-nav aria-label="Main navigation">
+    <!--if story--><button type="button" data-scroll-to="story">{{copy:nav_story}}</button><!--/if-->
+    <!--if events--><button type="button" data-scroll-to="itinerary">{{copy:nav_events}}</button><!--/if-->
+    <!--if show_gallery--><button type="button" data-scroll-to="gallery">{{copy:nav_gallery}}</button><!--/if-->
+    <button type="button" class="nav-cta" data-scroll-to="rsvp">{{copy:nav_rsvp}}</button>
+  </nav>
+</header>
+
+<!--part:hero-->
+<section class="hero" data-tpl-section="home" data-section="hero"<!--if editable--> data-still<!--/if-->>
+  <img class="sky" src="/templates/boarding-pass/assets/sky.webp" alt="" aria-hidden="true">
+  <svg class="arc" viewBox="0 0 400 160" preserveAspectRatio="none" aria-hidden="true"><path d="M-10 156 Q 200 -40 410 156"/></svg>
+  <div class="stage" data-reveal="fade">
+    <article class="ticket">
+      <div class="t-main">
+        <div class="t-row"><span>{{upper:edit:copy:pass_label}}</span><span>{{upper:edit:copy:pass_class}}</span></div>
+        <!--if hosts_line--><p class="hosts">{{edit:hosts_line}}</p><!--/if-->
+        <h1 class="names"<!--if long_names--> data-long<!--/if--> style="--nl:{{name_len}}">{{edit:a}}<!--if b--> <i>&amp;</i> {{edit:b}}<!--/if--></h1>
+        <p class="line">{{edit:copy:hero_line}}</p>
+        <div class="t-grid">
+          <div><span class="lbl">{{upper:copy:from_label}}</span><span class="v">{{upper:copy:from_value}}</span></div>
+          <div><span class="lbl">{{upper:copy:to_label}}</span><span class="v to"><!--if has_venue-->{{upper:edit:place_or_venue}}<!--else-->{{upper:copy:time_pending}}<!--/if--></span></div>
+          <div><span class="lbl">{{upper:copy:date_label}}</span><span class="v"><!--if date--><span<!--if editable--> data-edit="date" data-raw="{{date_iso}}"<!--/if-->>{{day}} {{upper:month_short}} {{year}}</span><!--else-->{{edit:date_long}}<!--/if--></span></div>
+          <div><span class="lbl">{{upper:copy:board_label}}</span><span class="v">{{time_text}}</span></div>
+        </div>
+      </div>
+      <div class="t-stub">
+        <div class="seat-row">
+          <span class="badge" aria-hidden="true">{{ia}}<!--if ib--><i>&amp;</i>{{ib}}<!--/if--></span>
+          <div><span class="lbl">{{upper:copy:seat_label}}</span><b class="seat">{{copy:seat}}</b><small>{{copy:seat_note}}</small></div>
+        </div>
+        <span class="barcode" aria-hidden="true"></span>
+        <button class="checkin" type="button" data-scroll-to="rsvp">{{copy:checkin_button}} {{icon:arrow-right}}</button>
+      </div>
+    </article>
+    <div class="sleeve" aria-hidden="true"></div>
+  </div>
+  <!--if welcome--><button class="cue" type="button" data-scroll-to="invitation">{{upper:copy:cue}} {{icon:chevron-down}}</button><!--/if-->
+</section>
+
+<!--part:welcome-->
+<section class="manifest" data-tpl-section="invitation" data-section="welcome">
+  <div class="wrap">
+    <p class="kicker" data-reveal="fade">{{edit:copy:manifest_kicker}}</p>
+    <h2 class="title" data-reveal="soft" style="--rd:.1s">{{edit:copy:manifest_title}}</h2>
+    <p class="note" data-reveal style="--rd:.2s">{{edit:closing_note}}</p>
+    <!--if date-->
+    <p class="lbl flap-kicker" data-reveal="fade">{{upper:edit:copy:countdown_kicker}}</p>
+    <div class="flaps" data-reveal role="timer" aria-live="off" data-countdown="{{date_iso}}">
+      <div><strong data-cd="days">—</strong><small>DAYS</small></div>
+      <div><strong data-cd="hours">—</strong><small>HRS</small></div>
+      <div><strong data-cd="minutes">—</strong><small>MIN</small></div>
+      <div><strong data-cd="seconds">—</strong><small>SEC</small></div>
+    </div>
+    <!--/if-->
+    <!--if has_venue-->
+    <div class="gate" data-reveal="scale">
+      <div class="gate-text">
+        <span class="lbl">{{upper:copy:gate_label}}</span>
+        <h3>{{edit:venue}}</h3>
+        <!--if place--><p>{{edit:place}}</p><!--/if-->
+        <!--if map_url--><a class="gate-link" href="{{map_url}}" target="_blank" rel="noopener noreferrer">{{copy:directions}} {{icon:arrow-up-right}}</a><!--/if-->
+      </div>
+      <div class="gate-map" aria-hidden="true">
+        <svg viewBox="0 0 440 300" preserveAspectRatio="xMidYMid slice">
+          <path class="road" d="M-10 210 C 100 190, 150 80, 460 95" stroke-width="16"/>
+          <path class="road" d="M70 -10 L 140 320" stroke-width="11"/>
+          <path class="road" d="M250 -10 C 262 110, 330 190, 316 320" stroke-width="9"/>
+          <path class="water" d="M0 262 Q 220 232 460 270 L 460 320 L 0 320 Z"/>
+          <path class="route" d="M30 40 Q 170 0 298 156"/>
+          <circle class="halo" cx="298" cy="156" r="26"/>
+          <path class="pin" d="M298 122 a17 17 0 0 1 17 17 c0 12 -17 27 -17 27 s-17 -15 -17 -27 a17 17 0 0 1 17 -17 z"/>
+          <circle class="pin-dot" cx="298" cy="139" r="6"/>
+        </svg>
+      </div>
+    </div>
+    <!--/if-->
+  </div>
+</section>
+
+<!--part:story-->
+<section class="story" data-tpl-section="story" data-section="story">
+  <div class="wrap">
+    <p class="kicker" data-reveal="fade">{{edit:copy:story_kicker}}</p>
+    <h2 class="title" data-reveal="soft" style="--rd:.1s">{{edit:copy:story_title}}</h2>
+    <div class="stubs">
+      <figure class="stub stub-photo"><span class="stub-top"><span>{{upper:copy:story_stub}}</span><span class="punch"></span></span><span class="frame"><!--if story_photo--><img src="{{story_photo}}" alt=""><!--else--><!--if editable--><span class="ph" data-photo-add="story">{{copy:story_photo_hint}}</span><!--else--><span class="ph" aria-hidden="true"><strong>{{ia}}</strong><!--if ib--><i>&amp;</i><strong>{{ib}}</strong><!--/if--></span><!--/if--><!--/if--></span></figure>
+      <!--if editable--><span data-edit="storyCopy" data-multiline="1" data-raw="{{story_raw}}"><!--/if--><!--each story_paras--><p class="stub"><span class="stub-top"><span>{{upper:copy:story_stub}}</span><span class="punch"></span></span><span class="stub-text">{{.}}</span><span class="used">{{upper:copy:story_used}}</span></p><!--/each--><!--if editable--></span><!--/if-->
+    </div>
+  </div>
+</section>
+
+<!--part:functions-->
+<section class="itinerary" data-tpl-section="itinerary" data-section="functions"<!--if editable--> data-still<!--/if-->>
+  <div class="wrap">
+    <p class="kicker" data-reveal="fade">{{edit:copy:events_kicker}}</p>
+    <h2 class="title" data-reveal="soft" style="--rd:.1s">{{edit:copy:events_title}}</h2>
+    <div class="pass-back">
+      <div class="stamps">
+        <!--each events--><article class="stamp">
+          <!--if date_text--><p class="st-date">{{upper:date_text}}</p><!--/if-->
+          <h3>{{edit:event_title}}</h3>
+          <p class="st-time"><!--if time_text-->{{time_text}}<!--else-->{{upper:copy:time_unknown}}<!--/if--></p>
+          <!--if venue--><p class="st-venue">{{edit:event_venue}}</p><!--/if-->
+          <!--if map--><a class="st-link" href="{{map}}" target="_blank" rel="noopener noreferrer">{{copy:directions}} {{icon:arrow-up-right}}</a><!--/if-->
+          {{details}}{{calendar}}
+        </article><!--/each-->
+      </div>
+      <!--if editable--><div data-add-wrap><button type="button" data-add-event aria-expanded="false">+ Add an event</button></div><!--/if-->
+    </div>
+  </div>
+</section>
+
+<!--part:gallery-->
+<section class="window-seat" data-tpl-section="gallery" data-section="gallery">
+  <div class="wrap ws">
+    <div class="ws-intro">
+      <p class="kicker" data-reveal="fade">{{edit:copy:gallery_kicker}}</p>
+      <h2 class="title" data-reveal="soft" style="--rd:.1s">{{edit:copy:gallery_title}}</h2>
+      <p class="intro-line" data-reveal style="--rd:.2s">{{edit:copy:gallery_intro}}</p>
+    </div>
+    <div class="win" data-reveal="scale" aria-hidden="true"><div class="win-in"><div class="glass">
+      <img class="glass-poster" src="/templates/boarding-pass/assets/window.webp" alt="">
+      <!--if editable--><!--else--><video class="glass-film" data-film muted playsinline preload="none" poster="/templates/boarding-pass/assets/window.webp" data-src-tall="/templates/boarding-pass/assets/clouds.mp4"></video><!--/if-->
+      <span class="cloud cloud-a" data-ambient></span><span class="cloud cloud-b" data-ambient></span><span class="shine"></span>
+    </div></div></div>
+  </div>
+  <div class="strip">
+    <!--each photos--><figure class="porthole" data-reveal="scale"><!--if src--><img src="{{src}}" alt="{{alt}}" loading="lazy"><!--else--><span class="photo-ph"<!--if editable--> data-photo-add<!--/if-->><!--if editable-->Your photo<!--else--><span data-ph-art aria-hidden="true"><b>{{ia}}</b><!--if ib--><i>&amp;</i><b>{{ib}}</b><!--/if--></span><!--/if--></span><!--/if--></figure><!--/each-->
+  </div>
+</section>
+
+<!--part:rsvp-->
+<section class="checkin-sec" data-tpl-section="rsvp" data-section="rsvp">
+  <div class="wrap narrow">
+    <article class="stub-card" data-reveal="scale">
+      <div class="t-row"><span>{{upper:edit:copy:rsvp_kicker}}</span><span>{{upper:copy:seat_label}} {{copy:seat}}</span></div>
+      <h2>{{edit:copy:rsvp_title}}</h2>
+      <p class="rsvp-lead">{{edit:copy:rsvp_lead}}</p>
+      <div class="reply"><!--if rsvp_status_show--><p class="rsvp-status" role="note">{{rsvp_status_text}}<!--if rsvp_contact--> <a class="rsvp-link" href="{{rsvp_href}}">{{rsvp_contact_label}}</a><!--/if--></p><!--/if--><!--if rsvp_online--><button type="button" class="rsvp-open" data-rsvp-open data-rsvp-config="{{rsvp_config}}">Reply</button><!--/if--></div>
+      <span class="barcode" aria-hidden="true"></span>
+    </article>
+  </div>
+</section>
+
+<!--part:footer-->
+<footer class="site-footer">
+  <p class="footer-names" data-reveal="soft">{{edit:a}}<!--if b--> <i>&amp;</i> {{edit:b}}<!--/if--></p>
+  <p class="footer-line" data-reveal="fade" style="--rd:.1s">{{upper:footer_line}}</p>
+  <p class="footer-wish" data-reveal="fade" style="--rd:.2s">{{em:edit:copy:footer_wish}}</p>
+  <button class="footer-top" type="button" data-scroll-to="home">{{upper:copy:footer_top}} {{icon:arrow-up}}</button>
+</footer>
