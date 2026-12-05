@@ -66,6 +66,7 @@ export const LAUNCH_TEMPLATE_IDS = Object.freeze([
   'golden-butterfly',
   'cherry-blossom',
   'lantern-night',
+  'boarding-pass',
   'bookshelf',
 ]);
 

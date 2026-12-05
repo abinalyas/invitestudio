@@ -17,7 +17,8 @@ const EXPECTED_TEMPLATES = {
   20: { backend: 'under-the-same-moon', name: 'Under the Same Moon' },
   21: { backend: 'golden-butterfly', name: 'Golden Butterfly' },
   22: { backend: 'cherry-blossom', name: 'Cherry Blossom' },
-  23: { backend: 'lantern-night', name: 'Lantern Night' }
+  23: { backend: 'lantern-night', name: 'Lantern Night' },
+  24: { backend: 'boarding-pass', name: 'Boarding Pass' }
 };
 const FIRST = 14;
 

@@ -24,7 +24,7 @@ test('home: the three tiers show this country\'s price, with no country or curre
   await expect(page.locator('.hero-promise')).toContainText('Publishing is free during early access.');
   await expect(page.locator('#pricing').getByText('Publishing is free during early access')).toBeVisible();
   // Each tier says which designs belong to it.
-  await expect(plans(page).nth(2)).toContainText('5 designs');
+  await expect(plans(page).nth(2)).toContainText('6 designs');
   await expect(plans(page).nth(2)).toContainText('Velvet Reveal');
   // The price follows where the visitor is: there is nothing to pick.
   await expect(page.locator('.pricing select')).toHaveCount(0);
@@ -85,7 +85,7 @@ test('home: each tier\'s "See designs" button opens the gallery with only that t
   await pricesFor(page, 'IN');
   await serveAppAtTemplates(page);
   await page.goto('/');
-  const expected = { classic: ['Minimalist'], premium: ['Cinematic', 'Fairy Tale', 'Bloom Reveal'], signature: ['Velvet Reveal', 'Under the Same Moon', 'Golden Butterfly', 'Cherry Blossom', 'Lantern Night'] };
+  const expected = { classic: ['Minimalist'], premium: ['Cinematic', 'Fairy Tale', 'Bloom Reveal'], signature: ['Velvet Reveal', 'Under the Same Moon', 'Golden Butterfly', 'Cherry Blossom', 'Lantern Night', 'Boarding Pass'] };
   const buttons = plans(page); // each tier card is itself the link to its designs
   await expect(buttons).toHaveCount(3);
   for (const [index, tier] of ['classic', 'premium', 'signature'].entries()) {
@@ -112,18 +112,18 @@ test('gallery: the Price filter changes the designs, clears, and keeps the addre
   await expect(galleryTitles(page)).toHaveCount(3);
   const filter = page.locator('[data-tier-filter]');
   await expect(filter.locator('label')).toHaveCount(3);
-  await expect(filter.locator('label').nth(2)).toContainText('5');
+  await expect(filter.locator('label').nth(2)).toContainText('6');
   await filter.getByText('Signature').click();
-  await expect(galleryTitles(page)).toHaveCount(5);
+  await expect(galleryTitles(page)).toHaveCount(6);
   await expect(page).toHaveURL(/\/templates\?tier=signature$/);
   await filter.getByText('Signature').click();
-  await expect(galleryTitles(page)).toHaveCount(9);
+  await expect(galleryTitles(page)).toHaveCount(10);
   await expect(page).toHaveURL(/\/templates$/);
   // "Show all designs" in the note clears it too.
   await page.goto('/templates?tier=classic');
   await expect(galleryTitles(page)).toHaveCount(1);
   await page.getByRole('button', { name: 'Show all designs' }).click();
-  await expect(galleryTitles(page)).toHaveCount(9);
+  await expect(galleryTitles(page)).toHaveCount(10);
   await expect(page).toHaveURL(/\/templates$/);
   await expect(page.locator('[data-tier-note]')).toHaveCount(0);
   // On a narrow screen the results line shows, and its Clear filters clears the tier as well.
@@ -131,7 +131,7 @@ test('gallery: the Price filter changes the designs, clears, and keeps the addre
   await page.goto('/templates?tier=premium');
   await expect(galleryTitles(page)).toHaveCount(3);
   await page.getByRole('button', { name: 'Clear filters' }).click();
-  await expect(galleryTitles(page)).toHaveCount(9);
+  await expect(galleryTitles(page)).toHaveCount(10);
 });
 
 test('gallery: an unknown tier, or prices that did not load, show every design rather than an empty page', async ({ page }) => {
@@ -139,12 +139,12 @@ test('gallery: an unknown tier, or prices that did not load, show every design r
   await pricesFor(page, 'IN');
   await serveAppAtTemplates(page);
   await page.goto('/templates?tier=platinum');
-  await expect(galleryTitles(page)).toHaveCount(9);
+  await expect(galleryTitles(page)).toHaveCount(10);
   await expect(page.locator('[data-tier-note]')).toHaveCount(0);
   await page.unroute('**/api/pricing**');
   await pricesFor(page, 'IN', { fail: true });
   await page.goto('/templates?tier=premium');
-  await expect(galleryTitles(page)).toHaveCount(9);
+  await expect(galleryTitles(page)).toHaveCount(10);
   await expect(page.locator('[data-tier-filter]')).toHaveCount(0);
 });
 

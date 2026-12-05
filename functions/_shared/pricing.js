@@ -55,7 +55,8 @@ export const TEMPLATE_TIERS = Object.freeze({
   'under-the-same-moon': 'signature',
   'golden-butterfly': 'signature',
   'cherry-blossom': 'signature',
-  'lantern-night': 'signature'
+  'lantern-night': 'signature',
+  'boarding-pass': 'signature'
 });
 
 export const DEFAULT_TIER = 'classic';

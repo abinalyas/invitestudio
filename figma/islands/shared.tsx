@@ -433,6 +433,21 @@ export const galleryTemplates: GalleryTemplate[] = [
     fullArt: true,
     phone: art("/assets/templates/lantern-night-phone.jpg"),
   },
+  {
+    id: 24,
+    backendId: "boarding-pass",
+    title: "Boarding Pass",
+    names: "Maya & Daniel",
+    tagline: "The invitation is each guest's own boarding pass: the ticket slides out of its sleeve, your story stacks up as old stubs, events land as passport stamps and photos drift past a plane window.",
+    tags: ["Modern", "Playful"],
+    opening: {
+      name: "Scroll journey",
+      text: "No opening screen: the journey is the scroll. The ticket slides out of its sleeve as guests scroll, old stubs stack up as your story, each event lands as a passport stamp, a live split-flap countdown ticks, and photos drift past a plane window over a cloud film.",
+    },
+    palette: ["#0e1726", "#f4efe6", "#e0a458"],
+    image: art("/assets/templates/boarding-pass-wide.jpg"),
+    phone: art("/assets/templates/boarding-pass-phone.jpg"),
+  },
 ]
 
 // What a couple can change on any of these templates, and what guests see. Taken from the editor
