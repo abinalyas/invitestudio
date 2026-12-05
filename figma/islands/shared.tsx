@@ -478,6 +478,21 @@ export const galleryTemplates: GalleryTemplate[] = [
     image: art("/assets/templates/the-ring-wide.jpg"),
     phone: art("/assets/templates/the-ring-phone.jpg"),
   },
+  {
+    id: 27,
+    backendId: "snow-globe",
+    title: "The Snow Globe",
+    names: "Maya & Daniel",
+    tagline: "A glass snow globe holds your world: the scene you pick, with petals drifting and your initials on the base. It turns as guests scroll, to the café where your story began and your venue at dusk, and bursts into gold when they reply.",
+    tags: ["Luxury", "Storybook"],
+    opening: {
+      name: "Snow globe",
+      text: "No opening screen: the globe is the journey. It turns as guests scroll, showing your scene by day, the café where your story began and your venue at dusk, with petals, snow, leaves or gold drifting inside, and it is shaken into a storm of gold confetti at the reply. You choose the scene, what drifts and the background.",
+    },
+    palette: ["#031510", "#f3ecdf", "#d9b77a"],
+    image: art("/assets/templates/snow-globe-wide.jpg"),
+    phone: art("/assets/templates/snow-globe-phone.jpg"),
+  },
 ]
 
 // What a couple can change on any of these templates, and what guests see. Taken from the editor
