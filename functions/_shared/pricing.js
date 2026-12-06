@@ -61,7 +61,8 @@ export const TEMPLATE_TIERS = Object.freeze({
   'the-ring': 'signature',
   'snow-globe': 'signature',
   'love-letter': 'signature',
-  'music-box': 'signature'
+  'music-box': 'signature',
+  'written-in-stars': 'signature'
 });
 
 export const DEFAULT_TIER = 'classic';

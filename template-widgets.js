@@ -15,6 +15,10 @@
  *   data-chime="url"        on a button: also plays that short sound (a key being wound, a bell) when tapped, if the page has
  *                           the music button and the guest has not turned music off. The tap is a real touch, so it may sound.
  *   data-menu-toggle        open or close the template's menu (the .main-nav next to it)
+ *   data-constellation="AB" on an <svg>: draws those initials (A to Z; two at most, joined by a brighter star) as a
+ *                           constellation (Written in the Stars): [data-c="line"] paths (pathLength 1), [data-c="star"] / "glow" circles, each
+ *                           with --t, the second at which it should appear, for the template's own drawing animation. Letters it
+ *                           has no shape for are left out; with none left the svg stays empty.
  *   data-countdown="YYYY-MM-DD" with [data-cd="days|hours|minutes|seconds"] children
  *   data-reveal             fade (and rise, or scale) in once, when scrolled into view. The template styles the hidden
  *                           state under [data-reveal-armed]:not([data-revealed]) only, so without this script (or with
@@ -1093,6 +1097,82 @@
     });
   }
 
+  /* ---------- constellation (Written in the Stars) ---------- */
+  // Each letter is a few strokes over a 4 x 6 grid; points are nudged a little (the same point always the same way) so the
+  // letters read as stars in the sky rather than type.
+  var GLYPHS = {
+    A: [[[0, 6], [2, 0], [4, 6]], [[1, 3], [3, 3]]],
+    B: [[[0, 6], [0, 0], [3, 0], [4, 1.5], [3, 3], [0, 3]], [[3, 3], [4, 4.5], [3, 6], [0, 6]]],
+    C: [[[4, 0.8], [2.5, 0], [1, 0.5], [0, 2], [0, 4], [1, 5.5], [2.5, 6], [4, 5.2]]],
+    D: [[[0, 0], [0, 6], [2.5, 6], [4, 4.5], [4, 1.5], [2.5, 0], [0, 0]]],
+    E: [[[4, 0], [0, 0], [0, 6], [4, 6]], [[0, 3], [3, 3]]],
+    F: [[[4, 0], [0, 0], [0, 6]], [[0, 3], [3, 3]]],
+    G: [[[4, 0.8], [2.5, 0], [1, 0.5], [0, 2], [0, 4], [1, 5.5], [2.5, 6], [4, 5], [4, 3.5], [2.5, 3.5]]],
+    H: [[[0, 0], [0, 6]], [[4, 0], [4, 6]], [[0, 3], [4, 3]]],
+    I: [[[1, 0], [2, 0], [3, 0]], [[2, 0], [2, 6]], [[1, 6], [2, 6], [3, 6]]],
+    J: [[[1, 0], [3, 0], [4, 0]], [[3, 0], [3, 4.5], [2, 6], [0.6, 5.6], [0, 4.5]]],
+    K: [[[0, 0], [0, 6]], [[4, 0], [1.2, 2.45], [0, 3.5]], [[1.2, 2.45], [4, 6]]],
+    L: [[[0, 0], [0, 6], [4, 6]]],
+    M: [[[0, 6], [0.5, 0], [2, 3.5], [3.5, 0], [4, 6]]],
+    N: [[[0, 6], [0, 0], [4, 6], [4, 0]]],
+    O: [[[2, 0], [0.5, 1], [0, 3], [0.5, 5], [2, 6], [3.5, 5], [4, 3], [3.5, 1], [2, 0]]],
+    P: [[[0, 6], [0, 0], [3, 0], [4, 1.5], [3, 3], [0, 3]]],
+    Q: [[[2, 0], [0.5, 1], [0, 3], [0.5, 5], [2, 6], [3.5, 5], [4, 3], [3.5, 1], [2, 0]], [[2.8, 4.6], [4.3, 6.3]]],
+    R: [[[0, 6], [0, 0], [3, 0], [4, 1.5], [3, 3], [0, 3]], [[2, 3], [4, 6]]],
+    S: [[[4, 0.8], [2.5, 0], [0.8, 0.4], [0, 1.7], [1, 2.9], [3, 3.2], [4, 4.4], [3.2, 5.6], [1.5, 6], [0, 5.2]]],
+    T: [[[0, 0], [2, 0], [4, 0]], [[2, 0], [2, 6]]],
+    U: [[[0, 0], [0, 4.5], [1, 5.8], [3, 5.8], [4, 4.5], [4, 0]]],
+    V: [[[0, 0], [2, 6], [4, 0]]],
+    W: [[[0, 0], [1, 6], [2, 2.5], [3, 6], [4, 0]]],
+    X: [[[0, 0], [2, 3], [4, 6]], [[4, 0], [2, 3], [0, 6]]],
+    Y: [[[0, 0], [2, 3], [4, 0]], [[2, 3], [2, 6]]],
+    Z: [[[0, 0], [4, 0], [0, 6], [4, 6]]]
+  };
+  function setupConstellation(svg) {
+    svg.setAttribute("data-constellation-ready", "");
+    var letters = String(svg.getAttribute("data-constellation") || "").toUpperCase().split("").filter(function (c) { return GLYPHS[c]; }).slice(0, 2);
+    if (!letters.length) return;
+    var NS = "http://www.w3.org/2000/svg", S = 10, gap = letters.length > 1 ? 3.4 : 0, out = [];
+    function nudge(x, y) {
+      var h = Math.sin(x * 12.9898 + y * 78.233) * 43758.5453; h -= Math.floor(h);
+      var k = Math.sin(x * 39.346 + y * 11.135) * 24634.6345; k -= Math.floor(k);
+      return [(x + (h - 0.5) * 0.36) * S, (y + (k - 0.5) * 0.36) * S];
+    }
+    function el(name, attrs) { var n = document.createElementNS(NS, name); for (var a in attrs) n.setAttribute(a, attrs[a]); return n; }
+    var t = 0, stars = {}, lines = [], dots = [], step = 0.5;
+    letters.forEach(function (c, li) {
+      var ox = li * (4 + gap);
+      GLYPHS[c].forEach(function (stroke) {
+        var pts = stroke.map(function (p) { return nudge(p[0] + ox, p[1]); }), d = "", len = 0, acc = [0];
+        pts.forEach(function (p, i) {
+          d += (i ? "L" : "M") + p[0].toFixed(1) + " " + p[1].toFixed(1);
+          if (i) { len += Math.hypot(p[0] - pts[i - 1][0], p[1] - pts[i - 1][1]); acc.push(len); }
+        });
+        lines.push({ d: d, t: t });
+        pts.forEach(function (p, i) {
+          var key = p[0].toFixed(1) + "," + p[1].toFixed(1), at = t + (len ? acc[i] / len : 0) * 0.8;
+          if (!(key in stars)) { stars[key] = dots.length; dots.push({ x: p[0], y: p[1], t: at }); }
+        });
+        t += step;
+      });
+    });
+    lines.forEach(function (l) { out.push(el("path", { "data-c": "line", d: l.d, pathLength: "1", style: "--t:" + l.t.toFixed(2) })); });
+    dots.forEach(function (p, i) {
+      var r = 0.55 + ((i * 7) % 5) * 0.12;
+      out.push(el("circle", { "data-c": "glow", cx: p.x.toFixed(1), cy: p.y.toFixed(1), r: (r * 2.6).toFixed(2), style: "--t:" + p.t.toFixed(2) }));
+      out.push(el("circle", { "data-c": "star", cx: p.x.toFixed(1), cy: p.y.toFixed(1), r: r.toFixed(2), style: "--t:" + p.t.toFixed(2) }));
+    });
+    if (letters.length > 1) {
+      var mx = (4 + gap / 2) * S, my = 3 * S, ta = t.toFixed(2);
+      out.push(el("circle", { "data-c": "glow", cx: mx, cy: my, r: "3", style: "--t:" + ta }));
+      out.push(el("path", { "data-c": "and", d: "M" + mx + " " + (my - 2.6) + "L" + (mx + 0.6) + " " + (my - 0.6) + "L" + (mx + 2.6) + " " + my + "L" + (mx + 0.6) + " " + (my + 0.6) + "L" + mx + " " + (my + 2.6) + "L" + (mx - 0.6) + " " + (my + 0.6) + "L" + (mx - 2.6) + " " + my + "L" + (mx - 0.6) + " " + (my - 0.6) + "Z", style: "--t:" + ta }));
+    }
+    var w = (letters.length * 4 + (letters.length - 1) * gap) * S, pad = 6;
+    svg.setAttribute("viewBox", (-pad) + " " + (-pad) + " " + (w + pad * 2) + " " + (60 + pad * 2));
+    while (svg.firstChild) svg.removeChild(svg.firstChild);
+    out.forEach(function (n) { svg.appendChild(n); });
+  }
+
   var timer = null;
   /* ---------- typewriter (The Love Letter) ---------- */
   // data-typewriter marks an invitation typed as the guest scrolls. Every [data-type] block in the invitation is typed as it
@@ -1257,6 +1337,7 @@
     Array.prototype.forEach.call(scope.querySelectorAll("[data-shelf]:not([data-shelf-ready])"), setupShelf);
     Array.prototype.forEach.call(scope.querySelectorAll("[data-ring3d]:not([data-ring3d-ready])"), setupRing);
     Array.prototype.forEach.call(scope.querySelectorAll("[data-typewriter]:not([data-typewriter-ready])"), setupTypewriter);
+    Array.prototype.forEach.call(scope.querySelectorAll("svg[data-constellation]:not([data-constellation-ready])"), setupConstellation);
     Array.prototype.forEach.call(scope.querySelectorAll("[data-sound-toggle]"), function (b) { soundButtons.add(b); });
     soundSync();
     Array.prototype.forEach.call(scope.querySelectorAll("[data-packaged-template]:not([data-gate]):not([data-gate-open])"), function (root) { gateWanted(root); });

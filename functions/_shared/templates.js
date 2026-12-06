@@ -72,6 +72,7 @@ export const LAUNCH_TEMPLATE_IDS = Object.freeze([
   'snow-globe',
   'love-letter',
   'music-box',
+  'written-in-stars',
 ]);
 
 export function isLaunchTemplate(id) {

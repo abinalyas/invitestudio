@@ -523,6 +523,21 @@ export const galleryTemplates: GalleryTemplate[] = [
     image: art("/assets/templates/music-box-wide.jpg"),
     phone: art("/assets/templates/music-box-phone.jpg"),
   },
+  {
+    id: 30,
+    backendId: "written-in-stars",
+    title: "Written in the Stars",
+    names: "Maya & Daniel",
+    tagline: "Your initials are drawn in the night sky as a constellation, star by star. As guests scroll it rises to keep watch: your date sits in a heart of stars, your story is a line of stars, photos glow like moons, and the constellation comes back down over your names at the end.",
+    tags: ["Romantic", "Night sky"],
+    opening: {
+      name: "Constellation",
+      text: "No opening screen: the sky is the journey. Your initials are drawn as a constellation the moment the invitation opens, a dreamy piano plays, and as guests scroll it rises to watch over the page while a heart of stars joins up around your date. You choose the sky (midnight, violet dusk, northern teal or rose before dawn), the colour of the stars, and whether the stars of your initials are joined by lines.",
+    },
+    palette: ["#0a0d24", "#eef0ff", "#f5e6b8"],
+    image: art("/assets/templates/written-in-stars-wide.jpg"),
+    phone: art("/assets/templates/written-in-stars-phone.jpg"),
+  },
 ]
 
 // What a couple can change on any of these templates, and what guests see. Taken from the editor

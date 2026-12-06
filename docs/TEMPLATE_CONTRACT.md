@@ -623,6 +623,26 @@ One wooden music box is pinned for the whole invitation (the Snow Globe's pinned
   music and the wind-up chime. It plays once a visit, never in the editor, and is skipped under reduced motion or on a
   slow or data-saving connection (the scroll-driven opening still works without it).
 
+### Written in the Stars (implemented)
+
+One night sky is pinned for the whole invitation (`--ws-*` timelines); the couple's initials are a constellation in it.
+
+- **`data-constellation`**, a new platform marker (`template-widgets.js`), on an empty `<svg>`: it draws the given initials
+  (A to Z, two at most, joined by a brighter star) from a small built-in stroke font on a 4 x 6 grid, each point nudged a
+  little so the letters read as stars rather than type. It adds `[data-c="line"]` paths (`pathLength=1`) and
+  `[data-c="star"]` / `"glow"` / `"and"` shapes, each with `--t`, the second at which it should appear, so the template
+  draws it line by line in CSS. It styles by attribute, not class, because the build prefixes only the template's own
+  class names. Initials outside A to Z are left out (with none left the sky simply has no constellation).
+- **Gate**: the drawing is paused while "Tap to open" covers the invitation (`:root[data-gate]`), so it is seen from the start.
+- **Scroll**: leaving the cover lifts the constellation to the top of the sky, smaller and fainter; the date sits inside
+  a heart of stars whose line joins as it scrolls in; the story's line of stars grows; at the footer the constellation
+  comes back down over the names.
+- **Options**: `sky` (midnight, dusk, aurora, dawn) recolours one sky picture with a CSS filter (`sky.webp` for phones,
+  `sky-wide.webp` from 700px wide); `star` (gold, silver, rose) sets `--star`; `lines` (lines, stars) hides the joining lines.
+- **Sound**: its own 75-second piano and strings theme (`assets/music/written-in-stars.mp3`).
+- **Later**: a star for each guest who replies (their name beside it) needs the replies on the guest's page, so it is not
+  in this first version.
+
 ### Opening films on The Ring and The Snow Globe
 
 All three films (The Music Box, The Ring, The Snow Globe) are `<video data-video data-video-onload>`: a silent film needs
