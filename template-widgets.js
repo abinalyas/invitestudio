@@ -1172,7 +1172,7 @@
     Array.prototype.forEach.call(scope.querySelectorAll("video[data-film]:not([data-film-ready])"), setupFilm);
     Array.prototype.forEach.call(scope.querySelectorAll("[data-tap]:not([data-tap-ready])"), setupTap);
     Array.prototype.forEach.call(scope.querySelectorAll("[data-book]:not([data-book-ready])"), setupBook);
-    Array.prototype.forEach.call(scope.querySelectorAll("video[data-video][data-video-onload]:not([data-video-ready])"), setupFilm);
+    Array.prototype.forEach.call(scope.querySelectorAll("video[data-video][data-video-onload]:not([data-video-ready])"), setupOpeningFilm);
     Array.prototype.forEach.call(scope.querySelectorAll("[data-shelf]:not([data-shelf-ready])"), setupShelf);
     Array.prototype.forEach.call(scope.querySelectorAll("[data-ring3d]:not([data-ring3d-ready])"), setupRing);
     Array.prototype.forEach.call(scope.querySelectorAll("[data-typewriter]:not([data-typewriter-ready])"), setupTypewriter);
@@ -1320,7 +1320,7 @@
     var conn = navigator.connection || {};
     return !!(conn.saveData || /(^|-)2g$/.test(conn.effectiveType || ""));
   }
-  function runFilm(scope, film, auto, after) {
+  function runOpeningFilm(scope, film, auto, after) {
     if (!scope || !film || scope.hasAttribute("data-video-done") || scope.hasAttribute("data-video-playing") || film.closest("[data-still]")) return false;
     if (reduce() || filmSlow()) { scope.setAttribute("data-video-done", ""); return false; }
     var finished = false, startTop = scope.getBoundingClientRect().top;
@@ -1358,7 +1358,7 @@
     var film = scope && scope.querySelector('video[data-video="' + name + '"]');
     if (!film) return false;
     if (scope.hasAttribute("data-video-playing")) { if (film._stopFilm) film._stopFilm(); return false; }
-    return runFilm(scope, film, false, function (ok) {
+    return runOpeningFilm(scope, film, false, function (ok) {
       if (!ok) return;
       window.setTimeout(function () {
         var target = button.hasAttribute("data-scroll-to") && scope.querySelector('[data-tpl-section="' + button.getAttribute("data-scroll-to") + '"]');
@@ -1366,7 +1366,7 @@
       }, 700);
     });
   }
-  function setupFilm(film) {
+  function setupOpeningFilm(film) {
     film.setAttribute("data-video-ready", "");
     var scope = film.closest("[data-packaged-template]");
     if (!scope || film.closest("[data-still]") || reduce() || filmSlow()) return;
@@ -1382,7 +1382,7 @@
       // Only while the cover is in view: a guest who has already scrolled on is not sent back to it.
       var r = scope.getBoundingClientRect();
       if (r.top < -120 || r.top > (window.innerHeight || 800)) { release(); return; }
-      window.setTimeout(function () { runFilm(scope, film, true); release(); }, 450);
+      window.setTimeout(function () { runOpeningFilm(scope, film, true); release(); }, 450);
     }
     if (film.readyState >= 3) begin();
     else { film.addEventListener("canplay", begin, { once: true }); try { film.load(); } catch (err) { /* it loads on its own */ } }
