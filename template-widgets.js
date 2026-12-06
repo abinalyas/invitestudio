@@ -988,6 +988,20 @@
     if (!Ctx) return;
     try { twCtx = new Ctx(); } catch (e) { return; }
     twLoading = true;
+    // iPhone: Web Audio is muted by the ring/silent switch while the music (an <audio> element) is not, so the clicks
+    // went missing on phones in silent mode. Ask for the "playback" session the music already has (Safari 16.4+).
+    try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch (e) { /* older browsers */ }
+    // Browsers only let a sound context start inside a tap, click or key press; scrolling does not count. The context
+    // is made at load (so the clicks can be decoded early), so wake it on every touch until it is running, and again
+    // after the phone was locked or the tab was hidden ("interrupted" on iPhone).
+    var wake = function () {
+      if (!twCtx || twCtx.state === "running") return;
+      try {
+        twCtx.resume();
+        var src = twCtx.createBufferSource(); src.buffer = twCtx.createBuffer(1, 1, 22050); src.connect(twCtx.destination); src.start(0);
+      } catch (e) { /* tried again on the next touch */ }
+    };
+    ["pointerdown", "touchend", "click", "keydown"].forEach(function (type) { document.addEventListener(type, wake, { capture: true, passive: true }); });
     ["key", "bell"].forEach(function (name) {
       fetch(base + name + ".mp3").then(function (r) { return r.arrayBuffer(); }).then(function (data) {
         return new Promise(function (ok, fail) { twCtx.decodeAudioData(data, ok, fail); });
@@ -997,7 +1011,7 @@
   function twSound(name, gain, rate) {
     if (!soundOn || !twCtx || !twBufs[name]) return;
     try {
-      if (twCtx.state === "suspended") twCtx.resume();
+      if (twCtx.state !== "running") twCtx.resume();
       var src = twCtx.createBufferSource(), g = twCtx.createGain();
       src.buffer = twBufs[name]; src.playbackRate.value = rate || 1; g.gain.value = gain;
       src.connect(g); g.connect(twCtx.destination); src.start();
