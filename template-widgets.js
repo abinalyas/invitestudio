@@ -74,6 +74,12 @@
  *                           element; once it has drawn, data-ring-ready is set, so the template can hide the still picture
  *                           ([data-ring-poster]) it shows until then. Not in the editor (data-still), under reduced motion, or
  *                           where WebGL is missing: the still picture stays.
+ *   data-typewriter         an invitation typed as the guest scrolls (The Love Letter): each [data-type] block is typed as it
+ *                           rises past the line where the paper leaves the machine ([data-typewriter-line] at data-typewriter-at
+ *                           of its height). Untyped letters keep their place, a caret ([data-tw-caret]) follows the typing and the
+ *                           invitation gets data-typing. With the music on, keys click and a finished block rings the bell
+ *                           (key.mp3 and bell.mp3 in data-typewriter-sounds; data-typewriter-keys="off" for silence). In the
+ *                           editor (data-still) and under reduced motion the text is simply all there.
  * Clicks are handled once on the document (composedPath reaches inside the editor's shadow root), so
  * scrolling stays inside the editor's device frame and never changes the page address.
  * hydratePackagedTemplates(node) is called after markup is drawn into a shadow root.
@@ -967,6 +973,150 @@
   }
 
   var timer = null;
+  /* ---------- typewriter (The Love Letter) ---------- */
+  // data-typewriter marks an invitation typed as the guest scrolls. Every [data-type] block in the invitation is typed as it
+  // rises past the line where the paper leaves the machine: the top of [data-typewriter-line] plus data-typewriter-at of its
+  // height (else 70% of the frame). The letters arrive one by one at a typist's pace, a little faster when the guest scrolls
+  // fast, and stay typed when the guest scrolls back. Untyped letters keep their place (hidden), so nothing on the page moves;
+  // a caret ([data-tw-caret]) follows the last letter typed. With the music on (the guest has chosen sound) each letter clicks
+  // and a finished block rings the bell, from data-typewriter-sounds (a folder with key.mp3 and bell.mp3), unless
+  // data-typewriter-keys="off". In the editor (data-still) and under reduced motion everything is simply written.
+  var twCtx = null, twBufs = {}, twLoading = false, twLastKey = 0, twLastBell = 0;
+  function twLoad(base) {
+    if (twLoading || !base || !window.fetch) return;
+    var Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx) return;
+    try { twCtx = new Ctx(); } catch (e) { return; }
+    twLoading = true;
+    // iPhone: Web Audio is muted by the ring/silent switch while the music (an <audio> element) is not, so the clicks
+    // went missing on phones in silent mode. Ask for the "playback" session the music already has (Safari 16.4+).
+    try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch (e) { /* older browsers */ }
+    // Browsers only let a sound context start inside a tap, click or key press; scrolling does not count. The context
+    // is made at load (so the clicks can be decoded early), so wake it on every touch until it is running, and again
+    // after the phone was locked or the tab was hidden ("interrupted" on iPhone).
+    var wake = function () {
+      if (!twCtx || twCtx.state === "running") return;
+      try {
+        twCtx.resume();
+        var src = twCtx.createBufferSource(); src.buffer = twCtx.createBuffer(1, 1, 22050); src.connect(twCtx.destination); src.start(0);
+      } catch (e) { /* tried again on the next touch */ }
+    };
+    ["pointerdown", "pointerup", "touchend", "click", "keydown"].forEach(function (type) { document.addEventListener(type, wake, { capture: true, passive: true }); });
+    ["key", "bell"].forEach(function (name) {
+      fetch(base + name + ".mp3").then(function (r) { return r.arrayBuffer(); }).then(function (data) {
+        return new Promise(function (ok, fail) { twCtx.decodeAudioData(data, ok, fail); });
+      }).then(function (buf) { twBufs[name] = buf; }, function () { /* the page types in silence */ });
+    });
+  }
+  function twSound(name, gain, rate) {
+    if (!soundOn || !twCtx || !twBufs[name]) return;
+    try {
+      if (twCtx.state !== "running") twCtx.resume();
+      var src = twCtx.createBufferSource(), g = twCtx.createGain();
+      src.buffer = twBufs[name]; src.playbackRate.value = rate || 1; g.gain.value = gain;
+      src.connect(g); g.connect(twCtx.destination); src.start();
+    } catch (e) { /* sound is decoration */ }
+  }
+  function twBlock(el) {
+    var segs = [], walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, null), nodes = [], n;
+    while ((n = walker.nextNode())) { if (n.data.length && !(n.parentNode && n.parentNode.closest && n.parentNode.closest("[data-tw-caret]"))) nodes.push(n); }
+    var total = 0;
+    nodes.forEach(function (t) {
+      var seg = document.createElement("span"), on = document.createElement("span"), off = document.createElement("span");
+      seg.setAttribute("data-tw-seg", ""); off.style.visibility = "hidden"; off.textContent = t.data;
+      seg.appendChild(on); seg.appendChild(off); t.parentNode.replaceChild(seg, t);
+      segs.push({ seg: seg, on: on, off: off, text: off.textContent, from: total }); total += off.textContent.length;
+    });
+    // Screen readers read the whole block at once, whatever has been typed.
+    el.setAttribute("aria-label", el.textContent.replace(/\s+/g, " ").trim());
+    return { el: el, segs: segs, total: total, shown: 0, target: 0 };
+  }
+  function twShow(b, k, caret) {
+    b.segs.forEach(function (s) {
+      var take = Math.max(0, Math.min(s.text.length, k - s.from));
+      s.on.textContent = s.text.slice(0, take); s.off.textContent = s.text.slice(take);
+      if (caret && k > s.from && k <= s.from + s.text.length && k < b.total) s.seg.insertBefore(caret, s.off);
+    });
+    b.shown = k;
+  }
+  function setupTypewriter(el) {
+    el.setAttribute("data-typewriter-ready", "");
+    var root = el.closest("[data-packaged-template]") || document.body;
+    if (el.closest("[data-still]") || (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches)) return;
+    var blocks = Array.prototype.map.call(root.querySelectorAll("[data-type]"), twBlock).filter(function (b) { return b.total > 0; });
+    if (!blocks.length) return;
+    var keys = el.getAttribute("data-typewriter-keys") !== "off";
+    if (keys) twLoad(el.getAttribute("data-typewriter-sounds"));
+    var caret = document.createElement("span");
+    caret.setAttribute("data-tw-caret", ""); caret.setAttribute("aria-hidden", "true");
+    blocks.forEach(function (b) { twShow(b, 0, null); });
+    root.setAttribute("data-typing", "");
+    var lineEl = el.querySelector("[data-typewriter-line]") || root.querySelector("[data-typewriter-line]");
+    var at = parseFloat(el.getAttribute("data-typewriter-at")) || 0;
+    var frame = scroller(el), raf = 0;
+    function lineY() {
+      if (lineEl && lineEl.offsetHeight) { var r = lineEl.getBoundingClientRect(); return r.top + r.height * at; }
+      var box = viewBox(el); return box.top + (box.bottom - box.top) * 0.7;
+    }
+    function aim() {
+      var y = lineY();
+      blocks.forEach(function (b) {
+        var r = b.el.getBoundingClientRect(), p = (y - r.top) / Math.max(1, r.height);
+        var t = Math.round(Math.max(0, Math.min(1, p)) * b.total);
+        if (t > b.target) b.target = t;
+      });
+    }
+    function step(now) {
+      raf = 0;
+      if (!el.isConnected) return;
+      var busy = false, typed = 0, done = false;
+      blocks.forEach(function (b) {
+        if (b.shown >= b.target) return;
+        var gap = b.target - b.shown, by = Math.max(1, Math.ceil(gap / 14));
+        twShow(b, Math.min(b.target, b.shown + by), caret);
+        typed += by; busy = true;
+        if (b.shown >= b.total) done = true;
+      });
+      if (keys && typed && now - twLastKey > 55) { twLastKey = now; twSound("key", 0.32, 0.88 + Math.random() * 0.26); }
+      if (keys && done && now - twLastBell > 500) { twLastBell = now; twSound("bell", 0.22, 1); }
+      if (!busy) { if (caret.parentNode) { var open = blocks.filter(function (b) { return b.shown > 0 && b.shown < b.total; }); if (!open.length) caret.parentNode.removeChild(caret); } return; }
+      // About 35 letters a second when the guest is reading, catching up faster when they scroll ahead.
+      window.setTimeout(function () { if (!raf) raf = window.requestAnimationFrame(step); }, 28);
+    }
+    // "Press any key to begin" ([data-typewriter-begin]): browsers allow no sound before the guest taps, and scrolling is not
+    // a tap, so the paper waits blank until one. The tap also starts the music (the platform listens for it), and the
+    // first letters wait a moment for it. A guest who scrolls on without tapping still gets the letter, typed in silence.
+    var begin = root.querySelector("[data-typewriter-begin]"), waiting = !!begin, startY = 0;
+    function kick() { if (waiting) return; aim(); if (!raf) raf = window.requestAnimationFrame(step); }
+    function start(delay) {
+      if (!waiting) return;
+      waiting = false; root.removeAttribute("data-tw-waiting");
+      begin.setAttribute("data-gone", ""); window.setTimeout(function () { begin.hidden = true; }, 600);
+      ["pointerup", "touchend", "click", "keydown"].forEach(function (type) { document.removeEventListener(type, onTap, true); });
+      window.setTimeout(kick, delay);
+    }
+    function onTap(e) {
+      if (e.isTrusted === false) return;
+      if (e.type === "keydown" && (e.metaKey || e.ctrlKey || e.altKey || e.key === "Tab")) return;
+      start(keys ? 450 : 120);
+    }
+    function scrolled() {
+      var y = frame ? frame.scrollTop : window.pageYOffset;
+      if (waiting && Math.abs(y - startY) > (window.innerHeight || 700) * 0.35) start(0);
+    }
+    if (waiting) {
+      begin.hidden = false; root.setAttribute("data-tw-waiting", "");
+      startY = frame ? frame.scrollTop : window.pageYOffset;
+      // The tap may land anywhere: on the key, the paper or the desk. touchend/pointerup/click are the touches that unlock sound.
+      ["pointerup", "touchend", "click", "keydown"].forEach(function (type) { document.addEventListener(type, onTap, true); });
+      begin.addEventListener("click", function () { start(keys ? 450 : 120); });
+    }
+    (frame || window).addEventListener("scroll", function () { scrolled(); kick(); }, { passive: true });
+    window.addEventListener("resize", kick);
+    root.addEventListener("intro-done", kick);
+    window.setTimeout(kick, 250);
+  }
+
   function hydrate(scope) {
     if (!scope || !scope.querySelectorAll) return;
     var invitations = Array.prototype.slice.call(scope.querySelectorAll("[data-packaged-template]"));
@@ -984,6 +1134,7 @@
     Array.prototype.forEach.call(scope.querySelectorAll("[data-book]:not([data-book-ready])"), setupBook);
     Array.prototype.forEach.call(scope.querySelectorAll("[data-shelf]:not([data-shelf-ready])"), setupShelf);
     Array.prototype.forEach.call(scope.querySelectorAll("[data-ring3d]:not([data-ring3d-ready])"), setupRing);
+    Array.prototype.forEach.call(scope.querySelectorAll("[data-typewriter]:not([data-typewriter-ready])"), setupTypewriter);
     Array.prototype.forEach.call(scope.querySelectorAll("[data-sound-toggle]"), function (b) { soundButtons.add(b); });
     soundSync();
     arm(scope);

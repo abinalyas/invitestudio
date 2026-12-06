@@ -265,6 +265,15 @@
         { t: 'orn', type: 'diamond', x: 543, y: 450, w: 300, color: gold }
       ].concat(column({ cx: 546, on: [500, 509, 552], at: [590, 599, 642], size: 40, labelSize: 22, font: cg(500, true), labelFont: cg(600), color: ivory, accent: gold })) };
     })(),
+    'love-letter': (function () {
+      var ink = '#2a2420', ribbon = '#a32118', TYPE = '400 %px "Special Elite", "Courier New", monospace';
+      return { w: 1086, h: 1448, parts: [
+        { t: 'text', text: 'TOGETHER WITH THEIR FAMILIES', font: TYPE, size: 22, track: 3, color: ink, x: 543, y: 110, maxW: 520 },
+        { t: 'names', mode: 'stack', font: cg(500), size: 112, color: ink, amp: { color: ribbon, scale: .85, italic: true }, x: 543, y: [222, 316], maxW: 500 },
+        { t: 'text', text: INVITE, font: TYPE, size: 23, track: 2, color: ink, x: 543, y: 376, maxW: 500 },
+        { t: 'orn', type: 'diamond', x: 543, y: 414, w: 260, color: ribbon }
+      ].concat(column({ cx: 546, on: [460, 469, 510], at: [560, 569, 610], size: 36, labelSize: 20, font: cg(500, true), labelFont: TYPE, color: ink, accent: ribbon })) };
+    })(),
     'under-the-same-moon': (function () {
       var cream = '#fdf8e8', gold = '#f4c040';
       return { w: 1024, h: 1536, shadow: true, parts: [
@@ -289,7 +298,8 @@
   var V = meta && meta.content ? '?v=' + meta.content : '';
   var FONTS = [
     ['Great Vibes', '/assets/scene-fonts/great-vibes-latin-400-normal.woff2', '400'],
-    ['Cormorant Garamond', '/assets/scene-fonts/cormorant-garamond-latin-500-normal.woff2', '500']
+    ['Cormorant Garamond', '/assets/scene-fonts/cormorant-garamond-latin-500-normal.woff2', '500'],
+    ['Special Elite', '/assets/scene-fonts/special-elite-latin-400-normal.woff2', '400']
   ];
   var fontsReady = null;
   function loadFonts() {

@@ -580,3 +580,25 @@ They build their markup in `scene-templates.js` rather than from `template.html`
 ### Event controls and notices
 
 Pointing at (or focusing) an event title shows a small bar over it to move the event up or down, or remove it; removing shows an "Undo" notice that puts it back in the same place with all its details. The tip and these notices share one pill at the bottom of the preview, pinned above the tab bar on phones.
+
+### The Love Letter (implemented): typewriter widget
+
+A vintage typewriter stays pinned at the bottom of the screen while one long sheet of paper feeds up behind its roller.
+Every text block on the letter is typed out as it passes the roller.
+
+- **`data-typewriter`** (on the template root, handled in `template-widgets.js`): the blocks to type are the `[data-type]`
+  elements inside it. The typing line is the element marked `[data-typewriter-line]` (the machine picture), at the
+  fraction of its height given by `data-typewriter-at` (0.19 for the roller). A block is typed letter by letter once its
+  line reaches the roller; scrolling fast types faster, scrolling back never un-types. Screen readers get the whole text
+  at once (`aria-label`), and the hidden letters keep their space so nothing jumps.
+- **Sounds**: `data-typewriter-sounds="<folder>/"` holds `key.mp3` (a short key click, played at slightly varied pitch)
+  and `bell.mp3` (the carriage bell, rung when a block finishes). They play only while the guest's music is on, and the
+  couple can turn them off with the "Key sounds" option (`data-typewriter-keys="off"`).
+- **Not typed**: under `data-still` (the editor and thumbnails) and with reduced motion, all text is shown at once and the
+  machine is hidden.
+- **Music**: `assets/music/love-letter.mp3`, a 90-second vintage piano track made for this design.
+- **Press the key to begin** (`[data-typewriter-begin]`, a hidden button in the template): browsers play no sound before a
+  tap, and scrolling is not a tap, so on guests' pages the widget shows the button and keeps the paper blank until the
+  first tap or key press anywhere. That tap also starts the music, and typing begins a moment later so the first clicks
+  are heard. A guest who scrolls on without tapping still gets the whole letter, typed in silence. Editor and
+  thumbnails never show the button.
