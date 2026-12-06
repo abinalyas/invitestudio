@@ -625,8 +625,11 @@ One wooden music box is pinned for the whole invitation (the Snow Globe's pinned
 
 ### Opening films on The Ring and The Snow Globe
 
-Both use the platform's `data-play-video` (see The Music Box): the cover's cue button plays a 6-second muted film once a
-visit, then scrolls on.
+All three films (The Music Box, The Ring, The Snow Globe) are `<video data-video data-video-onload>`: a silent film needs
+no tap, so it plays by itself as soon as the cover is in view, once a visit. Scrolling while it plays ends it early (it
+fades and the scroll animation takes over). The cover's cue keeps `data-play-video`, so where a browser refuses to start
+it by itself (low-power mode) the tap plays it; a tap during the film stops it and scrolls on. The invitation carries
+`data-video-waiting` until the film starts (at most 4 s), `data-video-playing` while it plays and `data-video-done` after.
 
 - **The Snow Globe**: `intro-<scene>.mp4` plays inside the glass only (masked to the same ellipse as the drift), over the
   globe picture. Snow and gold whirl and settle; the film ends on the scene's day picture, so it simply fades away.

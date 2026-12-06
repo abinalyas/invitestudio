@@ -1,9 +1,12 @@
 /* © 2026 InviteStudio. All rights reserved. These templates, artwork and code are licensed only for use in an invitation built and hosted on InviteStudio (see /terms). Copying, extracting or re-hosting them is not permitted. */
 /* Shared behaviour for packaged templates (see packaged-templates.js). Templates carry only markers:
  *   data-scroll-to="name"   scroll to the section marked data-tpl-section="name" inside the same invitation
- *   data-play-video="name"  on a button: the tap plays <video data-video="name"> (muted, inline) in the same invitation
- *                           first, with data-video-playing on the invitation; when it ends data-video-done is set and the
- *                           button's data-scroll-to runs. Once a visit; skipped under reduced motion or on a slow connection.
+ *   data-video="name"       an opening film (<video muted playsinline>). With data-video-onload it plays by itself while the
+ *                           cover is in view; scrolling ends it early. The invitation carries data-video-playing while it
+ *                           plays and data-video-done after. Once a visit; not in the editor, under reduced motion or on a
+ *                           slow connection.
+ *   data-play-video="name"  on a button: plays that film on a tap if it has not played (its data-scroll-to then waits for the
+ *                           end); while it plays, the tap stops it and scrolls at once.
  *   data-chime="url"        on a button: also plays that short sound (a key being wound, a bell) when tapped, if the page has
  *                           the music button and the guest has not turned music off. The tap is a real touch, so it may sound.
  *   data-menu-toggle        open or close the template's menu (the .main-nav next to it)
@@ -1169,6 +1172,7 @@
     Array.prototype.forEach.call(scope.querySelectorAll("video[data-film]:not([data-film-ready])"), setupFilm);
     Array.prototype.forEach.call(scope.querySelectorAll("[data-tap]:not([data-tap-ready])"), setupTap);
     Array.prototype.forEach.call(scope.querySelectorAll("[data-book]:not([data-book-ready])"), setupBook);
+    Array.prototype.forEach.call(scope.querySelectorAll("video[data-video][data-video-onload]:not([data-video-ready])"), setupFilm);
     Array.prototype.forEach.call(scope.querySelectorAll("[data-shelf]:not([data-shelf-ready])"), setupShelf);
     Array.prototype.forEach.call(scope.querySelectorAll("[data-ring3d]:not([data-ring3d-ready])"), setupRing);
     Array.prototype.forEach.call(scope.querySelectorAll("[data-typewriter]:not([data-typewriter-ready])"), setupTypewriter);
@@ -1291,7 +1295,7 @@
     // An opening film ([data-play-video] on the button): the tap plays it in place, and only when it has ended does the
     // button's own scroll happen. It plays once a visit; a film that cannot play is skipped.
     var player = closest(path, function (n) { return n.hasAttribute("data-play-video"); });
-    if (player && e.isTrusted !== false && (playFilm(player) || player.closest("[data-video-playing]"))) return;
+    if (player && e.isTrusted !== false && playFilm(player)) return;
     var link = closest(path, function (n) { return n.hasAttribute("data-scroll-to"); });
     if (!link) return;
     var scope = closest(path, function (n) { return n.hasAttribute("data-packaged-template"); });
@@ -1306,39 +1310,82 @@
     if (pulled && pulled.getAttribute("data-page") === "0") window.setTimeout(function () { bookShow(pulled, 1, "touch"); }, reduce() ? 0 : 750);
   });
 
-  /* ---------- an opening film (data-play-video / data-video) ---------- */
-  // The button names its film: <video data-video="name" muted playsinline> in the same invitation. While it plays the
-  // invitation carries data-video-playing; once it has ended (or cannot play) data-video-done, and the button's scroll
-  // (data-scroll-to) runs. Not under reduced motion, not on a slow or data-saving connection, not in the editor.
-  function playFilm(button) {
-    var scope = button.closest("[data-packaged-template]"), name = button.getAttribute("data-play-video");
-    var film = scope && scope.querySelector('video[data-video="' + name + '"]');
-    if (!film || scope.hasAttribute("data-video-done") || scope.hasAttribute("data-video-playing") || film.closest("[data-still]")) return false;
+  /* ---------- an opening film (data-video, data-video-onload, data-play-video) ---------- */
+  // <video data-video="name" muted playsinline> in an invitation. With data-video-onload it starts by itself when the
+  // cover is in view (a silent film needs no tap); a button with data-play-video="name" plays it on a tap when it has not
+  // played yet (when autoplay is refused, as in low-power mode). While it plays the invitation carries data-video-playing,
+  // and data-video-done once it has ended. Scrolling while it plays ends it early: it fades and the page carries on. It
+  // plays once a visit; not under reduced motion, not on a slow or data-saving connection, not in the editor.
+  function filmSlow() {
     var conn = navigator.connection || {};
-    if (reduce() || conn.saveData || /(^|-)2g$/.test(conn.effectiveType || "")) { scope.setAttribute("data-video-done", ""); return false; }
-    var finished = false;
-    function finish(ok) {
+    return !!(conn.saveData || /(^|-)2g$/.test(conn.effectiveType || ""));
+  }
+  function runFilm(scope, film, auto, after) {
+    if (!scope || !film || scope.hasAttribute("data-video-done") || scope.hasAttribute("data-video-playing") || film.closest("[data-still]")) return false;
+    if (reduce() || filmSlow()) { scope.setAttribute("data-video-done", ""); return false; }
+    var finished = false, startTop = scope.getBoundingClientRect().top;
+    function onScroll() { if (Math.abs(scope.getBoundingClientRect().top - startTop) > 60) finish(false); }
+    function finish(ok, refused) {
       if (finished) return;
       finished = true;
+      document.removeEventListener("scroll", onScroll, true);
+      try { film.pause(); } catch (err) { /* already stopped */ }
+      film._stopFilm = null;
       scope.removeAttribute("data-video-playing");
-      scope.setAttribute("data-video-done", "");
-      window.setTimeout(function () {
-        var target = button.hasAttribute("data-scroll-to") && scope.querySelector('[data-tpl-section="' + button.getAttribute("data-scroll-to") + '"]');
-        if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
-      }, ok ? 700 : 0);
+      // An autoplay the browser refused may still play on a tap; anything else is done for this visit.
+      if (!refused) scope.setAttribute("data-video-done", "");
+      if (after) after(ok, refused);
     }
+    film._stopFilm = function () { finish(false); };
     film.muted = true; film.setAttribute("playsinline", "");
     film.addEventListener("ended", function () { finish(true); }, { once: true });
     film.addEventListener("error", function () { finish(false); }, { once: true });
+    document.addEventListener("scroll", onScroll, { capture: true, passive: true });
     scope.setAttribute("data-video-playing", "");
     try {
       film.currentTime = 0;
       var started = film.play();
-      if (started && started.catch) started.catch(function () { finish(false); });
-    } catch (err) { finish(false); }
+      if (started && started.catch) started.catch(function () { finish(false, auto); });
+    } catch (err) { finish(false, auto); }
     // A film that stalls is not waited on for ever.
     window.setTimeout(function () { finish(true); }, ((film.duration || 8) + 4) * 1000);
     return true;
+  }
+  // The button's tap: plays the film when it has not played (its own scroll waits for the end); while a film plays it
+  // stops it and lets the scroll happen at once. Returns true when the tap's scroll must wait.
+  function playFilm(button) {
+    var scope = button.closest("[data-packaged-template]"), name = button.getAttribute("data-play-video");
+    var film = scope && scope.querySelector('video[data-video="' + name + '"]');
+    if (!film) return false;
+    if (scope.hasAttribute("data-video-playing")) { if (film._stopFilm) film._stopFilm(); return false; }
+    return runFilm(scope, film, false, function (ok) {
+      if (!ok) return;
+      window.setTimeout(function () {
+        var target = button.hasAttribute("data-scroll-to") && scope.querySelector('[data-tpl-section="' + button.getAttribute("data-scroll-to") + '"]');
+        if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
+      }, 700);
+    });
+  }
+  function setupFilm(film) {
+    film.setAttribute("data-video-ready", "");
+    var scope = film.closest("[data-packaged-template]");
+    if (!scope || film.closest("[data-still]") || reduce() || filmSlow()) return;
+    var begun = false;
+    // Until the film starts (or is given up on) the invitation carries data-video-waiting, so a template can keep back
+    // what the film reveals. It is never held for more than a few seconds.
+    function release() { scope.removeAttribute("data-video-waiting"); }
+    scope.setAttribute("data-video-waiting", "");
+    window.setTimeout(function () { if (!scope.hasAttribute("data-video-playing")) release(); }, 4000);
+    function begin() {
+      if (begun) return;
+      begun = true;
+      // Only while the cover is in view: a guest who has already scrolled on is not sent back to it.
+      var r = scope.getBoundingClientRect();
+      if (r.top < -120 || r.top > (window.innerHeight || 800)) { release(); return; }
+      window.setTimeout(function () { runFilm(scope, film, true); release(); }, 450);
+    }
+    if (film.readyState >= 3) begin();
+    else { film.addEventListener("canplay", begin, { once: true }); try { film.load(); } catch (err) { /* it loads on its own */ } }
   }
 
   if (typeof MutationObserver !== "undefined") {

@@ -61,7 +61,6 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offse
 .intro{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;pointer-events:none;transition:opacity .35s;-webkit-mask-image:radial-gradient(54% 60% at 50% 50%,#000 80%,transparent);mask-image:radial-gradient(54% 60% at 50% 50%,#000 80%,transparent)}
 .stage[data-still] .intro{display:none}
 :root[data-video-playing] .intro{opacity:1;transition:none}
-:root[data-video-playing] .hero-foot{opacity:.35;transition:opacity .6s}
 :root[data-video-done] .lid{opacity:0}
 :root[data-video-done] .stand{animation:figs-in 1.4s var(--ease) both}
 :root[data-video-done] .mirror{animation:mirror-in 1.4s var(--ease) both}

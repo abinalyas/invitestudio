@@ -48,7 +48,6 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offse
 .intro{position:absolute;inset:0;width:100%;height:100%;opacity:0;pointer-events:none;transition:opacity .9s;-webkit-mask-image:radial-gradient(46% 37% at 50% 40.5%,#000 95%,transparent 100%);mask-image:radial-gradient(46% 37% at 50% 40.5%,#000 95%,transparent 100%)}
 .stage[data-still] .intro{display:none}
 :root[data-video-playing] .intro{opacity:1;transition:none}
-:root[data-video-playing] .hero-foot,:root[data-video-playing] .cue{opacity:.35;transition:opacity .6s}
 .drift{position:absolute;left:4%;top:3.5%;width:92%;height:74%;border-radius:50%;overflow:hidden;container-type:size}
 .drift i,.flakes i{position:absolute;top:0;left:var(--x,50%);width:7px;height:5px;border-radius:50%;background:#f6e3e6;opacity:.85;animation:fall var(--d,9s) linear var(--dl,0s) infinite}
 .drift i:nth-child(1){--x:12%;--d:9s;--dl:-1s}.drift i:nth-child(2){--x:22%;--d:11s;--dl:-6s;--sx:-12px}.drift i:nth-child(3){--x:31%;--d:8s;--dl:-3s}
