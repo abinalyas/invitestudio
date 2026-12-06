@@ -1,0 +1,411 @@
+{
+  "id": "love-letter",
+  "name": "The Love Letter",
+  "version": 1,
+  "root": "tpl-ll",
+  "prefix": "ll-",
+  "music": {
+    "src": "/assets/music/love-letter.mp3",
+    "volume": 0.3
+  },
+  "sections": [
+    "hero",
+    "welcome",
+    "story",
+    "functions",
+    "gallery",
+    "rsvp"
+  ],
+  "photoSlots": [],
+  "galleryMin": 2,
+  "fonts": [
+    "Special Elite",
+    "Courier Prime"
+  ],
+  "options": {
+    "machine": {
+      "label": "Typewriter",
+      "section": "home",
+      "default": "mint",
+      "choices": [
+        {
+          "id": "mint",
+          "label": "Mint",
+          "swatch": "#8fb59c"
+        },
+        {
+          "id": "black",
+          "label": "Black & gold",
+          "swatch": "#1d1b19"
+        },
+        {
+          "id": "cream",
+          "label": "Cream",
+          "swatch": "#efe4cc"
+        }
+      ]
+    },
+    "paper": {
+      "label": "Paper",
+      "section": "home",
+      "default": "cream",
+      "choices": [
+        {
+          "id": "cream",
+          "label": "Cream",
+          "swatch": "#fbf6ea"
+        },
+        {
+          "id": "white",
+          "label": "White",
+          "swatch": "#fffefb"
+        },
+        {
+          "id": "blush",
+          "label": "Blush",
+          "swatch": "#f6e2dc"
+        },
+        {
+          "id": "old",
+          "label": "Old letter",
+          "swatch": "#ecdcbc"
+        }
+      ]
+    },
+    "ink": {
+      "label": "Second ribbon colour",
+      "section": "home",
+      "default": "red",
+      "choices": [
+        {
+          "id": "red",
+          "label": "Red",
+          "swatch": "#a32118"
+        },
+        {
+          "id": "navy",
+          "label": "Navy",
+          "swatch": "#1f3a6b"
+        },
+        {
+          "id": "sepia",
+          "label": "Sepia",
+          "swatch": "#6b4a2b"
+        }
+      ]
+    },
+    "keys": {
+      "label": "Key sounds",
+      "section": "home",
+      "default": "on",
+      "choices": [
+        {
+          "id": "on",
+          "label": "Soft clacks"
+        },
+        {
+          "id": "off",
+          "label": "Music only"
+        }
+      ]
+    }
+  },
+  "contrast": [
+    [
+      "#2a2420",
+      "#fbf6ea",
+      "typed text on cream paper"
+    ],
+    [
+      "#5d544b",
+      "#fbf6ea",
+      "soft text on cream paper"
+    ],
+    [
+      "#a32118",
+      "#fbf6ea",
+      "red ribbon on cream paper"
+    ],
+    [
+      "#1f3a6b",
+      "#fbf6ea",
+      "navy ribbon on cream paper"
+    ],
+    [
+      "#6b4a2b",
+      "#fbf6ea",
+      "sepia ribbon on cream paper"
+    ],
+    [
+      "#2a2420",
+      "#fffefb",
+      "typed text on white paper"
+    ],
+    [
+      "#5d544b",
+      "#fffefb",
+      "soft text on white paper"
+    ],
+    [
+      "#a32118",
+      "#fffefb",
+      "red ribbon on white paper"
+    ],
+    [
+      "#1f3a6b",
+      "#fffefb",
+      "navy ribbon on white paper"
+    ],
+    [
+      "#6b4a2b",
+      "#fffefb",
+      "sepia ribbon on white paper"
+    ],
+    [
+      "#2a2420",
+      "#f6e2dc",
+      "typed text on blush paper"
+    ],
+    [
+      "#5d544b",
+      "#f6e2dc",
+      "soft text on blush paper"
+    ],
+    [
+      "#a32118",
+      "#f6e2dc",
+      "red ribbon on blush paper"
+    ],
+    [
+      "#1f3a6b",
+      "#f6e2dc",
+      "navy ribbon on blush paper"
+    ],
+    [
+      "#6b4a2b",
+      "#f6e2dc",
+      "sepia ribbon on blush paper"
+    ],
+    [
+      "#2a2420",
+      "#ecdcbc",
+      "typed text on old paper"
+    ],
+    [
+      "#5d544b",
+      "#ecdcbc",
+      "soft text on old paper"
+    ],
+    [
+      "#a32118",
+      "#ecdcbc",
+      "red ribbon on old paper"
+    ],
+    [
+      "#1f3a6b",
+      "#ecdcbc",
+      "navy ribbon on old paper"
+    ],
+    [
+      "#6b4a2b",
+      "#ecdcbc",
+      "sepia ribbon on old paper"
+    ],
+    [
+      "#f3ead9",
+      "#2a1d15",
+      "words on the desk"
+    ],
+    [
+      "#c9bba5",
+      "#2a1d15",
+      "soft words on the desk"
+    ]
+  ],
+  "thumbnail": {
+    "phone": ".ll-site-header{display:none!important}",
+    "wide": ".ll-site-header{display:none!important}.tpl-ll>*:not(.ll-hero):not(.ll-stage):not(.ll-paper){display:none!important}.ll-hero{min-height:275px!important;height:275px!important;padding:0!important}.ll-paper{height:275px!important;width:150px!important}.ll-stage{position:absolute!important;inset:0!important;height:275px!important}.ll-stage-pin{position:absolute!important;inset:0!important;height:275px!important}.ll-machine{width:250px!important;left:calc(50% - 135px)!important;top:120px!important}"
+  },
+  "example": {
+    "story": "A corner café, two coffees and four hours that felt like one.\n\nOur first trip together started on the wrong train and ended with the right person.\n\nOn a hilltop at sunset, one very nervous question, and a yes.",
+    "events": [
+      {
+        "title": "Welcome drinks",
+        "venue": "Your first venue"
+      },
+      {
+        "title": "The wedding",
+        "venue": "Your wedding venue"
+      },
+      {
+        "title": "The party",
+        "venue": "Your party venue"
+      }
+    ],
+    "photos": 4,
+    "photoSet": [
+      "/assets/samples/boarding-pass-gallery1.webp",
+      "/assets/samples/boarding-pass-story1.webp",
+      "/assets/samples/boarding-pass-gallery2.webp",
+      "/assets/samples/boarding-pass-gallery3.webp"
+    ]
+  },
+  "copy": {
+    "nav_story": {
+      "label": "Menu: story",
+      "default": "Our story",
+      "max": 18,
+      "section": "home"
+    },
+    "nav_events": {
+      "label": "Menu: events",
+      "default": "The day",
+      "max": 18,
+      "section": "home"
+    },
+    "nav_gallery": {
+      "label": "Menu: gallery",
+      "default": "Moments",
+      "max": 18,
+      "section": "home"
+    },
+    "nav_rsvp": {
+      "label": "Menu: RSVP",
+      "default": "Reply",
+      "max": 16,
+      "section": "home"
+    },
+    "hero_line": {
+      "label": "Cover: line under the names",
+      "default": "are getting married",
+      "max": 60,
+      "section": "home"
+    },
+    "hosts_line": {
+      "label": "Cover: who invites (when not set)",
+      "default": "Together with their families",
+      "max": 50,
+      "section": "home"
+    },
+    "cue": {
+      "label": "Cover: scroll hint",
+      "default": "(keep scrolling, we are still typing)",
+      "max": 40,
+      "section": "home"
+    },
+    "time_label": {
+      "label": "Date: time label",
+      "default": "TIME",
+      "max": 12,
+      "section": "home"
+    },
+    "time_pending": {
+      "label": "Date: when the time is not set",
+      "default": "To be announced",
+      "max": 24,
+      "section": "home"
+    },
+    "time_multi": {
+      "label": "Date: when there are several events",
+      "default": "See the schedule",
+      "max": 24,
+      "section": "home"
+    },
+    "directions": {
+      "label": "Directions link",
+      "default": "Get directions",
+      "max": 24,
+      "section": "home"
+    },
+    "invitation_note": {
+      "label": "Note (when no welcome message)",
+      "default": "It would mean the world to us to have you there.",
+      "max": 160,
+      "section": "home"
+    },
+    "story_kicker": {
+      "label": "Story: small heading",
+      "default": "Our story",
+      "max": 24,
+      "section": "story"
+    },
+    "story_title": {
+      "label": "Story: title (*stars* for colour)",
+      "default": "How it *began*",
+      "max": 36,
+      "section": "story"
+    },
+    "chapter_label": {
+      "label": "Story: chapter label",
+      "default": "Chapter",
+      "max": 16,
+      "section": "story"
+    },
+    "events_kicker": {
+      "label": "Events: small heading",
+      "default": "The day",
+      "max": 30,
+      "section": "functions"
+    },
+    "events_title": {
+      "label": "Events: title (*stars* for colour)",
+      "default": "The itinerary",
+      "max": 36,
+      "section": "functions"
+    },
+    "time_unknown": {
+      "label": "Event: when the time is not set",
+      "default": "Time to be confirmed",
+      "max": 30,
+      "section": "functions"
+    },
+    "gallery_kicker": {
+      "label": "Gallery: small heading",
+      "default": "Moments",
+      "max": 24,
+      "section": "gallery"
+    },
+    "gallery_title": {
+      "label": "Gallery: title (*stars* for colour)",
+      "default": "Kept on *paper*",
+      "max": 36,
+      "section": "gallery"
+    },
+    "rsvp_kicker": {
+      "label": "Reply: small heading",
+      "default": "Kindly reply",
+      "max": 24,
+      "section": "rsvp"
+    },
+    "rsvp_title": {
+      "label": "Reply: title (*stars* for colour)",
+      "default": "Will you *join* us?",
+      "max": 36,
+      "section": "rsvp"
+    },
+    "rsvp_lead": {
+      "label": "Reply: text",
+      "default": "Kindly reply, and the page is yours to keep.",
+      "max": 90,
+      "section": "rsvp"
+    },
+    "footer_wish": {
+      "label": "Footer: closing line (*stars* for colour)",
+      "default": "Yours, with love.",
+      "max": 50,
+      "section": "home"
+    },
+    "footer_top": {
+      "label": "Footer: back to top",
+      "default": "Back to the beginning",
+      "max": 30,
+      "section": "home"
+    },
+    "date_kicker": {
+      "label": "Date: small heading",
+      "default": "Save the date",
+      "max": 40,
+      "section": "home"
+    }
+  }
+}

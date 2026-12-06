@@ -493,6 +493,21 @@ export const galleryTemplates: GalleryTemplate[] = [
     image: art("/assets/templates/snow-globe-wide.jpg"),
     phone: art("/assets/templates/snow-globe-phone.jpg"),
   },
+  {
+    id: 28,
+    backendId: "love-letter",
+    title: "The Love Letter",
+    names: "Maya & Daniel",
+    tagline: "A typewriter writes your invitation as guests scroll: the paper feeds up and each line is typed with soft key clicks and a bell. Your story, the itinerary and your photos come out on one long letter, and the machine slides away for the reply.",
+    tags: ["Minimal", "Storybook"],
+    opening: {
+      name: "Typewriter",
+      text: "No opening screen: the letter is the journey. As guests scroll, the paper feeds up through a vintage typewriter and every line is typed out, with soft key clicks and a bell when their music is on. You choose the machine, the paper and the ink.",
+    },
+    palette: ["#4a3527", "#fbf6ea", "#a32118"],
+    image: art("/assets/templates/love-letter-wide.jpg"),
+    phone: art("/assets/templates/love-letter-phone.jpg"),
+  },
 ]
 
 // What a couple can change on any of these templates, and what guests see. Taken from the editor

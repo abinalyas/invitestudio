@@ -105,7 +105,7 @@ test('price: three tiers in this country’s currency, each linking to its desig
   await expect(pricing.locator('h2')).toHaveText('One payment. No subscription.');
   await expect(pricing.locator('.plan')).toHaveCount(3);
   await expect(pricing.locator('.plan').nth(2)).toContainText('₹2,999');
-  await expect(pricing.locator('.plan').nth(2)).toContainText('9 designs');
+  await expect(pricing.locator('.plan').nth(2)).toContainText('10 designs');
   const questions = page.locator('#faq-list .faq-item');
   await expect(questions).toHaveCount(5);
   // The answers that used to live in the plan section are still one tap away.
