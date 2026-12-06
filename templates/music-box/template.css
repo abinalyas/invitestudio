@@ -111,7 +111,8 @@ section,.site-footer{position:relative;z-index:1}
 .link{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 20px;border:1px solid var(--line);border-radius:999px;font:500 .76rem/1 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--gold)}
 .link svg,.ev-link svg{width:14px;height:14px}
 .count{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;width:min(100%,420px);margin-top:8px}
-.count>div{display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 0 12px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+/* The countdown passes over the pinned box while the guest scrolls: each figure sits on a soft panel of the page colour so it stays readable. */
+.count>div{display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 0 12px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);border-radius:4px;background:rgba(58,18,32,.62);background:color-mix(in srgb,var(--bg) 62%,transparent)}
 .count strong{font:600 1.9rem/1 var(--serif);color:var(--gold)}
 .count small{font:500 .6rem/1 var(--sans);letter-spacing:.2em;color:var(--soft)}
 .note{max-width:34em;margin-top:12px;font:italic 500 1.1rem/1.45 var(--serif);color:var(--soft)}

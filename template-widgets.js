@@ -223,7 +223,10 @@
     try { if (getComputedStyle(root).position === "static") root.style.position = "relative"; } catch (e) { /* positioned by its template */ }
     gate.style.cssText = "position:absolute;top:" + (frame ? Math.max(0, frame.scrollTop - root.offsetTop) : 0) + "px;height:" + h + "px;" +
       "left:0;right:0;z-index:2147483000;display:flex;align-items:flex-end;justify-content:center;padding-bottom:max(5vh,34px);cursor:pointer;" +
-      "background:linear-gradient(to bottom,rgba(0,0,0,0) 45%,rgba(0,0,0,.42));-webkit-tap-highlight-color:transparent";
+      // The whole first screen is softly dimmed and blurred, so the button reads as a cover over the invitation and never as a
+      // second button on top of the design's own words (it sat over the names, the date and the designs' own buttons).
+      "background:linear-gradient(to bottom,rgba(0,0,0,.14),rgba(0,0,0,.5));-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);" +
+      "-webkit-tap-highlight-color:transparent";
     var pill = document.createElement("span");
     pill.style.cssText = "display:inline-flex;align-items:center;gap:10px;min-height:52px;padding:0 26px;border-radius:999px;" +
       "background:rgba(255,255,255,.9);color:#1c1714;font:600 15px/1 system-ui,-apple-system,'Segoe UI',sans-serif;letter-spacing:.04em;" +
@@ -404,8 +407,18 @@
       try {
         fetch(src).then(function (r) { return r.ok ? r.blob() : null; }).then(function (blob) {
           if (!blob || !soundAudio || soundAudio.getAttribute("data-src") !== src || soundOn || !soundAudio.paused) return;
-          soundAudio.src = URL.createObjectURL(blob);
-          try { soundAudio.load(); } catch (e) { /* plays from the file on the first tap */ }
+          var local = URL.createObjectURL(blob), player = soundAudio;
+          // If the browser will not play the downloaded copy (a security policy that blocks blob: addresses did this on every
+          // design), the player goes straight back to the file on the server instead of staying silent.
+          player.addEventListener("error", function back() {
+            player.removeEventListener("error", back);
+            if (player.src !== local) return;
+            try { URL.revokeObjectURL(local); } catch (e) { /* already gone */ }
+            player.src = src;
+            try { player.load(); } catch (e) { /* fetched on play instead */ }
+          });
+          player.src = local;
+          try { player.load(); } catch (e) { /* plays from the file on the first tap */ }
         }).catch(function () { /* plays from the network instead */ });
       } catch (e) { /* no fetch: plays from the network */ }
     }

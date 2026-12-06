@@ -25,7 +25,8 @@ export function TemplateDetailPage({ templateId }: { templateId: number }) {
     const element = screenRef.current
     if (!element) { setCue(false); return }
     // While the opening screen is still up, the cue would point at something hidden behind it.
-    const opening = Boolean(element.shadowRoot?.querySelector("[data-intro]:not([data-done])"))
+    // Nor over the "Tap to open" cover, where the two buttons sat on top of each other.
+    const opening = Boolean(element.shadowRoot?.querySelector("[data-intro]:not([data-done]),[data-gate-veil]"))
     const box = scrollBox(element)
     setCue(!opening && box.scrollHeight > box.clientHeight + 24 && box.scrollTop < 24)
   }
@@ -41,6 +42,9 @@ export function TemplateDetailPage({ templateId }: { templateId: number }) {
     updateCue()
     const timer = window.setTimeout(updateCue, 500)
     node.addEventListener("intro-done", updateCue)
+    // Tapping the cover removes it a moment later; the cue comes back then.
+    const afterTap = () => { window.setTimeout(updateCue, 450) }
+    node.addEventListener("click", afterTap)
     // Scrolling inside the shadow root does not reach the screen's onScroll.
     inner?.addEventListener("scroll", updateCue, { passive: true })
 
@@ -62,7 +66,7 @@ export function TemplateDetailPage({ templateId }: { templateId: number }) {
     // The template loads a moment after the page does, so look again until the opening exists (or give up).
     let tries = 0
     poll = window.setInterval(() => { tryStart(); if (started || ++tries > 40) window.clearInterval(poll) }, 250)
-    return () => { window.clearTimeout(timer); window.clearInterval(poll); observer?.disconnect(); node.removeEventListener("intro-done", updateCue); inner?.removeEventListener("scroll", updateCue) }
+    return () => { window.clearTimeout(timer); window.clearInterval(poll); observer?.disconnect(); node.removeEventListener("intro-done", updateCue); node.removeEventListener("click", afterTap); inner?.removeEventListener("scroll", updateCue) }
   }, [template.backendId, template.phone])
 
   if (fullSample) {

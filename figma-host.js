@@ -304,6 +304,9 @@
     '[data-edit]:focus-visible{outline:2px solid currentColor}' +
     '[data-edit][contenteditable="true"]{outline:2px solid currentColor;background:rgba(128,128,128,.18);background:color-mix(in srgb,currentColor 12%,transparent)}' +
     '[data-multiline]{display:block}' +
+    // The design's example story stands in until the couple writes theirs, and guests do not see it: the editor says so.
+    '[data-story-example] [data-edit="storyCopy"]::before{content:"Example story \\2014  guests see this part once you write your own";display:block;width:max-content;max-width:100%;' +
+    'margin:0 auto 10px;padding:5px 11px;border-radius:999px;background:#1d1f1c;color:#fff;font:500 11px/1.35 var(--sans,system-ui,sans-serif);letter-spacing:0;text-transform:none;font-style:normal;white-space:normal;text-align:center}' +
     // A small tip pinned to the bottom of the preview. It takes no space in the layout.
     '.edit-hint{position:sticky;bottom:0;height:0;z-index:50}' +
     '.edit-hint-pill{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);display:flex;align-items:center;gap:8px;' +
@@ -805,6 +808,11 @@
     const plain = el.dataset.raw !== undefined ? el.dataset.raw : el.textContent; // the value as typed, not uppercased
     let cancelled = false;
     el.textContent = plain;
+    // A line such as "Will you *shine* with us?" shows its stars while it is edited: say what they do.
+    if (/\*[^*\n]+\*/.test(plain)) {
+      const box = el.closest('[data-edit-wired]');
+      if (box) setNotice(box, 'Words between *stars* are shown in the design’s accent style', 'tip', 9000);
+    }
     el.contentEditable = 'true';
     el.removeAttribute('aria-readonly');
     el.spellcheck = false;

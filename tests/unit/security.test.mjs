@@ -49,3 +49,10 @@ test('every script on the page is same-origin', () => {
 test('the page loads no third-party scripts, analytics or trackers', () => {
   assert.doesNotMatch(html, /googletagmanager|google-analytics|gtag\(|hotjar|sentry|plausible|cdn\.jsdelivr/i);
 });
+
+test('the music can play from the copy the page downloads ahead (blob: media)', () => {
+  // template-widgets.js fetches each design's track and plays it from a blob: address so it starts at once on a phone.
+  // Without blob: in media-src the browser refused it and no design had any music.
+  const media = CONTENT_SECURITY_POLICY.split(';').map(part => part.trim()).find(part => part.startsWith('media-src'));
+  assert.ok(media && media.split(/\s+/).includes('blob:'), media);
+});

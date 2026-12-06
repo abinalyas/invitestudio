@@ -414,7 +414,9 @@
       hosts_line: String(p.hosts || "").trim() || copy("hosts_line"),
       closing_note: String(p.message || "").trim() || copy(["invitation_note", "note_text", "details_note"].filter(function (k) { return manifest.copy[k]; })[0] || "details_note"),
       time_text: timeText(fns, timed, copy),
-      story: Boolean(story) && visible.story, story_raw: story, story_paras: story ? story.split(/\n+/).map(function (s) { return s.trim(); }).filter(Boolean) : [],
+      story: Boolean(story) && visible.story, story_raw: story,
+      // The design's example story, shown in the editor until the couple writes their own. Guests never see it.
+      story_example: Boolean(story && example && !String(p.story || "").trim()), story_paras: story ? story.split(/\n+/).map(function (s) { return s.trim(); }).filter(Boolean) : [],
       events: visible.functions ? events : [], events_count: Math.min(Math.max(events.length, 1), 3),
       hero_photo: slotPhoto.hero ? slotPhoto.hero.src : "",
       story_photo: slotPhoto.story ? slotPhoto.story.src : "",
@@ -491,7 +493,7 @@
         icon("on", '<path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5H4Z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/>') +
         "</button></div>";
     }
-    return '<div class="' + esc(pkg.manifest.root) + '" data-packaged-template="' + esc(id) + '"' + optAttrs + (opts && opts.sample ? " data-preview" : "") + (opts && opts.showcase && !ctx.editable ? " data-showcase" : "") + ">" + body + "</div>";
+    return '<div class="' + esc(pkg.manifest.root) + '" data-packaged-template="' + esc(id) + '"' + optAttrs + (opts && opts.sample ? " data-preview" : "") + (opts && opts.showcase && !ctx.editable ? " data-showcase" : "") + (ctx.editable && d.values.story_example && d.values.story ? " data-story-example" : "") + ">" + body + "</div>";
   }
 
   root.renderPackagedTemplate = render;
