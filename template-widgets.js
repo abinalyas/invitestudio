@@ -47,8 +47,9 @@
  *                           leaf before it, data-moving on a leaf while it turns, and --z (its stacking order). [data-book-next],
  *                           [data-book-prev] and [data-book-close] turn it (a leaf marked data-book-next opens on a tap, unless the
  *                           tap is on text being edited); a sideways swipe and the arrow keys do too. [data-book-count] shows
- *                           "2 / 5". Leaves that are not on top are inert, so only the open page can be read or focused. A soft
- *                           paper rustle plays on a turn (not when the guest turned the music off, nor under reduced motion).
+ *                           "2 / 5". Leaves that are not on top are inert, so only the open page can be read or focused. The sound
+ *                           of a page turning (the cover thuds open and shut) plays on a turn (not when the guest turned the
+ *                           music off, nor under reduced motion).
  *                           The page a book is open at is kept while the editor redraws the invitation. Without this script
  *                           every leaf simply shows, one after another.
  *   data-book-pull="name"   on a data-scroll-to link: scrolls to the book and opens it.
@@ -616,20 +617,50 @@
   function bookLeaves(el) {
     return Array.prototype.filter.call(el.querySelectorAll("[data-book-leaf]"), function (leaf) { return leaf.closest("[data-book]") === el; });
   }
-  // A soft rustle of paper, made in the browser (white noise through a band-pass filter, swelling and fading). Decoration only.
-  function rustle() {
+  // The sound of a real page turning (and of the cover opening or closing): short recordings in /assets/sounds, played
+  // through one sound context at a slightly different pitch each time so no two turns sound the same. Until they have
+  // loaded, or where they cannot, a soft rustle is made in the browser instead. Decoration only.
+  var bookSounds = null;
+  function bookAudio() {
+    var Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx) return null;
+    if (!rustleCtx) {
+      try { rustleCtx = new Ctx(); } catch (e) { return null; }
+      bookSounds = {};
+      ["page-turn", "book-open"].forEach(function (name) {
+        try {
+          fetch("/assets/sounds/" + name + ".mp3").then(function (r) { return r.ok ? r.arrayBuffer() : null; }).then(function (data) {
+            if (!data) return;
+            rustleCtx.decodeAudioData(data, function (buf) { bookSounds[name] = buf; }, function () { /* the made-up rustle stays */ });
+          }).catch(function () { /* the made-up rustle stays */ });
+        } catch (e) { /* no fetch: the made-up rustle stays */ }
+      });
+    }
+    if (rustleCtx.state !== "running") { try { rustleCtx.resume(); } catch (e) { /* tried again on the next turn */ } }
+    return rustleCtx;
+  }
+  // A dragged page sounds as it lifts (liftSounded); the turn that drag ends in does not sound a second time.
+  var liftSounded = false;
+  function rustle(cover) {
     if (reduce() || soundOff()) return;
     try {
-      var Ctx = window.AudioContext || window.webkitAudioContext;
-      if (!Ctx) return;
-      if (!rustleCtx) rustleCtx = new Ctx();
-      if (rustleCtx.state === "suspended") rustleCtx.resume();
-      var ctx = rustleCtx, len = Math.floor(ctx.sampleRate * 0.5), buf = ctx.createBuffer(1, len, ctx.sampleRate), data = buf.getChannelData(0);
-      for (var i = 0; i < len; i++) { var t = i / len; data[i] = (Math.random() * 2 - 1) * Math.pow(Math.sin(Math.PI * Math.pow(t, 0.7)), 2) * (0.55 + 0.45 * Math.random()); }
-      var src = ctx.createBufferSource(), band = ctx.createBiquadFilter(), gain = ctx.createGain();
-      band.type = "bandpass"; band.frequency.setValueAtTime(1800, ctx.currentTime); band.frequency.linearRampToValueAtTime(3600, ctx.currentTime + 0.45); band.Q.value = 0.6;
-      gain.gain.value = 0.06;
-      src.buffer = buf; src.connect(band); band.connect(gain); gain.connect(ctx.destination);
+      var ctx = bookAudio();
+      if (!ctx) return;
+      var sample = bookSounds && (cover ? bookSounds["book-open"] || bookSounds["page-turn"] : bookSounds["page-turn"]);
+      var src = ctx.createBufferSource(), gain = ctx.createGain();
+      if (sample) {
+        src.buffer = sample;
+        src.playbackRate.value = cover ? 0.96 + Math.random() * 0.08 : 0.9 + Math.random() * 0.22;
+        gain.gain.value = cover ? 0.55 : 0.45;
+        src.connect(gain);
+      } else {
+        var len = Math.floor(ctx.sampleRate * 0.5), buf = ctx.createBuffer(1, len, ctx.sampleRate), data = buf.getChannelData(0), band = ctx.createBiquadFilter();
+        for (var i = 0; i < len; i++) { var t = i / len; data[i] = (Math.random() * 2 - 1) * Math.pow(Math.sin(Math.PI * Math.pow(t, 0.7)), 2) * (0.55 + 0.45 * Math.random()); }
+        band.type = "bandpass"; band.frequency.setValueAtTime(1800, ctx.currentTime); band.frequency.linearRampToValueAtTime(3600, ctx.currentTime + 0.45); band.Q.value = 0.6;
+        gain.gain.value = 0.06;
+        src.buffer = buf; src.connect(band); band.connect(gain);
+      }
+      gain.connect(ctx.destination);
       src.start();
     } catch (e) { /* the sound is decoration; the page still turns */ }
   }
@@ -659,13 +690,14 @@
     Array.prototype.forEach.call(el.querySelectorAll("[data-book-next]"), function (b) { if (b.tagName === "BUTTON") b.disabled = page === n - 1; });
     bookMemory[bookKey(el)] = page;
     if (instant) window.requestAnimationFrame(function () { window.requestAnimationFrame(function () { el.removeAttribute("data-book-instant"); }); });
-    if (how === "touch" && !isNaN(before) && before !== page) rustle();
+    if (how === "touch" && !isNaN(before) && before !== page) { if (liftSounded) liftSounded = false; else rustle(before === 0 || page === 0); }
     var shelf = el.closest("[data-shelf]");
     if (shelf && shelf.hasAttribute("data-shelf-ready")) shelfSync(shelf);
   }
   function bookTurn(el, by) { bookShow(el, (parseInt(el.getAttribute("data-page"), 10) || 0) + by, "touch"); }
   function setupBook(el) {
     el.setAttribute("data-book-ready", "");
+    if (!reduce() && !soundOff()) bookAudio(); // load the page sounds now, so the first turn has them
     var saved = bookMemory[bookKey(el)];
     bookShow(el, typeof saved === "number" ? saved : 0, "instant");
     // The page follows the hand: a sideways drag lifts the leaf at its edge (the cover too, while the book is closed) and turns
@@ -728,17 +760,17 @@
         leaf.setAttribute("data-dragging", "");
         el.setAttribute("data-book-dragging", "");
         try { el.setPointerCapture(e.pointerId); } catch (err) { /* the drag still works while the pointer stays on the book */ }
-        rustle();
+        rustle(fwd ? page === 0 : page === 1); liftSounded = true;
       }
       var now = Date.now(), dt = now - drag.lt;
       if (dt > 0) { drag.vx = drag.vx * 0.4 + ((e.clientX - drag.lx) / dt) * 0.6; drag.lx = e.clientX; drag.lt = now; }
       dragSet(e);
     }, { passive: true });
-    el.addEventListener("pointerup", function (e) { if (drag && e.pointerId === drag.id) dragEnd(e, false); });
-    el.addEventListener("pointercancel", function (e) { if (drag && e.pointerId === drag.id) dragEnd(e, true); });
+    el.addEventListener("pointerup", function (e) { if (drag && e.pointerId === drag.id) { dragEnd(e, false); liftSounded = false; } });
+    el.addEventListener("pointercancel", function (e) { if (drag && e.pointerId === drag.id) { dragEnd(e, true); liftSounded = false; } });
     // Only the book's own loss of the pointer ends a drag: taking it over from the page under a finger fires the same event
     // there first, and that one bubbles up to the book.
-    el.addEventListener("lostpointercapture", function (e) { if (e.target === el && drag && drag.leaf && e.pointerId === drag.id) dragEnd(e, false); });
+    el.addEventListener("lostpointercapture", function (e) { if (e.target === el && drag && drag.leaf && e.pointerId === drag.id) { dragEnd(e, false); liftSounded = false; } });
     el.addEventListener("keydown", function (e) {
       var t = e.target;
       if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
