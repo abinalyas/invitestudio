@@ -1,5 +1,6 @@
 import { db } from '../../../../_shared/api.js';
 import engine from '../../../../../packaged-templates.js';
+import { applyLive, selectPublished } from '../../../../_shared/live.js';
 
 // One event of a published invitation as a calendar entry: GET /api/public-weddings/<slug>/calendar/<event>.ics
 // An iPhone or iPad offers "Add to Calendar" for a calendar file a website serves (it does not for a downloaded data link), so the
@@ -23,14 +24,9 @@ export async function onRequest(context) {
 
   let wedding = null;
   try {
-    const query = new URLSearchParams({
-      select: 'title,name,location,content',
-      slug: `eq.${slug}`,
-      status: 'eq.published',
-      visibility: 'eq.public',
-      limit: '1'
-    });
-    wedding = (await db(env, `weddings?${query}`))?.[0] || null;
+    // The events as guests see them: the live copy (functions/_shared/live.js).
+    const row = await selectPublished(env, 'title,name,location,content,preferences', slug);
+    wedding = row ? applyLive(row) : null;
   } catch {
     wedding = null;
   }
@@ -47,7 +43,8 @@ export async function onRequest(context) {
     couple: String(wedding.title || wedding.name || '').trim(),
     where: String(wedding.location || '').trim(),
     invitation,
-    index
+    index,
+    timeZone: wedding.preferences?.timeZone
   });
   if (!entry) return notFound();
 

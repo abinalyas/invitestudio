@@ -150,6 +150,10 @@ export type EditorSnapshot = EditorFields & {
   templateName: string;
   publishStatus: string;
   published: boolean;
+  // A live invitation with saved changes that guests cannot see until "Update live page".
+  livePending: boolean;
+  designPackaged: boolean;
+  liveUpdating: boolean;
   publicSlug: string;
   publicUrl: string | null;
   saveState: SaveState;
@@ -227,6 +231,7 @@ export interface InviteStudioBridge {
   renderTemplateDemo(host: HTMLElement, backendTemplateId: string, poster?: string): void;
   openPublish(): void;
   openShareCard(): void;
+  updateLivePage(): Promise<boolean>;
   openLegacyTemplates(): void;
   recovery(): RecoveryCard | null;
   continueDraft(): void;
@@ -295,6 +300,7 @@ export const bridge = {
   renderTemplateDemo: (element: HTMLElement, backendTemplateId: string, poster?: string) => host().renderTemplateDemo(element, backendTemplateId, poster),
   openPublish: () => host().openPublish(),
   openShareCard: () => host().openShareCard(),
+  updateLivePage: () => host().updateLivePage(),
   openLegacyTemplates: () => host().openLegacyTemplates(),
   recovery: () => host().recovery(),
   continueDraft: () => host().continueDraft(),

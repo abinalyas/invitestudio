@@ -302,6 +302,14 @@ test.describe('guest replies', () => {
     await expect(page.locator('[data-rsvp-open]')).toHaveCount(0);
   });
 
+  test('the reply form tells guests the couple\'s reply-by date', async ({ page }) => {
+    await stubApi(page, { mode: 'count', open: true, maxParty: 4, replyBy: '2099-01-31', contact: null });
+    await page.goto('/s/' + slug);
+    await tapToOpen(page);
+    await page.locator('[data-rsvp-open]').click();
+    await expect(page.getByRole('dialog').getByText('Please reply by Saturday, 31 January 2099.')).toBeVisible();
+  });
+
   test('in the editor the form is a preview only and sends nothing', async ({ page }) => {
     let calls = 0;
     // Pages may look up the prices (a read, nothing to do with replies); everything else counts.
@@ -760,9 +768,11 @@ test.describe('guest replies', () => {
   // A draft that is saved online (cloud id and edit token on this device), served by a small stand-in for the server.
   async function savedDraftWithServer(page) {
     const wid = '77777777-7777-4777-8777-777777777777', token = 'r'.repeat(43);
-    const server = { version: 1, message: '', preferences: {}, patches: [], dropPatches: false, loseReply: false, getDelay: 0 };
+    const server = { version: 1, message: '', preferences: {}, patches: [], dropPatches: false, loseReply: false, getDelay: 0, slug: null, liveMessage: null, publishes: 0 };
     const wedding = () => ({
-      id: wid, version: server.version, status: 'draft', visibility: 'private', slug: null, name: 'Mira & Arun', category: 'Wedding', template_id: 'minimalist',
+      id: wid, version: server.version, status: server.slug ? 'published' : 'draft', visibility: server.slug ? 'public' : 'private', slug: server.slug, name: 'Mira & Arun',
+      // Like the real server (functions/_shared/live.js): a live invitation says when its saved text is not live yet.
+      live_pending: Boolean(server.slug) && server.message !== server.liveMessage, category: 'Wedding', template_id: 'minimalist',
       title: 'Mira & Arun', event_date: '2027-01-20', location: '', message: server.message, story: '', hosts: '', locale: 'English', theme: {}, preferences: server.preferences,
       cultural_preferences: {}, sections: [], intro_settings: {}, animation_settings: {}, content: { functions: [], copy: {}, gallery: {} }, updated_at: '2026-11-09T10:00:00Z'
     });
@@ -804,8 +814,11 @@ test.describe('guest replies', () => {
       if (url.pathname === `/api/weddings/${wid}/slug-availability`) return json({ available: true, slug: url.searchParams.get('slug'), suggestions: [] });
       if (url.pathname === `/api/weddings/${wid}/publish` && method === 'POST') {
         const body = request.postDataJSON();
+        server.slug = body.slug;
+        server.liveMessage = server.message;     // the live copy is taken now
+        server.publishes += 1;
         server.version += 1;
-        return json({ wedding: { ...wedding(), status: 'published', visibility: 'public', slug: body.slug } });
+        return json({ wedding: wedding() });
       }
       if (url.pathname === '/api/edit-links') return json({ wedding: wedding(), photos: [] });
       return route.abort();
@@ -826,7 +839,7 @@ test.describe('guest replies', () => {
     await expect(dialog.getByText('Current public link')).toBeVisible();
     await expect(dialog.getByRole('button', { name: 'Take offline' })).toBeVisible();
     await expect(dialog.getByRole('button', { name: 'Update live page' })).toHaveCount(0);
-    await expect(dialog.getByText(/Changed something\?/)).toHaveCount(0);
+    await expect(dialog.getByText(/stay private until you choose|Changed something\?/)).toHaveCount(0);
     // Opening it again later is when "update" makes sense.
     await dialog.getByRole('button', { name: 'Close' }).click();
     // The editor then carries a prominent "live" banner whose address is a real link.
@@ -837,7 +850,30 @@ test.describe('guest replies', () => {
     await expect(banner.getByRole('button', { name: 'Copy link' })).toBeVisible();
     await page.getByRole('button', { name: 'Share invitation', exact: true }).click();
     await expect(dialog.getByRole('button', { name: 'Update live page' })).toBeVisible();
-    await expect(dialog.getByText(/Changed something\?/)).toBeVisible();
+    // Saved changes stay private until this button is used (functions/_shared/live.js).
+    await expect(dialog.getByText(/stay private until you choose/)).toBeVisible();
+  });
+
+  test('on a live invitation, saved changes stay private until Update live page, which the editor offers', async ({ page }) => {
+    const { server } = await savedDraftWithServer(page);
+    await openLatestDraft(page);
+    await page.getByRole('button', { name: 'Share invitation', exact: true }).click();
+    const dialog = page.locator('#modal-root');
+    await expect(dialog.getByRole('button', { name: 'Make it live' })).toBeEnabled({ timeout: 15000 });
+    await dialog.getByRole('button', { name: 'Make it live' }).click();
+    await expect(dialog.locator('h2')).toHaveText(/your invitation is live/i, { timeout: 15000 });
+    await dialog.getByRole('button', { name: 'Close' }).click();
+    const banner = page.locator('.live-banner');
+    await expect(banner).toContainText('Changes you make stay private until you update the live page.');
+    await expect(banner.getByRole('button', { name: 'Update live page' })).toHaveCount(0);
+
+    await page.getByLabel(/Welcome message/).fill('Dinner follows the ceremony.');
+    await expect(banner).toContainText('You have changes guests cannot see yet.', { timeout: 15000 });
+    expect(server.liveMessage).not.toBe('Dinner follows the ceremony.');
+    await banner.getByRole('button', { name: 'Update live page' }).click();
+    await expect(banner).toContainText('Guests see your invitation as it is now.', { timeout: 15000 });
+    expect(server.publishes).toBe(2);
+    expect(server.liveMessage).toBe('Dinner follows the ceremony.');
   });
 
   test('a welcome message typed just before a crash is still there when the draft is reopened', async ({ page }) => {

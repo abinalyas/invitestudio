@@ -8,6 +8,7 @@ import {
   readJson,
   success
 } from '../../../_shared/api.js';
+import { withLiveState } from '../../../_shared/live.js';
 
 export async function onRequest(context) {
   const { request, env, params } = context;
@@ -30,7 +31,7 @@ export async function onRequest(context) {
     if (!rows?.[0]) {
       throw new ApiError('The wedding changed elsewhere. Reload before unpublishing.', 409, 'VERSION_CONFLICT');
     }
-    return success(request, env, { wedding: rows[0] });
+    return success(request, env, { wedding: withLiveState(rows[0]) });
   } catch (error) {
     return fail(request, env, error);
   }

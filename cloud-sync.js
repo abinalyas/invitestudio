@@ -350,6 +350,10 @@
     keptLoading = false;
     if (changed && state.page === 'dashboard') window.render();
   }
+  // A photo change on a live invitation is private until "Update live page" (the live copy keeps its own photo list).
+  function markLiveBehind(project) {
+    if (project && project.publishStatus === 'published') { project.livePending = true; localSave(); }
+  }
   window.loadMedia = async function loadMedia() {
     const { project, token, api, ready } = mediaContext();
     if (!project) return;
@@ -381,6 +385,7 @@
         if (slot) form.set('slot', slot);
         await api.uploadMedia(project.cloudId, token, form);
         result.added += 1;
+        markLiveBehind(project);
       } catch (error) {
         result.errors.push({ name: file.name, message: friendlyMediaError(error) });
         if (error.code === 'MEDIA_LIMIT' || error.code === 'RATE_LIMITED' || error.code === 'MEDIA_NOT_CONFIGURED') break;
@@ -427,6 +432,7 @@
     if (!ready) return;
     const photo = (project.photos || []).find(item => item.id === photoId);
     if (photo) photo.alt = alt;
+    markLiveBehind(project);
     window.notifyInviteStudioChange?.();
     try { await api.updateMedia(project.cloudId, token, photoId, { alt }); } catch { await window.loadMedia(); }
   };
@@ -438,13 +444,14 @@
     if (from < 0 || to < 0 || to >= list.length) return;
     [list[from], list[to]] = [list[to], list[from]];
     project.photos = list;
+    markLiveBehind(project);
     window.notifyInviteStudioChange?.();
     try { await api.reorderMedia(project.cloudId, token, list.map(item => item.id)); } catch { await window.loadMedia(); }
   };
   window.deleteMediaPhoto = async function deleteMediaPhoto(photoId) {
     const { project, token, api, ready } = mediaContext();
     if (!ready) return;
-    try { await api.deleteMedia(project.cloudId, token, photoId); } catch { /* the reload below shows the truth */ }
+    try { await api.deleteMedia(project.cloudId, token, photoId); markLiveBehind(project); } catch { /* the reload below shows the truth */ }
     await window.loadMedia();
   };
 
@@ -611,6 +618,11 @@
 
   function transferablePreferences(preferences) {
     const { heroImageUrl, ...rest } = preferences && typeof preferences === 'object' ? preferences : {};
+    // The couple's time zone, from their own device, so "Add to calendar" gives every guest the right time (packaged-templates.js
+    // calendarFor). Taken once and kept: a couple editing later while travelling does not move their wedding.
+    if (!rest.timeZone) {
+      try { const zone = Intl.DateTimeFormat().resolvedOptions().timeZone; if (zone && /^[A-Za-z_]+(?:\/[A-Za-z0-9_+-]+)*$/.test(zone)) rest.timeZone = zone; } catch { /* left floating */ }
+    }
     return rest;
   }
 
@@ -648,6 +660,8 @@
     project.publicSlug = wedding.slug || project.publicSlug || null;
     project.published = wedding.status === 'published';
     project.publishUnlocked = Boolean(wedding.publish_unlocked_at);
+    // Saved changes on a live invitation that guests cannot see until "Update live page" (functions/_shared/live.js).
+    if ('live_pending' in wedding) project.livePending = Boolean(wedding.live_pending);
     if ('paid_tier' in wedding) project.paidTier = wedding.paid_tier || ''; // the price tier that was paid for; designs above it are locked
     project.status = PUBLISH_LABELS[wedding.status] || 'Draft';
     project.updated = wedding.updated_at || 'Just now';
@@ -1226,7 +1240,7 @@
       ? `<div role="alert" class="pub-warn"><strong>The old address will stop working.</strong><p>Guests who have <span>${escapeText(publicLink)}</span> will see "not available". Share the new link with them.</p><label class="pub-check"><input type="checkbox" data-confirm-change ${session.confirmed ? 'checked' : ''}> <span>I understand the old link will stop working.</span></label></div>`
       : '';
     const error = session.error ? `<p class="pub-note bad" role="alert">${escapeText(session.error)}</p>` : '';
-    const success = session.success && !session.paidLive ? '<p class="pub-note ok" role="status">Your invitation is live. Share the link below.</p>' : '';
+    const success = session.success && !session.paidLive ? '<p class="pub-note ok" role="status">Your invitation is live. Copy the link above to share it.</p>' : '';
     const saved = project.cloudStatus === 'saved';
     const saveStatus = `<p class="pub-note" role="status" data-publish-save-status ${saved ? 'hidden' : ''}>${saved ? '' : escapeText(window.cloudSaveLabel(project))}</p>`;
     const info = session.info ? `<p class="pub-note ok" role="status" data-payment-info>${escapeText(session.info)}</p>` : '';
@@ -1293,7 +1307,7 @@
     // Straight after going live there is nothing to update yet, so the dialog only shows the link (and Close / Take offline).
     const justWentLive = live && session.success && !session.changing;
     const explainer = justWentLive ? (session.paidLive ? '<p class="pub-fine" data-edit-hint>Need to change something? Open <strong>My invitations</strong>, choose <strong>Edit</strong>, then <strong>Update live page</strong>.</p>' : '') : live
-      ? '<p class="pub-fine">Changed something? Choose <strong>Update live page</strong>. <strong>Take offline</strong> stops the link.</p>'
+      ? (project.livePending ? '<p class="pub-fine"><strong>You have changes guests cannot see yet.</strong> Choose <strong>Update live page</strong> to send them. <strong>Take offline</strong> stops the link.</p>' : '<p class="pub-fine">Changes you save stay private until you choose <strong>Update live page</strong>. <strong>Take offline</strong> stops the link.</p>')
       : '';
 
     // Draft preview link (docs/DRAFT_PREVIEW.md): the way to show family before going live. Once live it is only shown while a
@@ -1759,6 +1773,35 @@
     await publishFromDialog(project, { auto: true });
   }
 
+  // "Update live page" from the editor: guests get the invitation as it is now. Waits (up to 15 seconds) for a save in
+  // progress to land first, so the live page never misses the last change. Returns true when the live page was updated.
+  window.updateLivePage = async function updateLivePage() {
+    const project = typeof current === 'function' ? current() : null;
+    if (!project || project.publishStatus !== 'published' || !project.publicSlug || !window.inviteStudioApi?.enabled) return false;
+    if (project.cloudStatus !== 'saved') {
+      queueCloudSave(project, 0);
+      for (let i = 0; i < 30 && project.cloudStatus !== 'saved'; i += 1) await new Promise(resolve => setTimeout(resolve, 500));
+      if (project.cloudStatus !== 'saved') { if (window.toast) toast('Your last change is still saving. Try again in a moment.'); return false; }
+    }
+    project.liveUpdating = true;
+    paintStatus(project);
+    try {
+      const result = await window.inviteStudioApi.publishWedding(project.cloudId, tokenFor(project.cloudId), project.cloudVersion, project.publicSlug, {});
+      project.cloudVersion = result.wedding?.version || project.cloudVersion;
+      project.livePending = false;
+      project.liveUpdating = false;
+      localSave();
+      paintStatus(project);
+      if (window.toast) toast('Your live page is updated. Guests now see your changes.');
+      return true;
+    } catch (error) {
+      project.liveUpdating = false;
+      paintStatus(project);
+      if (window.toast) toast(error.code === 'VERSION_CONFLICT' || error.code === 'PUBLISH_CONFLICT' ? 'Your invitation changed on another device. Reload, then update the live page.' : (error.message || 'The live page could not be updated. Please try again.'));
+      return false;
+    }
+  };
+
   async function publishFromDialog(project, { auto = false } = {}) {
     const session = publishSession;
     if (!session || (!auto && !canPublish(project, session))) return;
@@ -1773,6 +1816,7 @@
       project.publicSlug = session.typed;
       project.status = 'Published';
       project.cloudVersion = result.wedding?.version || project.cloudVersion;
+      project.livePending = false;
       project.cloudStatus = 'saved';
       project.cloudSavedAt = Date.now();
       project.cloudError = '';

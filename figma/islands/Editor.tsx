@@ -693,10 +693,13 @@ export function EditorPage() {
           {active === "home" ? (
             <div className="editor-form">
               <p className="tiny muted">The first thing guests see: names, date, place and welcome message. Always shown.</p>
-              <label>
-                Line above your names <span className="optional">(optional)</span>
-                <input value={snap.pretitle} placeholder="e.g. The wedding of" onChange={event => set({ pretitle: event.target.value })} />
-              </label>
+              {/* Packaged designs ignore this field: their own line above the names is the Hosts line or a Wording line. */}
+              {!snap.designPackaged ? (
+                <label>
+                  Line above your names <span className="optional">(optional)</span>
+                  <input value={snap.pretitle} placeholder="e.g. The wedding of" onChange={event => set({ pretitle: event.target.value })} />
+                </label>
+              ) : null}
               <label>
                 Couple or celebration names
                 <input
@@ -751,10 +754,13 @@ export function EditorPage() {
 
           {active === "story" ? (
             <div className="editor-form">
-              <label>
-                Heading <span className="optional">(optional)</span>
-                <input value={snap.storyTitle} placeholder="e.g. Our story" onChange={event => set({ storyTitle: event.target.value })} />
-              </label>
+              {/* Packaged designs show their own story title, edited under Wording below or in the preview. */}
+              {!snap.designPackaged ? (
+                <label>
+                  Heading <span className="optional">(optional)</span>
+                  <input value={snap.storyTitle} placeholder="e.g. Our story" onChange={event => set({ storyTitle: event.target.value })} />
+                </label>
+              ) : null}
               <label>
                 Your story
                 <textarea rows={6} data-field="storyCopy" value={snap.storyCopy} placeholder={snap.shown.story || undefined} onChange={event => set({ storyCopy: event.target.value })} />
@@ -840,11 +846,21 @@ function ShareGuide({ snap }: { snap: EditorSnapshot }) {
         <div className="live-main">
           <strong className="live-title">Your invitation is live</strong>
           <a className="live-link" href={url} target="_blank" rel="noopener noreferrer">{url.replace(/^https?:\/\//, "")}</a>
-          <p className="live-hint">
-            Made changes? Choose <strong>Share invitation</strong>, then <strong>Update live page</strong>.
-          </p>
+          {/* Saved changes stay private until the couple chooses to update the live page (functions/_shared/live.js). */}
+          {snap.livePending ? (
+            <p className="live-hint live-pending" role="status">
+              <strong>You have changes guests cannot see yet.</strong> Choose <strong>Update live page</strong> when you are ready.
+            </p>
+          ) : (
+            <p className="live-hint">Guests see your invitation as it is now. Changes you make stay private until you update the live page.</p>
+          )}
         </div>
         <div className="live-actions">
+          {snap.livePending ? (
+            <button type="button" className="btn small primary" disabled={snap.liveUpdating} onClick={() => void bridge.updateLivePage()}>
+              {snap.liveUpdating ? "Updating…" : "Update live page"}
+            </button>
+          ) : null}
           <a className="btn small" href={url} target="_blank" rel="noopener noreferrer">Open</a>
           <button type="button" className="btn small" onClick={() => void copyLink(url)}>{copied === "yes" ? "Copied" : copied === "no" ? "Select the link to copy" : "Copy link"}</button>
           <button type="button" className="btn small" onClick={() => bridge.openShareCard()}>Share card</button>
