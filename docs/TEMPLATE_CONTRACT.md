@@ -617,3 +617,8 @@ One wooden music box is pinned for the whole invitation (the Snow Globe's pinned
   **`data-chime`**, a new platform marker (`template-widgets.js`): a tap on it also plays a short sound
   (`wind.mp3`, a key being wound) when the page has music and the guest has not turned it off. That same tap is the
   touch that lets the music start.
+- **Opening film** (`data-play-video`, a platform marker): the cover's "Wind the key" button plays
+  `intro-<wood>.mp4` (6 s, muted, about 300 KB) over the closed box: the key turns and the lid lifts. It ends on the empty
+  open box, the figures rise onto their stand as it fades, and only then does the page scroll on. The same tap starts the
+  music and the wind-up chime. It plays once a visit, never in the editor, and is skipped under reduced motion or on a
+  slow or data-saving connection (the scroll-driven opening still works without it).
