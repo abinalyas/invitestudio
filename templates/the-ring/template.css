@@ -41,6 +41,14 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offse
 .ring{position:absolute;inset:0}
 .ring-poster{position:absolute;left:50%;top:calc(var(--frame-h,760px) * .08);width:min(84cqw,440px);translate:-50% 0;transition:opacity .6s var(--ease)}
 .ring[data-ring-ready] .ring-poster{opacity:0}
+/* the opening film: "Begin" plays a velvet ring box opening where the ring sits; as it ends the box fades and the ring
+ * rises out of its glow. data-video-playing / data-video-done come from the platform. */
+.intro{position:absolute;left:50%;width:min(100cqw,520px);aspect-ratio:3/4;top:calc(var(--frame-h,760px) * .33 - min(100cqw,520px) * .733);translate:-50% 0;opacity:0;pointer-events:none;transition:opacity 1s;-webkit-mask-image:radial-gradient(48% 44% at 50% 52%,#000 62%,transparent 100%);mask-image:radial-gradient(48% 44% at 50% 52%,#000 62%,transparent 100%)}
+.stage[data-still] .intro{display:none}
+:root[data-video-playing] .intro{opacity:1;transition:none}
+:root[data-video-playing] .ring,:root[data-video-waiting] .ring{opacity:0}
+:root[data-video-done] .ring{animation:ring-in 1.6s var(--ease) both}
+@keyframes ring-in{from{opacity:0;translate:0 8%;scale:.7}to{opacity:1;translate:0 0;scale:1}}
 
 /* header */
 .site-header{position:sticky;top:0;z-index:30;height:64px;margin-bottom:-64px;padding:0 20px;display:flex;align-items:center;justify-content:space-between}

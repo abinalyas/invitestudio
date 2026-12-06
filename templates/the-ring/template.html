@@ -4,6 +4,7 @@
     <div class="ring" data-ring3d data-metal="{{opt_metal}}" data-stone="{{opt_stone}}" data-engrave="{{a}}<!--if b--> &amp; {{b}}<!--/if--><!--if date--> · {{day}} · {{upper:month_short}} · {{year}}<!--/if-->">
       <img class="ring-poster" data-ring-poster src="/templates/the-ring/assets/ring-{{opt_metal}}-{{opt_stone}}.webp" alt="">
     </div>
+    <video class="intro" data-video="intro" data-video-onload src="/templates/the-ring/assets/intro-{{opt_backdrop}}.mp4" muted playsinline preload="auto"></video>
   </div>
 </div>
 <header class="site-header">
@@ -25,7 +26,7 @@
     <p class="line" data-reveal="fade" style="--rd:.15s">{{edit:copy:hero_line}}</p>
     <p class="chip" data-reveal="fade" style="--rd:.25s"><span class="rule"></span><span><!--if date--><span<!--if editable--> data-edit="date" data-raw="{{date_iso}}"<!--/if-->>{{day}} · {{upper:month_short}} · {{year}}</span><!--else-->{{edit:date_long}}<!--/if--><!--if place--> · {{upper:edit:place}}<!--/if--></span><span class="rule"></span></p>
   </div>
-  <!--if welcome--><button class="cue" type="button" data-scroll-to="invitation">{{upper:copy:cue}} {{icon:chevron-down}}</button><!--/if-->
+  <!--if welcome--><button class="cue" type="button" data-scroll-to="invitation" data-play-video="intro">{{upper:copy:cue}} {{icon:chevron-down}}</button><!--/if-->
 </section>
 
 <!--part:functions-->
