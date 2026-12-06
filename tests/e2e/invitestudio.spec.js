@@ -1,6 +1,14 @@
 const { completeSetupSteps, openLatestDraft } = require('../support/setup');
 const { test, expect } = require('@playwright/test');
 
+// A guest's invitation with music opens behind a "Tap to open" veil (the tap starts the music); a guest taps it first.
+async function tapToOpen(page) {
+  const veil = page.locator('[data-gate-veil]');
+  await veil.first().waitFor({ state: 'visible', timeout: 5000 });
+  await veil.first().click();
+  await expect(veil).toHaveCount(0);
+}
+
 test.beforeEach(async ({ page }) => {
   await page.goto('/');
   await page.evaluate(() => localStorage.clear());
@@ -235,6 +243,7 @@ test.describe('guest replies', () => {
     await page.goto('/s/' + slug);
     await page.evaluate(() => localStorage.clear());
     await page.reload();
+    await tapToOpen(page);
     await page.locator('[data-rsvp-open]').click();
     const dialog = page.getByRole('dialog');
     await expect(dialog.getByText('Only the couple can see your reply.')).toBeVisible();
@@ -272,6 +281,7 @@ test.describe('guest replies', () => {
   test('the private link opens the reply and leaves the address bar', async ({ page }) => {
     const { token } = await stubApi(page, online);
     await page.goto('/s/' + slug);
+    await tapToOpen(page);
     await page.locator('[data-rsvp-open]').click();
     await page.getByLabel('Your name').fill('Kiran');
     await page.getByLabel('Sorry, I cannot make it').check();

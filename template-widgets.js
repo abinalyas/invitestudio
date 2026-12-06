@@ -7,6 +7,11 @@
  *                           slow connection.
  *   data-play-video="name"  on a button: plays that film on a tap if it has not played (its data-scroll-to then waits for the
  *                           end); while it plays, the tap stops it and scrolls at once.
+ *   (Tap to open)           on a guest's page with music, the platform opens the invitation behind a light veil and a
+ *                           "Tap to open" button: browsers start sound only after a tap, and scrolling is not one. That tap starts
+ *                           the music, and the opening, the opening film and scrolling wait for it. Not when the guest turned
+ *                           music off, under reduced motion, in the editor, or where the design opens with its own button
+ *                           (data-intro-manual, data-typewriter-begin). data-no-gate on the invitation opts out.
  *   data-chime="url"        on a button: also plays that short sound (a key being wound, a bell) when tapped, if the page has
  *                           the music button and the guest has not turned music off. The tap is a real touch, so it may sound.
  *   data-menu-toggle        open or close the template's menu (the .main-nav next to it)
@@ -179,6 +184,70 @@
   function remember(key) { try { window.sessionStorage.setItem(key, "1"); } catch (e) { /* played again next time */ } }
   function forget(key) { try { window.sessionStorage.removeItem(key); } catch (e) { /* nothing to forget */ } }
   function sizeIntro(el, frame) { el.style.setProperty("--intro-h", (frame ? frame.clientHeight : window.innerHeight) + "px"); }
+  /* ---------- "Tap to open" (the first tap starts the music) ---------- */
+  // Browsers let a page start sound only after a tap, and scrolling is not one, so guests who only scroll heard the music
+  // halfway down, at their first tap. On a guest's page with music (a sound button), the invitation now opens with a light
+  // veil and "Tap to open": that tap starts the music, and only then do the opening, the opening film and scrolling begin.
+  // Not when the guest turned the music off, under reduced motion, in the editor, nor where the design opens with its own
+  // button (data-intro-manual, data-typewriter-begin) or opts out (data-no-gate on the invitation).
+  var gateWait = new WeakMap();
+  function gateWanted(root) {
+    if (!root || root.hasAttribute("data-gate-open") || root.hasAttribute("data-no-gate")) return false;
+    if (root.hasAttribute("data-gate")) return true;
+    if (soundOn || soundOff() || reduce()) return false;
+    if (!root.querySelector("[data-sound-toggle]") || root.closest("[data-still]")) return false;
+    if (root.querySelector("[data-intro-manual],[data-intro][data-wait],[data-typewriter-begin]")) return false;
+    setupGate(root);
+    return root.hasAttribute("data-gate");
+  }
+  // Runs `fn` once the gate has been tapped (at once if there is none).
+  function gateLater(root, fn) {
+    if (!root || !root.hasAttribute("data-gate")) { fn(); return; }
+    var list = gateWait.get(root) || [];
+    list.push(fn); gateWait.set(root, list);
+  }
+  function setupGate(root) {
+    if (root.hasAttribute("data-gate") || root.hasAttribute("data-gate-open")) return;
+    var frame = scroller(root), box = frame || document.documentElement, before = box.style.overflow;
+    var gate = document.createElement("div");
+    gate.setAttribute("data-gate-veil", "");
+    gate.setAttribute("role", "button");
+    gate.setAttribute("tabindex", "0");
+    gate.setAttribute("aria-label", "Tap to open the invitation with music");
+    // It covers the invitation's first screen only (never the app around a preview): the frame it scrolls in, else the window.
+    var h = Math.min(frame ? frame.clientHeight : window.innerHeight, root.offsetHeight || 9999);
+    try { if (getComputedStyle(root).position === "static") root.style.position = "relative"; } catch (e) { /* positioned by its template */ }
+    gate.style.cssText = "position:absolute;top:" + (frame ? Math.max(0, frame.scrollTop - root.offsetTop) : 0) + "px;height:" + h + "px;" +
+      "left:0;right:0;z-index:2147483000;display:flex;align-items:flex-end;justify-content:center;padding-bottom:max(5vh,34px);cursor:pointer;" +
+      "background:linear-gradient(to bottom,rgba(0,0,0,0) 45%,rgba(0,0,0,.42));-webkit-tap-highlight-color:transparent";
+    var pill = document.createElement("span");
+    pill.style.cssText = "display:inline-flex;align-items:center;gap:10px;min-height:52px;padding:0 26px;border-radius:999px;" +
+      "background:rgba(255,255,255,.9);color:#1c1714;font:600 15px/1 system-ui,-apple-system,'Segoe UI',sans-serif;letter-spacing:.04em;" +
+      "box-shadow:0 10px 30px rgba(0,0,0,.28)";
+    pill.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l11-2v13"></path><circle cx="6" cy="18" r="3"></circle><circle cx="17" cy="16" r="3"></circle></svg><span>Tap to open</span>';
+    gate.appendChild(pill);
+    try { pill.animate([{ transform: "scale(1)" }, { transform: "scale(1.05)" }, { transform: "scale(1)" }], { duration: 1800, iterations: Infinity, easing: "ease-in-out" }); } catch (e) { /* still */ }
+    root.insertBefore(gate, root.firstChild);
+    root.setAttribute("data-gate", "");
+    box.style.overflow = "hidden";
+    var opened = false;
+    function open() {
+      if (opened) return;
+      opened = true;
+      // The music starts from this same tap (the page-wide listener hears it first); this only makes sure it was tried.
+      if (!soundOn && !soundOff()) soundPlay();
+      root.removeAttribute("data-gate");
+      root.setAttribute("data-gate-open", "");
+      box.style.overflow = before;
+      try { gate.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 350, easing: "ease-out" }); } catch (e) { /* removed at once */ }
+      window.setTimeout(function () { if (gate.parentNode) gate.parentNode.removeChild(gate); }, 340);
+      (gateWait.get(root) || []).forEach(function (fn) { try { fn(); } catch (e) { /* one opening failing does not stop the rest */ } });
+      gateWait.delete(root);
+    }
+    gate.addEventListener("click", open);
+    gate.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(); } });
+    try { gate.focus({ preventScroll: true }); } catch (e) { /* not focusable here */ }
+  }
   function setupIntro(el) {
     // Kept clean (not waiting, not started) so it can be played again.
     var clean = el.cloneNode(true); clean.removeAttribute("data-wait");
@@ -191,7 +260,10 @@
     box.style.overflow = "hidden"; // the page stays still behind the opening
     introLive.add(el);
     introState.set(el, { key: key, demo: wait, frame: frame, timer: 0, timers: [], video: null, started: false, finished: false, unlock: function () { box.style.overflow = before; } });
-    if (!wait) startIntro(el);
+    if (wait) return;
+    var root = el.closest("[data-packaged-template]");
+    if (gateWanted(root)) { gateLater(root, function () { startIntro(el); }); return; }
+    startIntro(el);
   }
   // The opening's muted video, if it has one: only the file that fits the frame (portrait or landscape) is fetched.
   // `onTime` hears the playback position; `onFail` hears that the video cannot play (an error; autoplay refused is not one).
@@ -323,6 +395,15 @@
     if (soundAudio.getAttribute("data-src") !== src) {
       soundAudio.setAttribute("data-src", src); soundAudio.src = src;
       try { soundAudio.load(); } catch (e) { /* fetched on play instead */ }
+      // iPhones ignore preload for sound and only fetch the track on the first tap, so the music came seconds late on mobile
+      // data. The whole track is fetched now instead, and the player switches to it while it is still silent.
+      try {
+        fetch(src).then(function (r) { return r.ok ? r.blob() : null; }).then(function (blob) {
+          if (!blob || !soundAudio || soundAudio.getAttribute("data-src") !== src || soundOn || !soundAudio.paused) return;
+          soundAudio.src = URL.createObjectURL(blob);
+          try { soundAudio.load(); } catch (e) { /* plays from the file on the first tap */ }
+        }).catch(function () { /* plays from the network instead */ });
+      } catch (e) { /* no fetch: plays from the network */ }
     }
   }
   function soundSync() {
@@ -1178,6 +1259,7 @@
     Array.prototype.forEach.call(scope.querySelectorAll("[data-typewriter]:not([data-typewriter-ready])"), setupTypewriter);
     Array.prototype.forEach.call(scope.querySelectorAll("[data-sound-toggle]"), function (b) { soundButtons.add(b); });
     soundSync();
+    Array.prototype.forEach.call(scope.querySelectorAll("[data-packaged-template]:not([data-gate]):not([data-gate-open])"), function (root) { gateWanted(root); });
     arm(scope);
     Array.prototype.forEach.call(scope.querySelectorAll("[data-countdown]"), function (el) { roots.add(el); });
     if (roots.size) { tick(); if (!timer) timer = window.setInterval(function () { tick(); if (!roots.size) { window.clearInterval(timer); timer = null; } }, 1000); }
@@ -1375,7 +1457,7 @@
     // what the film reveals. It is never held for more than a few seconds.
     function release() { scope.removeAttribute("data-video-waiting"); }
     scope.setAttribute("data-video-waiting", "");
-    window.setTimeout(function () { if (!scope.hasAttribute("data-video-playing")) release(); }, 4000);
+    var waitTimer = window.setTimeout(function () { if (!scope.hasAttribute("data-video-playing")) release(); }, 4000);
     function begin() {
       if (begun) return;
       begun = true;
@@ -1384,8 +1466,12 @@
       if (r.top < -120 || r.top > (window.innerHeight || 800)) { release(); return; }
       window.setTimeout(function () { runOpeningFilm(scope, film, true); release(); }, 450);
     }
-    if (film.readyState >= 3) begin();
-    else { film.addEventListener("canplay", begin, { once: true }); try { film.load(); } catch (err) { /* it loads on its own */ } }
+    function ready() {
+      if (film.readyState >= 3) begin();
+      else { film.addEventListener("canplay", begin, { once: true }); try { film.load(); } catch (err) { /* it loads on its own */ } }
+    }
+    if (gateWanted(scope)) { window.clearTimeout(waitTimer); gateLater(scope, function () { waitTimer = window.setTimeout(function () { if (!scope.hasAttribute("data-video-playing")) release(); }, 4000); ready(); }); }
+    else ready();
   }
 
   if (typeof MutationObserver !== "undefined") {
