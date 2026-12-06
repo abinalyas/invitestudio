@@ -602,3 +602,18 @@ Every text block on the letter is typed out as it passes the roller.
   first tap or key press anywhere. That tap also starts the music, and typing begins a moment later so the first clicks
   are heard. A guest who scrolls on without tapping still gets the whole letter, typed in silence. Editor and
   thumbnails never show the button.
+
+### The Music Box (implemented)
+
+One wooden music box is pinned for the whole invitation (the Snow Globe's pinned-object pattern, `--mb-*` timelines).
+
+- **Layers, not one picture**: the open box is drawn empty (`box-open-<wood>.webp`), and the figures are a separate
+  cut-out (`figs-<figures>.webp`) standing on its brass turntable, so they can turn (a CSS flat turn, `spin`) and be
+  reflected, smaller and fainter, in the lid's mirror. The closed box (`box-closed-<wood>.webp`, with the initials on its
+  plate) lies over it and fades as the cover scrolls away, so the lid seems to open; at the footer it closes again.
+- **Options**: `wood` (walnut, ivory) and `figures` (couple, swans), giving four combinations from six pictures.
+  `still-<wood>-<figures>.webp` are flat pictures of the open box for the editor and older browsers.
+- **Sound**: its own 60-second music-box waltz (`assets/music/music-box.mp3`). The cover's "Wind the key" button carries
+  **`data-chime`**, a new platform marker (`template-widgets.js`): a tap on it also plays a short sound
+  (`wind.mp3`, a key being wound) when the page has music and the guest has not turned it off. That same tap is the
+  touch that lets the music start.

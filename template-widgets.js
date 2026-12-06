@@ -1,6 +1,8 @@
 /* © 2026 InviteStudio. All rights reserved. These templates, artwork and code are licensed only for use in an invitation built and hosted on InviteStudio (see /terms). Copying, extracting or re-hosting them is not permitted. */
 /* Shared behaviour for packaged templates (see packaged-templates.js). Templates carry only markers:
  *   data-scroll-to="name"   scroll to the section marked data-tpl-section="name" inside the same invitation
+ *   data-chime="url"        on a button: also plays that short sound (a key being wound, a bell) when tapped, if the page has
+ *                           the music button and the guest has not turned music off. The tap is a real touch, so it may sound.
  *   data-menu-toggle        open or close the template's menu (the .main-nav next to it)
  *   data-countdown="YYYY-MM-DD" with [data-cd="days|hours|minutes|seconds"] children
  *   data-reveal             fade (and rise, or scale) in once, when scrolled into view. The template styles the hidden
@@ -1246,6 +1248,10 @@
     if (closest(path, function (n) { return n.hasAttribute("data-intro-replay"); })) {
       replayIntro(closest(path, function (n) { return n.hasAttribute("data-packaged-template"); }));
       return;
+    }
+    var chime = closest(path, function (n) { return n.hasAttribute("data-chime"); });
+    if (chime && e.isTrusted !== false && soundButtons.size && !soundOff()) {
+      try { var bell = new Audio(chime.getAttribute("data-chime")); bell.volume = 0.8; var played = bell.play(); if (played && played.catch) played.catch(function () { /* sound is decoration */ }); } catch (err) { /* no sound */ }
     }
     var link = closest(path, function (n) { return n.hasAttribute("data-scroll-to"); });
     if (!link) return;

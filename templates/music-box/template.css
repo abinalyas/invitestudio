@@ -1,0 +1,223 @@
+/* The Music Box. Plain page CSS; scripts/build-templates.mjs scopes it under .tpl-mb and prefixes class names.
+ * One wooden music box stays with the guest the whole way. On the cover it is closed, the couple's initials on its brass
+ * plate. Scrolling winds it open: the lid lifts, the couple's song plays, and the two figures inside turn slowly on their
+ * brass stand, reflected in the lid's mirror. Events come out as punched music cards, photos sit in oval brass mirrors,
+ * and at the reply the figures rise and dance in a warm light. At the very end the lid closes again.
+ * The couple chooses the box (walnut or ivory) and who dances inside (the couple or two swans): manifest "options",
+ * data-opt-* on the invitation.
+ * Where scroll-linked animation runs (and motion is welcome) the box is pinned; elsewhere, and in the editor (data-still),
+ * each section shows a still picture of the open box in a plain column. */
+@font-face{font-family:"Cormorant Garamond";font-weight:500;font-style:normal;font-display:swap;src:url("/assets/scene-fonts/cormorant-garamond-latin-500-normal.woff2") format("woff2")}
+@font-face{font-family:"Cormorant Garamond";font-weight:500;font-style:italic;font-display:swap;src:url("/assets/scene-fonts/cormorant-garamond-latin-500-italic.woff2") format("woff2")}
+@font-face{font-family:"Cormorant Garamond";font-weight:600;font-style:normal;font-display:swap;src:url("/assets/scene-fonts/cormorant-garamond-latin-600-normal.woff2") format("woff2")}
+@font-face{font-family:"Pinyon Script";font-weight:400;font-style:normal;font-display:swap;src:url("/assets/scene-fonts/pinyon-script-latin-400-normal.woff2") format("woff2")}
+@font-face{font-family:"Jost";font-weight:400;font-style:normal;font-display:swap;src:url("/assets/scene-fonts/jost-latin-400-normal.woff2") format("woff2")}
+@font-face{font-family:"Jost";font-weight:500;font-style:normal;font-display:swap;src:url("/assets/scene-fonts/jost-latin-500-normal.woff2") format("woff2")}
+
+*{box-sizing:border-box}
+:root{--bg:#3a1220;--glow:#5a1c30;--ink:#f4e9dc;--soft:#d4c2b0;--gold:#e2c27f;--line:rgba(226,194,127,.4);--btn:#e2c27f;--btn-ink:#3a1220;
+  --card:#f6ecdc;--card-ink:#3a2a22;--card-soft:#5a463a;--card-accent:#8a3a4a;
+  --serif:"Cormorant Garamond",Georgia,"Times New Roman",serif;--script:"Pinyon Script","Cormorant Garamond",cursive;--sans:"Jost",Arial,sans-serif;--ease:cubic-bezier(.22,1,.36,1);
+  --fh:var(--frame-h,760px);
+  container-type:inline-size;position:relative;isolation:isolate;width:100%;margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.6;overflow:clip;-webkit-font-smoothing:antialiased}
+img{display:block;max-width:100%}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+h1,h2,h3,p,figure{margin:0}
+svg{fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+em{font-style:italic;color:var(--gold)}
+[data-tpl-section]{scroll-margin-top:64px}
+button:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.wrap{width:min(100% - 44px,620px);margin:0 auto}
+.kicker{font:500 .72rem/1.4 var(--sans);letter-spacing:.26em;text-transform:uppercase;color:var(--soft);margin-bottom:8px}
+.title{font:500 clamp(2.3rem,9.5cqw,3.5rem)/1.02 var(--serif);text-wrap:balance}
+.lbl{font:500 .66rem/1 var(--sans);letter-spacing:.22em;color:var(--soft)}
+.section-head{text-align:center;margin-bottom:26px}
+
+@keyframes bob{0%,100%{translate:0 0}50%{translate:0 6px}}
+/* the figures turn on their stand, as a music box's do: a flat turn, slower at the front and back */
+@keyframes spin{0%{scale:1 1;filter:brightness(1)}22%{scale:.06 1;filter:brightness(.8)}25%{scale:-.06 1}50%{scale:-1 1;filter:brightness(1)}72%{scale:-.06 1;filter:brightness(.8)}75%{scale:.06 1}100%{scale:1 1;filter:brightness(1)}}
+@keyframes float{from{translate:0 0;opacity:0}15%{opacity:.9}to{translate:var(--nx,10px) -150px;opacity:0}}
+
+/* the box: in the cover until the page can pin it */
+.stage{position:absolute;inset:0;z-index:0;pointer-events:none}
+.stage-pin{--bw:min(78cqw,calc(var(--fh) * .44),440px);--btop:max(196px,calc(var(--fh) * .25));position:absolute;top:0;left:0;right:0;height:var(--fh);overflow:hidden;background:radial-gradient(70% 50% at 50% 50%,var(--glow),var(--bg) 74%)}
+.box{position:absolute;left:50%;top:var(--btop);width:var(--bw);aspect-ratio:660/876;translate:-50% 0;transform-origin:50% 0}
+.inside,.b-open,.lid,.lid img{position:absolute;inset:0;width:100%;height:100%}
+.b-open,.lid img,.inline-box{-webkit-mask-image:radial-gradient(54% 60% at 50% 50%,#000 80%,transparent);mask-image:radial-gradient(54% 60% at 50% 50%,#000 80%,transparent)}
+.glow{position:absolute;left:10%;right:10%;top:18%;aspect-ratio:1;border-radius:50%;background:radial-gradient(closest-side,rgba(255,214,150,.3),rgba(255,214,150,0));opacity:.5}
+/* the figures stand on the brass turntable; their reflection turns in the lid's mirror */
+.stand{position:absolute;left:49%;bottom:43.5%;height:31%;translate:-50% 0;display:flex;justify-content:center}
+:root[data-opt-figures="swans"] .stand{height:14.5%}
+.dance{display:flex;justify-content:center;height:100%}
+.spin{display:flex;justify-content:center;height:100%;animation:spin 10s ease-in-out infinite}
+.figs{height:100%;width:auto;max-width:none;filter:drop-shadow(0 6px 6px rgba(0,0,0,.35))}
+.mirror{position:absolute;left:25.5%;top:9.5%;width:47%;height:21%;border-radius:50%;overflow:hidden;opacity:.42;display:flex;justify-content:center}
+.mirror .spin{position:absolute;left:50%;bottom:-62%;height:118%;translate:-50% 0;animation-delay:-5s;filter:blur(.4px)}
+:root[data-opt-figures="swans"] .mirror .spin{height:58%;bottom:-8%}
+.plate{position:absolute;left:48.3%;top:50.2%;translate:-50% -50%;max-width:36%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:400 calc(var(--bw) * .068)/1.2 var(--script);color:#5c3f12;text-shadow:0 1px 0 rgba(255,236,190,.55)}
+.notes{position:absolute;left:0;right:0;top:4%;height:40%;opacity:0}
+.notes i{position:absolute;bottom:0;left:var(--x);font:normal 400 calc(var(--bw) * .07)/1 var(--serif);color:var(--gold);text-shadow:0 0 8px rgba(226,194,127,.6);opacity:0;animation:float var(--d,6s) ease-out var(--dl,0s) infinite}
+.notes i:nth-child(1){--x:6%;--d:6s;--dl:-1s;--nx:-12px}.notes i:nth-child(2){--x:86%;--d:7s;--dl:-3s}.notes i:nth-child(3){--x:16%;--d:6.5s;--dl:-4.5s}
+.notes i:nth-child(4){--x:78%;--d:5.5s;--dl:-2s;--nx:-16px}.notes i:nth-child(5){--x:2%;--d:7.5s;--dl:-6s}.notes i:nth-child(6){--x:92%;--d:6.2s;--dl:-.5s;--nx:-10px}
+.notes i:nth-child(7){--x:24%;--d:8s;--dl:-7s}.notes i:nth-child(8){--x:70%;--d:6.8s;--dl:-5s;--nx:-8px}
+
+/* header */
+.site-header{position:sticky;top:0;z-index:30;height:64px;margin-bottom:-64px;padding:0 20px;display:flex;align-items:center;justify-content:space-between}
+.brand{font:400 1.7rem/1 var(--script);color:var(--gold)}
+.brand span{margin:0 3px}
+.nav{display:flex;align-items:center;gap:clamp(14px,3cqw,30px)}
+.nav button{font:500 .8rem/1 var(--sans);letter-spacing:.06em;color:var(--soft);padding:12px 0}
+.nav button:hover,.nav button:focus-visible{color:var(--ink)}
+.nav .nav-cta{min-height:40px;padding:0 18px;border-radius:999px;border:1px solid var(--gold);color:var(--ink)}
+.menu-toggle{display:none;width:44px;height:44px;place-items:center;color:var(--ink);font-size:1.3rem;border-radius:50%;background:rgba(42,14,22,.6);border:1px solid rgba(226,194,127,.35)}
+
+section,.site-footer{position:relative;z-index:1}
+.inline-box{width:min(70cqw,340px);margin:0 auto 18px}
+
+/* cover: names above the box, the date below it */
+.hero{min-height:max(660px,var(--fh));display:flex;flex-direction:column;justify-content:space-between;align-items:center;padding:78px 22px 22px;text-align:center}
+.hero-text{display:flex;flex-direction:column;align-items:center;gap:4px;max-width:720px}
+.names{font:500 clamp(2.4rem,calc(76cqw / max(var(--nl,6),6)),3.8rem)/1.02 var(--serif);overflow-wrap:anywhere;text-wrap:balance}
+.names i{color:var(--gold)}
+.names[data-long]{font-size:clamp(2rem,calc(64cqw / max(var(--nl,6),6)),3.1rem)}
+.line{font:italic 500 1.2rem/1.3 var(--serif);color:var(--soft)}
+.hero-foot{display:flex;flex-direction:column;align-items:center;gap:4px}
+.when{font:italic 500 1.4rem/1.3 var(--serif)}
+.where{font:500 .72rem/1.4 var(--sans);letter-spacing:.24em;color:var(--gold)}
+.cue{display:flex;align-items:center;gap:10px;min-height:46px;margin-top:6px;padding:0 20px;border:1px solid var(--line);border-radius:999px;font:500 .68rem/1 var(--sans);letter-spacing:.22em;color:var(--ink)}
+.cue svg{width:20px;height:20px;color:var(--gold);transform-origin:50% 35%;animation:wind 3s ease-in-out infinite}
+@keyframes wind{0%,60%,100%{rotate:0deg}75%{rotate:-25deg}90%{rotate:10deg}}
+
+/* the date */
+.band{padding:80px 0}
+.band-text{display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center}
+.date-big{font:500 clamp(2rem,8cqw,3rem)/1.1 var(--serif)}
+.date-big em{display:block}
+.meta{display:flex;gap:10px;align-items:baseline;color:var(--soft)}
+.venue{font:500 1.15rem/1.4 var(--serif)}
+.venue span{color:var(--soft)}
+.link{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 20px;border:1px solid var(--line);border-radius:999px;font:500 .76rem/1 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--gold)}
+.link svg,.ev-link svg{width:14px;height:14px}
+.count{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;width:min(100%,420px);margin-top:8px}
+.count>div{display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 0 12px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.count strong{font:600 1.9rem/1 var(--serif);color:var(--gold)}
+.count small{font:500 .6rem/1 var(--sans);letter-spacing:.2em;color:var(--soft)}
+.note{max-width:34em;margin-top:12px;font:italic 500 1.1rem/1.45 var(--serif);color:var(--soft)}
+
+/* our story: verses on a cream card */
+.story{padding:80px 0}
+.chapters{display:flex;flex-direction:column;gap:20px;max-width:520px;margin:0 auto;padding:26px 24px;border-radius:4px;background:var(--card);color:var(--card-ink);box-shadow:0 18px 40px rgba(0,0,0,.4)}
+.chapters [data-edit]{display:flex;flex-direction:column;gap:20px}
+.chapter{display:flex;flex-direction:column;gap:6px}
+.ch{font:500 .66rem/1 var(--sans);letter-spacing:.22em;color:var(--card-accent)}
+.ch-text{font:500 1.2rem/1.45 var(--serif)}
+
+/* the day: each event a punched music card */
+.celebration{padding:80px 0}
+.events{display:flex;flex-direction:column;gap:14px;max-width:520px;margin:0 auto}
+.event{position:relative;display:flex;flex-direction:column;gap:3px;padding:14px 18px 12px 40px;border-radius:3px;background:var(--card);color:var(--card-ink);box-shadow:0 10px 24px rgba(0,0,0,.35)}
+.holes{position:absolute;left:12px;top:12px;bottom:12px;width:12px;background:radial-gradient(circle,var(--bg) 0 3px,transparent 3.5px) 0 0/12px 14px repeat-y}
+.ev-top{display:flex;justify-content:space-between;align-items:baseline;gap:14px}
+.event h3{font:600 1.4rem/1.15 var(--serif)}
+.ev-time{flex:none;font:500 .85rem/1.3 var(--sans);color:var(--card-accent)}
+.ev-date,.ev-venue{font:500 1rem/1.35 var(--serif);color:var(--card-soft)}
+.ev-link,.event :is([data-cal],[data-details]) :is(a,button){display:inline-flex;align-items:center;gap:6px;min-height:40px;font:500 .74rem/1 var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--card-accent)}
+
+/* moments: photos in oval brass mirrors */
+.moments{padding:80px 0}
+.mirrors{display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-start;gap:22px 20px;width:min(100% - 32px,900px);margin:0 auto}
+.frame{--s:min(38cqw,180px);display:flex;flex-direction:column;align-items:center;gap:10px;width:var(--s)}
+.frame:nth-child(3n+1){--s:min(64cqw,290px);flex-basis:100%;max-width:var(--s)}
+.frame:nth-child(3n+3){margin-top:40px}
+.glass{position:relative;display:block;width:var(--s);aspect-ratio:4/5;padding:7px;border-radius:50%;background:linear-gradient(135deg,#f3dca8,#a87b32 45%,#f0d396 70%,#8a6224);box-shadow:0 22px 44px rgba(0,0,0,.45);animation:bob 7s ease-in-out calc(var(--i,0) * -1.4s) infinite}
+.glass img,.glass .photo-ph{width:100%;height:100%;border-radius:50%;object-fit:cover}
+.glass:after{content:"";position:absolute;inset:7px;border-radius:50%;background:radial-gradient(circle at 32% 22%,rgba(255,255,255,.35),rgba(255,255,255,0) 32%);pointer-events:none}
+.photo-ph{display:grid;place-items:center;padding:16px;text-align:center;font:italic 500 1.1rem/1.3 var(--serif);background:#5a1c30;color:#ecd3a0}
+.frame figcaption{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center}
+.cap{font:italic 500 1.1rem/1.3 var(--serif)}
+.no{font:500 .64rem/1 var(--sans);letter-spacing:.22em;color:var(--soft)}
+
+/* the reply: the figures dance */
+.reply-sec{padding:80px 0 70px}
+.reply-text{display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center}
+.lead{max-width:30em;font:italic 500 1.15rem/1.45 var(--serif);color:var(--soft)}
+.reply{display:flex;flex-direction:column;align-items:center;gap:12px;margin-top:8px}
+.rsvp-status{max-width:30em;color:var(--soft)}
+.rsvp-link{color:var(--gold);text-decoration:underline;text-underline-offset:3px}
+.rsvp-open{min-width:220px;min-height:52px;padding:0 30px;border-radius:999px;background:var(--btn);color:var(--btn-ink);font:500 .82rem/1 var(--sans);letter-spacing:.18em;text-transform:uppercase;transition:translate .3s var(--ease)}
+.rsvp-open:hover,.rsvp-open:focus-visible{translate:0 -2px}
+
+/* footer */
+.site-footer{padding:80px 20px 90px;display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center}
+.footer-names{font:400 clamp(2.4rem,10cqw,3.8rem)/1.1 var(--script);color:var(--gold)}
+.footer-names i{font-style:normal}
+.footer-line{font:500 .72rem/1.5 var(--sans);letter-spacing:.22em;color:var(--soft)}
+.footer-wish{font:italic 500 1.25rem/1.4 var(--serif);color:var(--soft)}
+.footer-top{display:inline-flex;align-items:center;gap:8px;min-height:44px;margin-top:12px;font:500 .7rem/1 var(--sans);letter-spacing:.2em;color:var(--soft)}
+.footer-top svg{width:14px;height:14px}
+
+@container (max-width:620px){
+  .menu-toggle{display:grid}
+  .nav{display:none;position:absolute;top:64px;left:0;right:0;flex-direction:column;align-items:stretch;gap:0;padding:6px 20px 16px;background:var(--bg);border-bottom:1px solid var(--line)}
+  .nav[data-open]{display:flex}
+  .nav button{padding:14px 4px;border-top:1px solid var(--line)}
+  .nav .nav-cta{margin-top:10px;justify-content:center}
+}
+/* wide screens: the box on the left, the words on the right */
+@container (min-width:860px){
+  .stage-pin{--bw:min(34cqw,calc(var(--fh) * .58),480px);--btop:calc((var(--fh) - var(--bw) * 1.327) / 2 + 24px)}
+  .box{left:27%}
+  .hero{display:grid;align-content:center;justify-items:start;padding:90px 6cqw 60px 54%;text-align:left;gap:30px}
+  .hero-text,.hero-foot{align-items:flex-start;text-align:left}
+}
+
+/* Where scroll-linked animation runs (and motion is welcome) the box is pinned. Leaving the cover winds it open: the
+ * lid lifts away, music notes rise and the box moves up to the top of a phone's frame, so the words below are seen and
+ * fade as they rise into it. At the reply the figures rise and the light grows; at the end the lid closes again. */
+@supports (animation-timeline:view()){
+@media (prefers-reduced-motion:no-preference){
+  :root{timeline-scope:--mb-hero,--mb-reply,--mb-end}
+  .stage:not([data-still]) .stage-pin{position:sticky}
+  .hero:not([data-still]){view-timeline-name:--mb-hero}
+  .band:not([data-still]),.story:not([data-still]),.celebration:not([data-still]){min-height:var(--fh);padding-top:calc(var(--fh) * .42)}
+  .reply-sec:not([data-still]){view-timeline-name:--mb-reply;min-height:var(--fh);padding-top:calc(var(--fh) * .42)}
+  .site-footer:not([data-still]){view-timeline-name:--mb-end;min-height:var(--fh);padding-top:calc(var(--fh) * .44)}
+  .moments:not([data-still]){padding:calc(var(--fh) * .16) 0;background:radial-gradient(80% 50% at 50% 50%,var(--glow),var(--bg) 75%);-webkit-mask-image:linear-gradient(transparent,#000 calc(var(--fh) * .12),#000 calc(100% - var(--fh) * .12),transparent);mask-image:linear-gradient(transparent,#000 calc(var(--fh) * .12),#000 calc(100% - var(--fh) * .12),transparent)}
+  section:not([data-still]) .inline-box{display:none}
+  .stage:not([data-still]) .box{animation:rise linear both;animation-timeline:--mb-hero;animation-range:exit 0% exit 70%}
+  .stage:not([data-still]) .lid{animation:lid-open linear both,lid-close linear forwards;animation-timeline:--mb-hero,--mb-end;animation-range:exit 0% exit 40%,entry 30% entry 90%}
+  .stage:not([data-still]) .inside{animation:lid-close linear both,lid-open linear forwards;animation-timeline:--mb-hero,--mb-end;animation-range:exit 0% exit 40%,entry 30% entry 90%}
+  .stage:not([data-still]) .notes{animation:notes-in linear both;animation-timeline:--mb-hero;animation-range:exit 20% exit 60%}
+  .stage:not([data-still]) .dance{animation:lift-up linear both;animation-timeline:--mb-reply}
+  .stage:not([data-still]) .glow{animation:glow-up linear both;animation-timeline:--mb-reply}
+  .hero:not([data-still]) .hero-foot{animation:fade-early linear both;animation-timeline:--mb-hero}
+  .band:not([data-still]) .band-text>*,.story:not([data-still]) .section-head>*,.story:not([data-still]) .chapters,.celebration:not([data-still]) .section-head>*,.celebration:not([data-still]) .event,.reply-sec:not([data-still]) .reply-text>*,.site-footer:not([data-still])>*{animation:lift linear both;animation-timeline:view(block 40% 0%)}
+  @container (min-width:860px){
+    .stage:not([data-still]) .box{animation:none}
+    .band:not([data-still]),.story:not([data-still]),.celebration:not([data-still]),.reply-sec:not([data-still]),.site-footer:not([data-still]){padding-top:calc(var(--fh) * .3)}
+    .hero:not([data-still]) .hero-foot,.band:not([data-still]) .band-text>*,.story:not([data-still]) .section-head>*,.story:not([data-still]) .chapters,.celebration:not([data-still]) .section-head>*,.celebration:not([data-still]) .event,.reply-sec:not([data-still]) .reply-text>*,.site-footer:not([data-still])>*{animation:none}
+  }
+}
+}
+/* without the pinned box (older browsers, reduced motion, the editor) the lid stays open; in the editor the figures stand still */
+.stage[data-still] .spin{animation:none}
+.stage[data-still] .lid{opacity:0}
+@supports not (animation-timeline:view()){.lid{opacity:0}.notes{opacity:1}}
+@container (min-width:860px){
+  .band .wrap,.story .wrap,.celebration .wrap,.reply-text,.moments .section-head{width:min(42cqw,560px);margin-left:54%;margin-right:0}
+  .story .section-head,.celebration .section-head,.reply-text{text-align:left;align-items:flex-start}
+  .band-text{align-items:flex-start;text-align:left}
+  .site-footer{padding-left:54%;align-items:flex-start;text-align:left}
+  .inline-box{position:absolute;left:27%;top:90px;width:min(32cqw,400px);translate:-50% 0;margin:0}
+  section{min-height:min(620px,var(--fh))}
+}
+@keyframes rise{from{translate:-50% 0;scale:1}to{translate:-50% calc(var(--btop) * -1 + max(68px,var(--fh) * .08));scale:.6}}
+@keyframes lid-open{from{opacity:1}to{opacity:0}}
+@keyframes lid-close{from{opacity:0}to{opacity:1}}
+@keyframes notes-in{from{opacity:0}to{opacity:1}}
+@keyframes lift-up{entry 20%{translate:0 0;scale:1}entry 80%{translate:0 -10%;scale:1.06}exit 40%{translate:0 -10%;scale:1.06}exit 90%{translate:0 0;scale:1}}
+@keyframes glow-up{entry 20%{opacity:.5;scale:1}entry 80%{opacity:1;scale:1.25}exit 40%{opacity:1;scale:1.25}exit 90%{opacity:.5;scale:1}}
+@keyframes fade-early{exit 0%{opacity:1}exit 18%{opacity:0}exit 100%{opacity:0}}
+@keyframes lift{entry 0%{opacity:0}entry 100%{opacity:1}exit 0%{opacity:1}exit 35%{opacity:0}exit 100%{opacity:0}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{transition:none!important;animation:none!important}.lid{opacity:0}.notes{opacity:0}}
