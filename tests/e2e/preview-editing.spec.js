@@ -348,6 +348,8 @@ async function openTemplatePhone(page, id) {
     return { waiting: node.hasAttribute('data-wait'), button: node.hasAttribute('data-button'), opening: node.hasAttribute('data-opening'), leaving: node.hasAttribute('data-leaving'), done: node.hasAttribute('data-done'), locked: getComputedStyle(el).overflow === 'hidden' };
   });
   await expect.poll(async () => (await intro()).waiting).toBe(false);
+  // The template page's phone starts its opening itself (no "Tap to open" veil: that is for guests' pages).
+  await expect(screen.locator('[data-gate-veil]')).toHaveCount(0);
   return { screen, intro };
 }
 
@@ -553,8 +555,12 @@ test('music: on by default, the track is fetched early and the first tap starts 
   // being fetched so it can start at once.
   await expect.poll(toggle).toMatchObject({ state: 'on', pressed: 'true', label: 'Play the music', src: '/assets/music/romantic-piano.mp3' });
   expect(await page.evaluate(() => window.__audio.plays.length)).toBe(0);
-  expect(await page.evaluate(() => window.__audio.loads)).toEqual([{ src: '/assets/music/romantic-piano.mp3', preload: 'auto' }]);
-  // The first tap anywhere in the page (here, a tap on the phone) starts the music.
+  // Loaded once from the network and, once the whole track has been fetched, again from that copy (iPhones fetch sound only
+  // when it plays otherwise): always this track, preloaded.
+  const loads = await page.evaluate(() => window.__audio.loads);
+  expect(loads.length).toBeGreaterThanOrEqual(1);
+  for (const l of loads) expect(l).toEqual({ src: '/assets/music/romantic-piano.mp3', preload: 'auto' });
+  // The first tap anywhere in the page (here, a tap on the phone, which lands on its "Tap to open" veil) starts the music.
   await screen.click({ position: { x: 12, y: 12 } });
   await expect.poll(toggle).toMatchObject({ state: 'on', pressed: 'true', label: 'Turn the music off' });
   expect(await page.evaluate(() => window.__audio.plays)).toEqual(['/assets/music/romantic-piano.mp3']);

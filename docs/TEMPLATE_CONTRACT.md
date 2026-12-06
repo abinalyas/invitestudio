@@ -636,3 +636,16 @@ it by itself (low-power mode) the tap plays it; a tap during the film stops it a
 - **The Ring**: `intro-<backdrop>.mp4`, a velvet ring box opening with light rising from the empty slit, centred where the
   ring sits. The ring hides while it plays and rises out of the glow as the film fades. Two films are made (a green box
   in the dark and a blush box on ivory); `velvet`/`midnight` carry the dark one and `blush`/`ivory` the light one.
+
+## Tap to open (music from the first moment)
+
+Browsers start sound only after a tap, click or key press; scrolling is not one. Guests who only scrolled heard the music
+halfway down, at their first tap. So on a guest's page with music the platform (`template-widgets.js`) opens every
+invitation behind a light veil with a "Tap to open" button. That tap starts the music, and only then do the opening
+screen (`data-intro`), the opening film (`data-video-onload`) and scrolling begin. It is not shown when the guest turned
+the music off, under reduced motion, in the editor, on the template page's phone (its opening waits for its own play
+button), or where a design already opens with its own button (`data-intro-manual`, `data-typewriter-begin`). A template can
+opt out with `data-no-gate` on the invitation.
+
+The track is also fetched whole as soon as the page opens (iPhones ignore `preload` for sound and used to fetch it only on
+the first tap), so the music starts at once.
