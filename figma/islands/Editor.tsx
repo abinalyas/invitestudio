@@ -717,11 +717,15 @@ export function EditorPage() {
                   <span className="field-hint">{snap.title.trim() ? "Your names become your web address." : "Shown in grey until you add your own. Your names become your web address."}</span>
                 )}
               </label>
-              <label>
-                Welcome message <span className="optional">(optional)</span>
-                <textarea rows={3} data-field="message" value={snap.message} placeholder={snap.shown.message} onChange={event => set({ message: event.target.value })} />
-                <SampleChips value={snap.message} samples={sampleWelcomes()} onPick={(text) => set({ message: text })} />
-              </label>
+              {/* The example buttons sit beside the label, not inside it: inside, a screen reader read them as part of the box's name
+                  ("Welcome message, Try other wording") and a tap on one could also move focus into the box. */}
+              <div className="field-with-chips">
+                <label>
+                  Welcome message <span className="optional">(optional)</span>
+                  <textarea rows={3} data-field="message" value={snap.message} placeholder={snap.shown.message} onChange={event => set({ message: event.target.value })} />
+                </label>
+                <SampleChips field="the welcome message" value={snap.message} samples={sampleWelcomes()} onPick={(text) => set({ message: text })} />
+              </div>
               <label>
                 Date <span className="optional">(optional)</span>
                 <span className="input-with-icon">
@@ -738,11 +742,13 @@ export function EditorPage() {
                   <PlaceList />
                 </span>
               </label>
-              <label>
-                Hosts <span className="optional">(optional)</span>
-                <input data-field="hosts" value={snap.hosts} placeholder={snap.shown.hosts} onChange={event => set({ hosts: event.target.value })} />
-                <SampleChips value={snap.hosts} samples={sampleHosts(snap.title)} onPick={(text) => set({ hosts: text })} />
-              </label>
+              <div className="field-with-chips">
+                <label>
+                  Hosts <span className="optional">(optional)</span>
+                  <input data-field="hosts" value={snap.hosts} placeholder={snap.shown.hosts} onChange={event => set({ hosts: event.target.value })} />
+                </label>
+                <SampleChips field="the hosts line" value={snap.hosts} samples={sampleHosts(snap.title)} onPick={(text) => set({ hosts: text })} />
+              </div>
               {snap.photoSlots.includes("hero") ? (
                 <p className="tiny muted cover-photo-note">
                   Your first photo becomes the cover picture.{" "}
@@ -761,11 +767,13 @@ export function EditorPage() {
                   <input value={snap.storyTitle} placeholder="e.g. Our story" onChange={event => set({ storyTitle: event.target.value })} />
                 </label>
               ) : null}
-              <label>
-                Your story
-                <textarea rows={6} data-field="storyCopy" value={snap.storyCopy} placeholder={snap.shown.story || undefined} onChange={event => set({ storyCopy: event.target.value })} />
-                <SampleChips value={snap.storyCopy} samples={sampleStories()} onPick={(text) => set({ storyCopy: text })} />
-              </label>
+              <div className="field-with-chips">
+                <label>
+                  Your story
+                  <textarea rows={6} data-field="storyCopy" value={snap.storyCopy} placeholder={snap.shown.story || undefined} onChange={event => set({ storyCopy: event.target.value })} />
+                </label>
+                <SampleChips field="your story" value={snap.storyCopy} samples={sampleStories()} onPick={(text) => set({ storyCopy: text })} />
+              </div>
             </div>
           ) : null}
 

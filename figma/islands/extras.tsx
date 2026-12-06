@@ -107,13 +107,14 @@ export function CustomDesignCard({ className = "" }: { className?: string }) {
 // "Start from an example". While the field is empty, the first example is shown in full in a card with a "Use this" button, and the
 // chips switch which example the card shows. Once the field has text, the chips offer other wording that replaces it (the couple can
 // always edit it afterwards). Nothing is saved until the couple taps "Use this" or a chip on a filled field.
-export function SampleChips({ samples, onPick, value, label }: { samples: { label: string; text: string }[]; onPick: (text: string) => void; value?: string; label?: string }) {
+// `field` names what the examples are for, so each group is told apart by a screen reader ("Try other wording for the hosts line").
+export function SampleChips({ samples, onPick, value, label, field }: { samples: { label: string; text: string }[]; onPick: (text: string) => void; value?: string; label?: string; field?: string }) {
   const [active, setActive] = useState(0);
   const empty = value !== undefined && !value.trim();
   const shown = samples[Math.min(active, samples.length - 1)];
   const heading = label ?? (empty ? "Start from an example" : "Try other wording");
   return (
-    <div className={empty ? "sample-chips has-card" : "sample-chips"} role="group" aria-label={heading}>
+    <div className={empty ? "sample-chips has-card" : "sample-chips"} role="group" aria-label={field ? `${heading} for ${field}` : heading}>
       <span className="sample-chips-label">
         <span aria-hidden="true">✨ </span>
         {heading}

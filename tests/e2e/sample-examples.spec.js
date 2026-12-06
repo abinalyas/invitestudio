@@ -36,7 +36,7 @@ test('empty hosts show a full example, and Use this fills the field', async ({ p
   await openEditorAfterSetup(page);
   const hosts = page.locator('[data-field="hosts"]');
   await expect(hosts).toHaveValue('');
-  const card = page.locator('label').filter({ has: hosts }).locator('.sample-chips');
+  const card = page.locator('.field-with-chips').filter({ has: hosts }).locator('.sample-chips');
   await expect(card.locator('.sample-card p')).toContainText('Hosted by the families of Mira and Arun');
   await card.getByRole('button', { name: 'Simple' }).click(); // switches the example shown; does not fill the field yet
   await expect(card.locator('.sample-card p')).toContainText('With love, Mira & Arun');
@@ -49,4 +49,14 @@ test('chips on a filled welcome message replace the text', async ({ page }) => {
   await openEditorAfterSetup(page);
   await page.locator('.sample-chips').first().getByRole('button', { name: 'Short and simple' }).click();
   await expect(page.locator('[data-field="message"]')).toHaveValue(/Join us for our wedding/);
+});
+
+test('the example buttons are not part of the box\'s name, and each group says which field it is for', async ({ page }) => {
+  await openEditorAfterSetup(page);
+  // Inside the label, a screen reader read the box as "Welcome message (optional) Try other wording".
+  await expect(page.getByRole('textbox', { name: 'Welcome message (optional)', exact: true })).toHaveCount(1);
+  await expect(page.getByRole('textbox', { name: 'Hosts (optional)', exact: true })).toHaveCount(1);
+  await expect(page.getByRole('group', { name: 'Try other wording for the welcome message' })).toBeVisible();
+  await expect(page.getByRole('group', { name: 'Start from an example for the hosts line' })).toBeVisible();
+  await expect(page.locator('label .sample-chips')).toHaveCount(0);
 });

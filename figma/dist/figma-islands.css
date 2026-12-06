@@ -1367,6 +1367,7 @@
 .figma-app .setup-selected{ display: none; }
 .figma-app .setup-card{ padding: 16px 14px; }
 .figma-app .setup-card h2{ font-size: 26px; }}
+.figma-app .field-with-chips{ display: grid; gap: 8px; }
 .figma-app .sample-chips{ display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: -2px 0 6px; padding: 12px 14px; border: 1px solid #cfe0d4; border-radius: 16px; background: #f1f7f2; }
 .figma-app .sample-chips-label{ flex: 1 1 100%; color: #145c37; font-size: 14px; font-weight: 700; }
 .figma-app .sample-chips-row{ display: flex; flex-wrap: wrap; gap: 8px; }
