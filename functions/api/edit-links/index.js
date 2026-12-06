@@ -9,6 +9,7 @@ import {
   success,
   withPaidTier
 } from '../../_shared/api.js';
+import { livePhotoList, withLiveState } from '../../_shared/live.js';
 
 // Resolves a private edit link. The raw token is sent in the JSON body, never in
 // the request path, so it does not reach request logs or URL history.
@@ -28,7 +29,7 @@ export async function onRequest(context) {
       getWedding(env, access.wedding_id),
       getWeddingChildren(env, access.wedding_id)
     ]);
-    return success(request, env, { wedding: await withPaidTier(env, wedding), ...children });
+    return success(request, env, { wedding: withLiveState(await withPaidTier(env, wedding), await livePhotoList(env, wedding.id).catch(() => undefined)), ...children });
   } catch (error) {
     return fail(request, env, error);
   }

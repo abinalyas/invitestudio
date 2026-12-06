@@ -1211,6 +1211,9 @@
 .figma-app .live-hint{ margin: 4px 0 0; font-size: 13px; line-height: 1.5; color: #335044; }
 .figma-app .live-actions{ display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
 .figma-app .live-actions .btn{ display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 18px; border: 1px solid #145c37; border-radius: 999px; background: #fff; color: #145c37; font: inherit; font-weight: 600; text-decoration: none; cursor: pointer; }
+.figma-app .live-actions button.btn.small.primary{ background: #145c37; color: #fff; }
+.figma-app .live-actions button.btn.small.primary:disabled{ opacity: .7; cursor: progress; }
+.figma-app .live-hint.live-pending{ color: #7a4a12; }
 .figma-app .live-actions .btn:hover{ background: #f3faf5; }
 .figma-app .live-actions .btn:focus-visible{ outline: 2px solid #145c37; outline-offset: 2px; }
 @media (max-width: 767px){.figma-app .live-banner{ grid-template-columns: auto 1fr; margin: 0 12px 8px; padding: 12px 14px; }

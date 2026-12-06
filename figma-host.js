@@ -173,8 +173,13 @@
       storyCopy: p?.story || '',
       templateId: p?.templateId || '',
       templateName: p ? tpl(p.templateId).name : '',
+      // Packaged designs (every design on offer) draw their own line above the names and their own story title (both
+      // editable in the preview and under Wording); the older "Line above your names" and story "Heading" fields do nothing there.
+      designPackaged: Boolean(p && tpl(p.templateId).packaged),
       publishStatus: p?.publishStatus || 'draft',
       published: p?.publishStatus === 'published',
+      livePending: p?.publishStatus === 'published' && Boolean(p?.livePending),
+      liveUpdating: Boolean(p?.liveUpdating),
       publicSlug: p?.publicSlug || '',
       publicUrl: publicUrlFor(p),
       saveState: p ? saveStateFor(p) : 'local',
@@ -1262,6 +1267,8 @@
 
     openPreview() {
       state.page = 'preview';
+      // On a phone Guest view opens as a phone, whatever view was last picked on a computer.
+      if (window.innerWidth < 768) state.device = 'mobile';
       history.pushState({}, '', '/');
       render();
     },
@@ -1325,6 +1332,7 @@
     },
 
     openShareCard() { if (typeof window.openShareCard === 'function') window.openShareCard(current()); },
+    updateLivePage() { return typeof window.updateLivePage === 'function' ? window.updateLivePage() : Promise.resolve(false); },
     openPublish() {
       openPublish();
     },

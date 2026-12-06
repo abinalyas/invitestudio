@@ -466,6 +466,10 @@ button.btn.small:not(.danger) { display: inline-flex; align-items: center; justi
 .live-hint { margin: 4px 0 0; font-size: 13px; line-height: 1.5; color: #335044; }
 .live-actions { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
 .live-actions .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 18px; border: 1px solid #145c37; border-radius: 999px; background: #fff; color: #145c37; font: inherit; font-weight: 600; text-decoration: none; cursor: pointer; }
+/* The one action that sends saved changes to guests: filled, first, and the pending note above it stands out. */
+.live-actions button.btn.small.primary { background: #145c37; color: #fff; }
+.live-actions button.btn.small.primary:disabled { opacity: .7; cursor: progress; }
+.live-hint.live-pending { color: #7a4a12; }
 .live-actions .btn:hover { background: #f3faf5; }
 .live-actions .btn:focus-visible { outline: 2px solid #145c37; outline-offset: 2px; }
 @media (max-width: 767px) {

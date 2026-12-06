@@ -120,6 +120,16 @@
     return live;
   }
 
+  // "Sunday, 31 January 2027" for 2027-01-31 (read as a calendar day, never shifted by the guest's time zone).
+  function replyByText(iso) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || "");
+    if (!m) return "";
+    try {
+      return new Intl.DateTimeFormat("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" })
+        .format(new Date(Date.UTC(+m[1], +m[2] - 1, +m[3])));
+    } catch (e) { return m[3] + "-" + m[2] + "-" + m[1]; }
+  }
+
   function form(card, config, slug, existing) {
     var token = existing ? existing.token : "";
     var reply = existing ? existing.reply : null;
@@ -127,6 +137,9 @@
     card.textContent = "";
     card.appendChild(el("h2", { id: "rsvp-title", tabindex: "-1", text: token ? "Change your reply" : "Will you join us?" }));
     card.appendChild(el("p", { class: "rsvp-sub", text: "Only the couple can see your reply." }));
+    // The couple's reply-by date, when they set one (rsvp-view.js passes it in the config).
+    var by = replyByText(config.replyBy);
+    if (by && !token) card.appendChild(el("p", { class: "rsvp-sub rsvp-by", text: "Please reply by " + by + "." }));
     // On a draft preview link (/draft) the reader is not the couple, so the note speaks about them.
     if (!live) card.appendChild(el("p", { class: "rsvp-banner", text: /^\/draft\/?$/.test(location.pathname)
       ? "Draft preview. This is how guests will reply. Replies open once the couple publishes the invitation."

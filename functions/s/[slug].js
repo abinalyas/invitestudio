@@ -1,5 +1,6 @@
 import { db, requireSupabase, rpc } from '../_shared/api.js';
 import { SECURITY_HEADERS } from '../_shared/security.js';
+import { applyLive, selectPublished } from '../_shared/live.js';
 
 // Public invitation entry point: /s/<slug>. Serves the application shell with
 // per-invitation metadata, so link previews (WhatsApp, Facebook, iMessage) work
@@ -27,15 +28,9 @@ async function publishedSummary(env, slug) {
   } catch {
     return null;
   }
-  const query = new URLSearchParams({
-    select: 'title,event_date,location,template_id',
-    slug: `eq.${slug}`,
-    status: 'eq.published',
-    visibility: 'eq.public',
-    limit: '1'
-  });
-  const rows = await db(env, `weddings?${query}`);
-  return rows?.[0] || null;
+  // The live copy (functions/_shared/live.js): the link preview shows what guests see, not unpublished edits.
+  const row = await selectPublished(env, 'title,event_date,location,template_id', slug);
+  return row ? applyLive(row) : null;
 }
 
 export async function onRequest(context) {

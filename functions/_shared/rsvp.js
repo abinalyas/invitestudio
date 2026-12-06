@@ -10,6 +10,7 @@ import {
   rsvpAccepting,
   rsvpSettings
 } from './api.js';
+import { applyLive, selectPublished } from './live.js';
 
 export const RSVP_TOTAL_CAP = 1000;
 export const RATE_PER_SOURCE_PER_HOUR = 5;
@@ -127,11 +128,9 @@ export async function enforceRateLimit(request, env, weddingId, { kind, perSourc
 
 export async function loadPublishedWedding(env, slug) {
   if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug || '')) throw new ApiError('Invitation not found.', 404, 'NOT_FOUND');
-  const rows = await db(env, `weddings?${new URLSearchParams({
-    select: 'id,slug,preferences,content',
-    slug: `eq.${slug}`, status: 'eq.published', visibility: 'eq.public', limit: '1'
-  })}`);
-  const wedding = rows?.[0];
+  // Events as guests see them (the live copy); reply settings always from the draft, so closing replies acts at once.
+  const row = await selectPublished(env, 'id,slug,preferences,content', slug);
+  const wedding = row ? applyLive(row) : null;
   if (!wedding) throw new ApiError('Invitation not found.', 404, 'NOT_FOUND');
   return { wedding, settings: rsvpSettings(wedding.preferences), events: replyEvents(wedding.content) };
 }

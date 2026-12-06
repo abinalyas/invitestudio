@@ -15,6 +15,7 @@ import {
 } from '../../../_shared/api.js';
 import { isLaunchTemplate } from '../../../_shared/templates.js';
 import { paymentsLive } from '../../../_shared/razorpay.js';
+import { saveLiveSnapshot, withLiveState } from '../../../_shared/live.js';
 
 export async function onRequest(context) {
   const { request, env, params } = context;
@@ -111,8 +112,12 @@ export async function onRequest(context) {
       }).catch(() => { console.error('Could not record the early access unlock'); return null; });
       if (unlocked?.[0]?.id) wedding = { ...wedding, ...unlocked[0] };
     }
+    // Take the copy guests see from the invitation as it is now. Until the next "Update live page", later edits stay
+    // private to the couple. Writing it raises the row's version, so the answer carries that row.
+    const snapped = await saveLiveSnapshot(env, await getWedding(env, params.id));
+    if (snapped?.id) wedding = snapped;
     return success(request, env, {
-      wedding,
+      wedding: withLiveState(wedding),
       publicUrl: `/s/${slug}`
     });
   } catch (error) {

@@ -150,6 +150,20 @@
     var d = new Date(ms), day = d.getUTCFullYear() + calPad(d.getUTCMonth() + 1) + calPad(d.getUTCDate());
     return timed ? day + "T" + calPad(d.getUTCHours()) + calPad(d.getUTCMinutes()) + "00" : day;
   }
+  // A clock time on a calendar day in an IANA time zone (the couple's, e.g. "Asia/Kolkata"), as a UTC instant. Null when the
+  // zone is unknown to this browser or server, and then the file keeps a floating (zone-less) time as before.
+  function zonedUtc(y, mo, d, h, mi, zone) {
+    if (!zone || typeof Intl === "undefined") return null;
+    try {
+      var fmt = new Intl.DateTimeFormat("en-US", { timeZone: zone, hourCycle: "h23", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" });
+      var offset = function (ms) {
+        var parts = {}; fmt.formatToParts(new Date(ms)).forEach(function (x) { parts[x.type] = x.value; });
+        return Date.UTC(+parts.year, +parts.month - 1, +parts.day, +parts.hour % 24, +parts.minute) - Math.floor(ms / 6e4) * 6e4;
+      };
+      var wall = Date.UTC(y, mo - 1, d, h, mi), guess = wall - offset(wall);
+      return wall - offset(guess);
+    } catch (e) { return null; }
+  }
   function calTime(v) {
     var m = /^(\d{1,2}):(\d{2})/.exec(String(v || ""));
     return m && +m[1] < 24 && +m[2] < 60 ? { h: +m[1], m: +m[2] } : null;
@@ -176,10 +190,20 @@
     var y = +m[1], mo = +m[2], d = +m[3], check = new Date(Date.UTC(y, mo - 1, d));
     if (check.getUTCFullYear() !== y || check.getUTCMonth() !== mo - 1 || check.getUTCDate() !== d) return null;
     var st = calTime(f.time), timed = Boolean(st), start, end;
+    // With the couple's time zone the times are exact for every guest (a relative abroad gets 4:30 PM in Kochi as their own
+    // clock time); without it they are floating, read as the guest's own clock time.
+    var zoned = false;
     if (timed) {
-      start = Date.UTC(y, mo - 1, d, st.h, st.m);
       var et = calTime(f.endTime);
-      end = et && Date.UTC(y, mo - 1, d, et.h, et.m) > start ? Date.UTC(y, mo - 1, d, et.h, et.m) : start + CAL_DEFAULT_MINUTES * 6e4;
+      var zs = zonedUtc(y, mo, d, st.h, st.m, info.timeZone);
+      if (zs !== null) {
+        zoned = true; start = zs;
+        var ze = et ? zonedUtc(y, mo, d, et.h, et.m, info.timeZone) : null;
+        end = ze !== null && ze > start ? ze : start + CAL_DEFAULT_MINUTES * 6e4;
+      } else {
+        start = Date.UTC(y, mo - 1, d, st.h, st.m);
+        end = et && Date.UTC(y, mo - 1, d, et.h, et.m) > start ? Date.UTC(y, mo - 1, d, et.h, et.m) : start + CAL_DEFAULT_MINUTES * 6e4;
+      }
     } else { start = Date.UTC(y, mo - 1, d); end = start + 864e5; }
     var title = String(f.title || "").trim(), couple = String(info.couple || "").trim();
     var summary = couple && couple !== title ? title + " \u2013 " + couple : title;
@@ -191,7 +215,7 @@
     if (maps) notes.push("Directions: " + maps);
     if (info.invitation) notes.push("Invitation: " + info.invitation);
     var details = notes.join("\n\n");
-    var a = calStamp(start, timed), b = calStamp(end, timed);
+    var a = calStamp(start, timed) + (zoned ? "Z" : ""), b = calStamp(end, timed) + (zoned ? "Z" : "");
     var lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//InviteStudio//Invitation//EN", "CALSCALE:GREGORIAN", "BEGIN:VEVENT",
       "UID:" + (String(f.id || "").replace(/[^A-Za-z0-9-]/g, "") || "event-" + (info.index || 0)) + "-" + a.slice(0, 8) + "@invitestudio.co",
       "DTSTAMP:" + calStamp(Date.now(), true) + "Z",
@@ -203,7 +227,7 @@
     lines.push("END:VEVENT", "END:VCALENDAR");
     var slug = title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 40) || "event";
     var text = lines.map(icsFold).join("\r\n") + "\r\n";
-    // Google reads times without a zone as the guest's own clock time, like the file's floating times.
+    // Google reads times without a zone as the guest's own clock time, like the file's floating times; a "Z" time is exact.
     var google = "https://calendar.google.com/calendar/render?action=TEMPLATE&text=" + encodeURIComponent(summary) + "&dates=" + a + "%2F" + b +
       (details ? "&details=" + encodeURIComponent(details.slice(0, 1500)) : "") + (where ? "&location=" + encodeURIComponent(where) : "");
     return { ics: "data:text/calendar;charset=utf-8," + encodeURIComponent(text), text: text, google: google, file: slug + ".ics", title: title };
@@ -331,7 +355,7 @@
       // Start, and the end when there is one ("6:30 PM – 10:30 PM"): everything a design shows of the time, so an end time is never left out.
       var range = start ? (end ? start + " \u2013 " + end : start) : "";
       var d = parseDate(f.date), bits = [d ? d.short : "", range].filter(Boolean);
-      var cal = calendarFor(f, { couple: title, where: String(p.location || "").trim(), invitation: invitation, index: index }) || {};
+      var cal = calendarFor(f, { couple: title, where: String(p.location || "").trim(), invitation: invitation, index: index, timeZone: p.preferences && p.preferences.timeZone }) || {};
       return {
         cal_ics: cal.ics || "", cal_file: cal.file || "", cal_title: cal.title || "", cal_google: cal.google || "",
         cal_apple: cal.ics && liveSlug ? "/api/public-weddings/" + liveSlug + "/calendar/" + calendarKey(f, index) + ".ics" : "",

@@ -15,6 +15,14 @@ import {
   withPaidTier
 } from '../../_shared/api.js';
 import { deleteWeddingMedia } from '../../_shared/media.js';
+import { livePhotoList, withLiveState } from '../../_shared/live.js';
+
+// Whether a live invitation has saved changes its guests cannot see yet (functions/_shared/live.js). Only a live
+// invitation with a live copy costs the extra photo lookup.
+async function liveState(env, row) {
+  const photos = row?.status === 'published' && row?.live_snapshot ? await livePhotoList(env, row.id).catch(() => null) : null;
+  return withLiveState(row, photos || undefined);
+}
 
 export async function onRequest(context) {
   const { request, env, params } = context;
@@ -29,7 +37,7 @@ export async function onRequest(context) {
         getWedding(env, id),
         getWeddingChildren(env, id)
       ]);
-      return success(request, env, { wedding: await withPaidTier(env, wedding), ...children });
+      return success(request, env, { wedding: await liveState(env, await withPaidTier(env, wedding)), ...children });
     }
 
     if (request.method === 'DELETE') {
@@ -69,7 +77,7 @@ export async function onRequest(context) {
     if (!rows?.[0]) {
       throw new ApiError('The wedding changed elsewhere. Reload before saving.', 409, 'VERSION_CONFLICT');
     }
-    return success(request, env, { wedding: await withPaidTier(env, rows[0]) });
+    return success(request, env, { wedding: await liveState(env, await withPaidTier(env, rows[0])) });
   } catch (error) {
     return fail(request, env, error);
   }
