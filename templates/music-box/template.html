@@ -9,6 +9,7 @@
       <span class="stand"><span class="dance"><span class="spin" data-ambient><img class="figs" src="/templates/music-box/assets/figs-{{opt_figures}}.webp" alt=""></span></span></span>
       </span>
       <span class="lid"><img class="b-closed" src="/templates/music-box/assets/box-closed-{{opt_wood}}.webp" alt=""><span class="plate">{{ia}}<!--if ib--> &amp; {{ib}}<!--/if--></span></span>
+      <video class="intro" data-video="intro" src="/templates/music-box/assets/intro-{{opt_wood}}.mp4" muted playsinline preload="auto"></video>
       <span class="notes" data-ambient><i>♪</i><i>♫</i><i>♪</i><i>♩</i><i>♫</i><i>♪</i><i>♬</i><i>♪</i></span>
     </div>
   </div>
@@ -34,7 +35,7 @@
   <div class="hero-foot">
     <p class="when" data-reveal="fade" style="--rd:.2s"><!--if date--><span<!--if editable--> data-edit="date" data-raw="{{date_iso}}"<!--/if-->>{{weekday}}, {{day}} {{month_long}} {{year}}</span><!--else-->{{edit:date_long}}<!--/if--></p>
     <!--if place--><p class="where" data-reveal="fade" style="--rd:.25s">{{upper:edit:place}}</p><!--/if-->
-    <!--if welcome--><button class="cue" type="button" data-scroll-to="invitation" data-chime="/templates/music-box/assets/wind.mp3"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6.5" cy="8" r="3.5"></circle><circle cx="17.5" cy="8" r="3.5"></circle><path d="M10 9.5h4M12 9.5V21M12 17h3"></path></svg>{{upper:copy:cue}}</button><!--/if-->
+    <!--if welcome--><button class="cue" type="button" data-scroll-to="invitation" data-play-video="intro" data-chime="/templates/music-box/assets/wind.mp3"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6.5" cy="8" r="3.5"></circle><circle cx="17.5" cy="8" r="3.5"></circle><path d="M10 9.5h4M12 9.5V21M12 17h3"></path></svg>{{upper:copy:cue}}</button><!--/if-->
   </div>
 </section>
 
