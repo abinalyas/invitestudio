@@ -100,7 +100,7 @@
     <h2 class="title" data-reveal="soft" style="--rd:.1s">{{em:edit:copy:gallery_title}}</h2>
   </div>
   <div class="bubbles">
-    <!--each photos--><figure class="bubble" data-reveal="scale" style="--i:{{loop_i}}"><span class="glass"><!--if src--><img src="{{src}}" alt="{{alt}}" loading="lazy"><!--else--><span class="photo-ph"<!--if editable--> data-photo-add<!--/if-->><!--if editable-->Your photo<!--else--><span data-ph-art aria-hidden="true"><b>{{ia}}</b><!--if ib--><i>&amp;</i><b>{{ib}}</b><!--/if--></span><!--/if--></span><!--/if--></span><figcaption><!--if alt--><span class="cap">{{alt}}</span><!--/if--><span class="no">{{loop_no}} / {{loop_total}}</span></figcaption></figure><!--/each-->
+    <!--each photos--><figure class="bubble" data-reveal="scale" style="--i:{{loop_i}}"><span class="glass"><span class="flakes" aria-hidden="true" data-ambient><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><!--if src--><img src="{{src}}" alt="{{alt}}" loading="lazy"><!--else--><span class="photo-ph"<!--if editable--> data-photo-add<!--/if-->><!--if editable-->Your photo<!--else--><span data-ph-art aria-hidden="true"><b>{{ia}}</b><!--if ib--><i>&amp;</i><b>{{ib}}</b><!--/if--></span><!--/if--></span><!--/if--></span><figcaption><!--if alt--><span class="cap">{{alt}}</span><!--/if--><span class="no">{{loop_no}} / {{loop_total}}</span></figcaption></figure><!--/each-->
   </div>
 </section>
 

@@ -44,15 +44,15 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offse
 .g{position:absolute;inset:0;width:100%;height:100%;opacity:0}
 .g-day{opacity:1}
 .drift{position:absolute;left:4%;top:3.5%;width:92%;height:74%;border-radius:50%;overflow:hidden;container-type:size}
-.drift i{position:absolute;top:0;left:var(--x,50%);width:7px;height:5px;border-radius:50%;background:#f6e3e6;opacity:.85;animation:fall var(--d,9s) linear var(--dl,0s) infinite}
+.drift i,.flakes i{position:absolute;top:0;left:var(--x,50%);width:7px;height:5px;border-radius:50%;background:#f6e3e6;opacity:.85;animation:fall var(--d,9s) linear var(--dl,0s) infinite}
 .drift i:nth-child(1){--x:12%;--d:9s;--dl:-1s}.drift i:nth-child(2){--x:22%;--d:11s;--dl:-6s;--sx:-12px}.drift i:nth-child(3){--x:31%;--d:8s;--dl:-3s}
 .drift i:nth-child(4){--x:40%;--d:12s;--dl:-9s;--sx:-8px}.drift i:nth-child(5){--x:48%;--d:10s;--dl:-2s}.drift i:nth-child(6){--x:57%;--d:9.5s;--dl:-7s;--sx:-14px}
 .drift i:nth-child(7){--x:65%;--d:11.5s;--dl:-4s}.drift i:nth-child(8){--x:73%;--d:8.5s;--dl:-8s;--sx:-10px}.drift i:nth-child(9){--x:82%;--d:10.5s;--dl:-5s}
 .drift i:nth-child(10){--x:88%;--d:12.5s;--dl:-1.5s;--sx:-16px}.drift i:nth-child(11){--x:18%;--d:13s;--dl:-10s}.drift i:nth-child(12){--x:36%;--d:9.8s;--dl:-11s;--sx:-6px}
 .drift i:nth-child(13){--x:62%;--d:12.2s;--dl:-12s}.drift i:nth-child(14){--x:78%;--d:10.8s;--dl:-3.5s;--sx:-12px}
-:root[data-opt-drift="snow"] .drift i{width:4px;height:4px;background:#ffffff}
-:root[data-opt-drift="leaves"] .drift i{width:8px;height:5px;border-radius:0 100%;background:#d39a4a}
-:root[data-opt-drift="gold"] .drift i{width:4px;height:4px;border-radius:1px;background:#e8c987;box-shadow:0 0 6px rgba(232,201,135,.9)}
+:root[data-opt-drift="snow"] :is(.drift,.flakes) i{width:4px;height:4px;background:#ffffff}
+:root[data-opt-drift="leaves"] :is(.drift,.flakes) i{width:8px;height:5px;border-radius:0 100%;background:#d39a4a}
+:root[data-opt-drift="gold"] :is(.drift,.flakes) i{width:4px;height:4px;border-radius:1px;background:#e8c987;box-shadow:0 0 6px rgba(232,201,135,.9)}
 .plate{position:absolute;left:50%;top:84.5%;translate:-50% -50%;max-width:62%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:italic 400 calc(var(--gw) * .043)/1 var(--serif);letter-spacing:.06em;color:#f3d9a0;text-shadow:0 1px 1px rgba(0,0,0,.7),0 0 1px rgba(0,0,0,.5)}
 
 /* header */
@@ -123,6 +123,11 @@ section,.site-footer{position:relative;z-index:1}
 .glass{position:relative;display:block;width:var(--s);aspect-ratio:1;border-radius:50%;overflow:hidden;border:1px solid rgba(243,236,223,.4);box-shadow:0 26px 50px rgba(0,0,0,.45);animation:bob 6s ease-in-out calc(var(--i,0) * -1.3s) infinite}
 .glass:after{content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 30% 24%,rgba(255,255,255,.5),rgba(255,255,255,0) 30%),radial-gradient(circle,rgba(0,0,0,0) 62%,rgba(0,0,0,.4))}
 .glass img,.glass .photo-ph{width:100%;height:100%;object-fit:cover}
+/* the same petals (or snow, leaves, gold) drift inside each photo, as in the globe */
+.flakes{position:absolute;inset:0;z-index:1;border-radius:50%;overflow:hidden;container-type:size;pointer-events:none}
+.flakes i:nth-child(1){--x:14%;--d:7s;--dl:-1s}.flakes i:nth-child(2){--x:28%;--d:9s;--dl:-5s;--sx:-10px}.flakes i:nth-child(3){--x:41%;--d:6.5s;--dl:-3s}
+.flakes i:nth-child(4){--x:53%;--d:8.5s;--dl:-7s;--sx:-8px}.flakes i:nth-child(5){--x:66%;--d:7.5s;--dl:-2s}.flakes i:nth-child(6){--x:78%;--d:9.5s;--dl:-6s;--sx:-12px}
+.flakes i:nth-child(7){--x:22%;--d:10s;--dl:-8s}.flakes i:nth-child(8){--x:60%;--d:8s;--dl:-4s;--sx:-6px}.flakes i:nth-child(9){--x:86%;--d:7s;--dl:-9s}
 .photo-ph{display:grid;place-items:center;padding:16px;text-align:center;font:italic 400 1.05rem/1.3 var(--serif);background:#0c2a22;color:#e2c48c}
 .bubble figcaption{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center}
 .cap{font:italic 400 1.05rem/1.3 var(--serif)}
@@ -209,4 +214,4 @@ section,.site-footer{position:relative;z-index:1}
 @keyframes fade-early{exit 0%{opacity:1}exit 18%{opacity:0}exit 100%{opacity:0}}
 @keyframes turn-stay{entry 0%{opacity:0}entry 15%{opacity:0}entry 60%{opacity:1}exit 100%{opacity:1}}
 @keyframes lift{entry 0%{opacity:0}entry 100%{opacity:1}exit 0%{opacity:1}exit 35%{opacity:0}exit 100%{opacity:0}}
-@media(prefers-reduced-motion:reduce){*,*:before,*:after{transition:none!important;animation:none!important}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{transition:none!important;animation:none!important}.drift,.flakes{display:none}}
