@@ -1,0 +1,124 @@
+<!--part:header-->
+<div class="stage" aria-hidden="true"<!--if editable--> data-still<!--/if-->>
+  <div class="stage-pin">
+    <div class="box">
+      <span class="glow"></span>
+      <span class="inside">
+      <img class="b-open" src="/templates/music-box/assets/box-open-{{opt_wood}}.webp" alt="">
+      <span class="mirror"><span class="spin" data-ambient><img class="figs" src="/templates/music-box/assets/figs-{{opt_figures}}.webp" alt=""></span></span>
+      <span class="stand"><span class="dance"><span class="spin" data-ambient><img class="figs" src="/templates/music-box/assets/figs-{{opt_figures}}.webp" alt=""></span></span></span>
+      </span>
+      <span class="lid"><img class="b-closed" src="/templates/music-box/assets/box-closed-{{opt_wood}}.webp" alt=""><span class="plate">{{ia}}<!--if ib--> &amp; {{ib}}<!--/if--></span></span>
+      <span class="notes" data-ambient><i>♪</i><i>♫</i><i>♪</i><i>♩</i><i>♫</i><i>♪</i><i>♬</i><i>♪</i></span>
+    </div>
+  </div>
+</div>
+<header class="site-header">
+  <button class="brand" type="button" data-scroll-to="home" aria-label="{{names}} home">{{ia}}<!--if ib--><span>&amp;</span>{{ib}}<!--/if--></button>
+  <button class="menu-toggle" type="button" data-menu-toggle aria-label="Open navigation" aria-expanded="false">{{icon:menu}}</button>
+  <nav class="nav" data-nav aria-label="Main navigation">
+    <!--if story--><button type="button" data-scroll-to="story">{{copy:nav_story}}</button><!--/if-->
+    <!--if events--><button type="button" data-scroll-to="celebration">{{copy:nav_events}}</button><!--/if-->
+    <!--if show_gallery--><button type="button" data-scroll-to="gallery">{{copy:nav_gallery}}</button><!--/if-->
+    <button type="button" class="nav-cta" data-scroll-to="rsvp">{{copy:nav_rsvp}}</button>
+  </nav>
+</header>
+
+<!--part:hero-->
+<section class="hero" data-tpl-section="home" data-section="hero"<!--if editable--> data-still<!--/if-->>
+  <div class="hero-text">
+    <!--if hosts_line--><p class="kicker" data-reveal="fade">{{edit:hosts_line}}</p><!--/if-->
+    <h1 class="names"<!--if long_names--> data-long<!--/if--> style="--nl:{{name_len}}" data-reveal="soft">{{edit:a}}<!--if b--> <i>&amp;</i> {{edit:b}}<!--/if--></h1>
+    <p class="line" data-reveal="fade" style="--rd:.15s">{{edit:copy:hero_line}}</p>
+  </div>
+  <div class="hero-foot">
+    <p class="when" data-reveal="fade" style="--rd:.2s"><!--if date--><span<!--if editable--> data-edit="date" data-raw="{{date_iso}}"<!--/if-->>{{weekday}}, {{day}} {{month_long}} {{year}}</span><!--else-->{{edit:date_long}}<!--/if--></p>
+    <!--if place--><p class="where" data-reveal="fade" style="--rd:.25s">{{upper:edit:place}}</p><!--/if-->
+    <!--if welcome--><button class="cue" type="button" data-scroll-to="invitation" data-chime="/templates/music-box/assets/wind.mp3"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6.5" cy="8" r="3.5"></circle><circle cx="17.5" cy="8" r="3.5"></circle><path d="M10 9.5h4M12 9.5V21M12 17h3"></path></svg>{{upper:copy:cue}}</button><!--/if-->
+  </div>
+</section>
+
+<!--part:functions-->
+<section class="celebration" data-tpl-section="celebration" data-section="functions"<!--if editable--> data-still<!--/if-->>
+  <img class="inline-box" src="/templates/music-box/assets/still-{{opt_wood}}-{{opt_figures}}.webp" alt="" loading="lazy">
+  <div class="wrap">
+    <div class="section-head">
+      <p class="kicker" data-reveal="fade">{{edit:copy:events_kicker}}</p>
+      <h2 class="title" data-reveal="soft" style="--rd:.1s">{{em:edit:copy:events_title}}</h2>
+    </div>
+    <div class="events">
+      <!--each events--><article class="event"><span class="holes" aria-hidden="true"></span>
+        <div class="ev-top"><h3>{{edit:event_title}}</h3><p class="ev-time"><!--if time_text-->{{time_text}}<!--else-->{{copy:time_unknown}}<!--/if--></p></div>
+        <!--if date_text--><p class="ev-date">{{date_text}}</p><!--/if-->
+        <!--if venue--><p class="ev-venue">{{edit:event_venue}}</p><!--/if-->
+        <!--if map--><a class="ev-link" href="{{map}}" target="_blank" rel="noopener noreferrer">{{copy:directions}} {{icon:arrow-up-right}}</a><!--/if-->
+        {{details}}{{calendar}}
+      </article><!--/each-->
+    </div>
+    <!--if editable--><div data-add-wrap><button type="button" data-add-event aria-expanded="false">+ Add an event</button></div><!--/if-->
+  </div>
+</section>
+
+<!--part:welcome-->
+<section class="band" data-tpl-section="invitation" data-section="welcome"<!--if editable--> data-still<!--/if-->>
+  <div class="wrap band-text">
+    <p class="kicker" data-reveal="fade">{{edit:copy:date_kicker}}</p>
+    <p class="date-big" data-reveal="soft" style="--rd:.1s"><!--if date-->{{weekday}}, <em>{{day}} {{month_long}}</em> {{year}}<!--else-->{{edit:date_long}}<!--/if--></p>
+    <p class="meta" data-reveal="fade" style="--rd:.2s"><span class="lbl">{{upper:copy:time_label}}</span> <span>{{time_text}}</span></p>
+    <!--if has_venue--><p class="venue" data-reveal="fade" style="--rd:.25s">{{edit:venue}}<!--if place--><br><span>{{edit:place}}</span><!--/if--></p><!--/if-->
+    <!--if map_url--><a class="link" href="{{map_url}}" target="_blank" rel="noopener noreferrer">{{copy:directions}} {{icon:arrow-up-right}}</a><!--/if-->
+    <!--if date-->
+    <div class="count" data-reveal role="timer" aria-live="off" data-countdown="{{date_iso}}">
+      <div><strong data-cd="days">—</strong><small>DAYS</small></div>
+      <div><strong data-cd="hours">—</strong><small>HRS</small></div>
+      <div><strong data-cd="minutes">—</strong><small>MIN</small></div>
+      <div><strong data-cd="seconds">—</strong><small>SEC</small></div>
+    </div>
+    <!--/if-->
+    <p class="note" data-reveal="fade">{{edit:closing_note}}</p>
+  </div>
+</section>
+
+<!--part:story-->
+<section class="story" data-tpl-section="story" data-section="story"<!--if editable--> data-still<!--/if-->>
+  <img class="inline-box" src="/templates/music-box/assets/still-{{opt_wood}}-{{opt_figures}}.webp" alt="" loading="lazy">
+  <div class="wrap">
+    <div class="section-head">
+      <p class="kicker" data-reveal="fade">{{edit:copy:story_kicker}}</p>
+      <h2 class="title" data-reveal="soft" style="--rd:.1s">{{em:edit:copy:story_title}}</h2>
+    </div>
+    <div class="chapters">
+      <!--if editable--><span data-edit="storyCopy" data-multiline="1" data-raw="{{story_raw}}"><!--/if--><!--each story_paras--><p class="chapter"><span class="ch">{{upper:copy:chapter_label}} {{loop_no}}</span><span class="ch-text">{{.}}</span></p><!--/each--><!--if editable--></span><!--/if-->
+    </div>
+  </div>
+</section>
+
+<!--part:gallery-->
+<section class="moments" data-tpl-section="gallery" data-section="gallery"<!--if editable--> data-still<!--/if-->>
+  <div class="wrap section-head">
+    <p class="kicker" data-reveal="fade">{{edit:copy:gallery_kicker}}</p>
+    <h2 class="title" data-reveal="soft" style="--rd:.1s">{{em:edit:copy:gallery_title}}</h2>
+  </div>
+  <div class="mirrors">
+    <!--each photos--><figure class="frame" data-reveal="scale" style="--i:{{loop_i}}"><span class="glass"><!--if src--><img src="{{src}}" alt="{{alt}}" loading="lazy"><!--else--><span class="photo-ph"<!--if editable--> data-photo-add<!--/if-->><!--if editable-->Your photo<!--else--><span data-ph-art aria-hidden="true"><b>{{ia}}</b><!--if ib--><i>&amp;</i><b>{{ib}}</b><!--/if--></span><!--/if--></span><!--/if--></span><figcaption><!--if alt--><span class="cap">{{alt}}</span><!--/if--><span class="no">{{loop_no}} / {{loop_total}}</span></figcaption></figure><!--/each-->
+  </div>
+</section>
+
+<!--part:rsvp-->
+<section class="reply-sec" data-tpl-section="rsvp" data-section="rsvp"<!--if editable--> data-still<!--/if-->>
+  <img class="inline-box" src="/templates/music-box/assets/still-{{opt_wood}}-{{opt_figures}}.webp" alt="" loading="lazy">
+  <div class="wrap reply-text">
+    <p class="kicker" data-reveal="fade">{{edit:copy:rsvp_kicker}}</p>
+    <h2 class="title" data-reveal="soft" style="--rd:.1s">{{em:edit:copy:rsvp_title}}</h2>
+    <p class="lead" data-reveal="fade" style="--rd:.2s">{{edit:copy:rsvp_lead}}</p>
+    <div class="reply"><!--if rsvp_status_show--><p class="rsvp-status" role="note">{{rsvp_status_text}}<!--if rsvp_contact--> <a class="rsvp-link" href="{{rsvp_href}}">{{rsvp_contact_label}}</a><!--/if--></p><!--/if--><!--if rsvp_online--><button type="button" class="rsvp-open" data-rsvp-open data-rsvp-config="{{rsvp_config}}">Reply</button><!--/if--></div>
+  </div>
+</section>
+
+<!--part:footer-->
+<footer class="site-footer"<!--if editable--> data-still<!--/if-->>
+  <p class="footer-names" data-reveal="soft">{{edit:a}}<!--if b--> <i>&amp;</i> {{edit:b}}<!--/if--></p>
+  <p class="footer-line" data-reveal="fade" style="--rd:.1s">{{upper:footer_line}}</p>
+  <p class="footer-wish" data-reveal="fade" style="--rd:.2s">{{em:edit:copy:footer_wish}}</p>
+  <button class="footer-top" type="button" data-scroll-to="home">{{upper:copy:footer_top}} {{icon:arrow-up}}</button>
+</footer>

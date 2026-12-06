@@ -1,0 +1,288 @@
+{
+  "id": "music-box",
+  "name": "The Music Box",
+  "version": 1,
+  "root": "tpl-mb",
+  "prefix": "mb-",
+  "music": {
+    "src": "/assets/music/music-box.mp3",
+    "volume": 0.35
+  },
+  "sections": [
+    "hero",
+    "welcome",
+    "story",
+    "functions",
+    "gallery",
+    "rsvp"
+  ],
+  "photoSlots": [],
+  "galleryMin": 2,
+  "fonts": [
+    "Cormorant Garamond",
+    "Pinyon Script",
+    "Jost"
+  ],
+  "options": {
+    "wood": {
+      "label": "The box",
+      "section": "home",
+      "default": "walnut",
+      "choices": [
+        {
+          "id": "walnut",
+          "label": "Walnut & rose velvet",
+          "swatch": "#6b3a22"
+        },
+        {
+          "id": "ivory",
+          "label": "Ivory & sage velvet",
+          "swatch": "#efe6d4"
+        }
+      ]
+    },
+    "figures": {
+      "label": "Who dances inside",
+      "section": "home",
+      "default": "couple",
+      "choices": [
+        {
+          "id": "couple",
+          "label": "A bride and groom"
+        },
+        {
+          "id": "swans",
+          "label": "Two swans"
+        }
+      ]
+    }
+  },
+  "contrast": [
+    [
+      "#f4e9dc",
+      "#3a1220",
+      "text on plum"
+    ],
+    [
+      "#d4c2b0",
+      "#3a1220",
+      "soft text on plum"
+    ],
+    [
+      "#e2c27f",
+      "#3a1220",
+      "gold on plum"
+    ],
+    [
+      "#3a1220",
+      "#e2c27f",
+      "button on gold"
+    ],
+    [
+      "#3a2a22",
+      "#f6ecdc",
+      "ink on card"
+    ],
+    [
+      "#5a463a",
+      "#f6ecdc",
+      "soft ink on card"
+    ],
+    [
+      "#8a3a4a",
+      "#f6ecdc",
+      "accent on card"
+    ],
+    [
+      "#ecd3a0",
+      "#5a1c30",
+      "photo placeholder"
+    ]
+  ],
+  "thumbnail": {
+    "phone": ".mb-site-header,.mb-cue{display:none!important}.mb-notes{display:none!important}.mb-spin{animation:none!important}",
+    "wide": ".mb-site-header,.mb-cue,.mb-hero-text,.mb-hero-foot{display:none!important}.tpl-mb>*:not(.mb-hero):not(.mb-stage){display:none!important}.mb-hero{min-height:275px!important;height:275px!important}.mb-stage-pin{height:275px!important;position:absolute!important}.mb-box{top:14px!important;width:190px!important;left:50%!important}.mb-lid{opacity:0!important}.mb-notes{display:none!important}.mb-spin{animation:none!important}"
+  },
+  "example": {
+    "story": "A corner café, two coffees and four hours that felt like one.\n\nOur first trip together started on the wrong train and ended with the right person.\n\nOn a hilltop at sunset, one very nervous question, and a yes.",
+    "events": [
+      {
+        "title": "Welcome drinks",
+        "venue": "Your first venue"
+      },
+      {
+        "title": "The wedding",
+        "venue": "Your wedding venue"
+      },
+      {
+        "title": "The party",
+        "venue": "Your party venue"
+      }
+    ],
+    "photos": 4,
+    "photoSet": [
+      "/assets/samples/boarding-pass-gallery1.webp",
+      "/assets/samples/boarding-pass-story1.webp",
+      "/assets/samples/boarding-pass-gallery2.webp",
+      "/assets/samples/boarding-pass-gallery3.webp"
+    ]
+  },
+  "copy": {
+    "nav_story": {
+      "label": "Menu: story",
+      "default": "Our story",
+      "max": 18,
+      "section": "home"
+    },
+    "nav_events": {
+      "label": "Menu: events",
+      "default": "The day",
+      "max": 18,
+      "section": "home"
+    },
+    "nav_gallery": {
+      "label": "Menu: gallery",
+      "default": "Moments",
+      "max": 18,
+      "section": "home"
+    },
+    "nav_rsvp": {
+      "label": "Menu: RSVP",
+      "default": "Reply",
+      "max": 16,
+      "section": "home"
+    },
+    "hero_line": {
+      "label": "Cover: line under the names",
+      "default": "are getting married",
+      "max": 60,
+      "section": "home"
+    },
+    "hosts_line": {
+      "label": "Cover: who invites (when not set)",
+      "default": "Together with their families",
+      "max": 50,
+      "section": "home"
+    },
+    "cue": {
+      "label": "Cover: scroll hint",
+      "default": "Wind the key",
+      "max": 24,
+      "section": "home"
+    },
+    "time_label": {
+      "label": "Date: time label",
+      "default": "Time",
+      "max": 12,
+      "section": "home"
+    },
+    "time_pending": {
+      "label": "Date: when the time is not set",
+      "default": "To be announced",
+      "max": 24,
+      "section": "home"
+    },
+    "time_multi": {
+      "label": "Date: when there are several events",
+      "default": "See the schedule",
+      "max": 24,
+      "section": "home"
+    },
+    "directions": {
+      "label": "Directions link",
+      "default": "Get directions",
+      "max": 24,
+      "section": "home"
+    },
+    "invitation_note": {
+      "label": "Note (when no welcome message)",
+      "default": "It would mean the world to us to have you there.",
+      "max": 160,
+      "section": "home"
+    },
+    "story_kicker": {
+      "label": "Story: small heading",
+      "default": "Our story",
+      "max": 24,
+      "section": "story"
+    },
+    "story_title": {
+      "label": "Story: title (*stars* for colour)",
+      "default": "How it *began*",
+      "max": 36,
+      "section": "story"
+    },
+    "chapter_label": {
+      "label": "Story: chapter label",
+      "default": "Verse",
+      "max": 16,
+      "section": "story"
+    },
+    "events_kicker": {
+      "label": "Events: small heading",
+      "default": "The programme",
+      "max": 30,
+      "section": "functions"
+    },
+    "events_title": {
+      "label": "Events: title (*stars* for colour)",
+      "default": "The *movements*",
+      "max": 36,
+      "section": "functions"
+    },
+    "time_unknown": {
+      "label": "Event: when the time is not set",
+      "default": "Time to be confirmed",
+      "max": 30,
+      "section": "functions"
+    },
+    "gallery_kicker": {
+      "label": "Gallery: small heading",
+      "default": "Moments",
+      "max": 24,
+      "section": "gallery"
+    },
+    "gallery_title": {
+      "label": "Gallery: title (*stars* for colour)",
+      "default": "Seen in the *mirror*",
+      "max": 36,
+      "section": "gallery"
+    },
+    "rsvp_kicker": {
+      "label": "Reply: small heading",
+      "default": "Kindly reply",
+      "max": 24,
+      "section": "rsvp"
+    },
+    "rsvp_title": {
+      "label": "Reply: title (*stars* for colour)",
+      "default": "Will you *dance* with us?",
+      "max": 36,
+      "section": "rsvp"
+    },
+    "rsvp_lead": {
+      "label": "Reply: text",
+      "default": "Say yes, and the music plays on.",
+      "max": 90,
+      "section": "rsvp"
+    },
+    "footer_wish": {
+      "label": "Footer: closing line (*stars* for colour)",
+      "default": "Until the music plays again.",
+      "max": 50,
+      "section": "home"
+    },
+    "footer_top": {
+      "label": "Footer: back to top",
+      "default": "Back to the beginning",
+      "max": 30,
+      "section": "home"
+    },
+    "date_kicker": {
+      "label": "Date: small heading",
+      "default": "Save the date",
+      "max": 40,
+      "section": "home"
+    }
+  }
+}

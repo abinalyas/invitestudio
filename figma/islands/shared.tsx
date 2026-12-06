@@ -508,6 +508,21 @@ export const galleryTemplates: GalleryTemplate[] = [
     image: art("/assets/templates/love-letter-wide.jpg"),
     phone: art("/assets/templates/love-letter-phone.jpg"),
   },
+  {
+    id: 29,
+    backendId: "music-box",
+    title: "The Music Box",
+    names: "Maya & Daniel",
+    tagline: "A wooden music box winds open as guests scroll: the lid lifts, your song plays and two small figures turn inside, reflected in the lid's mirror. Your events come out as punched music cards, photos sit in brass mirrors, and the figures dance when guests reply.",
+    tags: ["Luxury", "Storybook"],
+    opening: {
+      name: "Music box",
+      text: "No opening screen: the music box is the journey. It starts closed with your initials on its brass plate; guests wind the key and it opens as they scroll, your song plays and two figures turn inside, events come out as punched music cards, and the figures dance at the reply. You choose a walnut or ivory box and a bride and groom or two swans.",
+    },
+    palette: ["#3a1220", "#f4e9dc", "#e2c27f"],
+    image: art("/assets/templates/music-box-wide.jpg"),
+    phone: art("/assets/templates/music-box-phone.jpg"),
+  },
 ]
 
 // What a couple can change on any of these templates, and what guests see. Taken from the editor
