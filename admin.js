@@ -189,7 +189,7 @@
 
 
   // ---- Visitors: anonymous visit statistics (docs/ANALYTICS.md) ----
-  var DESIGN_NAMES = { 13: 'Modern Heritage', 14: 'Minimalist', 15: 'Cinematic', 16: 'Fairy Tale', 18: 'Bloom Reveal', 19: 'Velvet Reveal', 20: 'Under the Same Moon', 21: 'Golden Butterfly', 22: 'Cherry Blossom', 23: 'Lantern Night', 24: 'Boarding Pass', 25: 'Bookshelf', 26: 'The Ring', 27: 'The Snow Globe', 28: 'The Love Letter', 29: 'The Music Box' };
+  var DESIGN_NAMES = { 13: 'Modern Heritage', 14: 'Minimalist', 15: 'Cinematic', 16: 'Fairy Tale', 18: 'Bloom Reveal', 19: 'Velvet Reveal', 20: 'Under the Same Moon', 21: 'Golden Butterfly', 22: 'Cherry Blossom', 23: 'Lantern Night', 24: 'Boarding Pass', 25: 'Bookshelf', 26: 'The Ring', 27: 'The Snow Globe', 28: 'The Love Letter', 29: 'The Music Box', 30: 'Written in the Stars' };
   var COUNTRY_NAMES = (function () { try { return new Intl.DisplayNames(undefined, { type: 'region' }); } catch (e) { return null; } })();
   function countryName(code) { try { return (COUNTRY_NAMES && code && code !== '??' && COUNTRY_NAMES.of(code)) || code; } catch (e) { return code; } }
   function percent(part, whole) { return whole ? Math.round((part / whole) * 100) + '%' : '—'; }
