@@ -1001,7 +1001,7 @@
         var src = twCtx.createBufferSource(); src.buffer = twCtx.createBuffer(1, 1, 22050); src.connect(twCtx.destination); src.start(0);
       } catch (e) { /* tried again on the next touch */ }
     };
-    ["pointerdown", "touchend", "click", "keydown"].forEach(function (type) { document.addEventListener(type, wake, { capture: true, passive: true }); });
+    ["pointerdown", "pointerup", "touchend", "click", "keydown"].forEach(function (type) { document.addEventListener(type, wake, { capture: true, passive: true }); });
     ["key", "bell"].forEach(function (name) {
       fetch(base + name + ".mp3").then(function (r) { return r.arrayBuffer(); }).then(function (data) {
         return new Promise(function (ok, fail) { twCtx.decodeAudioData(data, ok, fail); });
@@ -1083,8 +1083,35 @@
       // About 35 letters a second when the guest is reading, catching up faster when they scroll ahead.
       window.setTimeout(function () { if (!raf) raf = window.requestAnimationFrame(step); }, 28);
     }
-    function kick() { aim(); if (!raf) raf = window.requestAnimationFrame(step); }
-    (frame || window).addEventListener("scroll", kick, { passive: true });
+    // "Press any key to begin" ([data-typewriter-begin]): browsers allow no sound before the guest taps, and scrolling is not
+    // a tap, so the paper waits blank until one. The tap also starts the music (the platform listens for it), and the
+    // first letters wait a moment for it. A guest who scrolls on without tapping still gets the letter, typed in silence.
+    var begin = root.querySelector("[data-typewriter-begin]"), waiting = !!begin, startY = 0;
+    function kick() { if (waiting) return; aim(); if (!raf) raf = window.requestAnimationFrame(step); }
+    function start(delay) {
+      if (!waiting) return;
+      waiting = false; root.removeAttribute("data-tw-waiting");
+      begin.setAttribute("data-gone", ""); window.setTimeout(function () { begin.hidden = true; }, 600);
+      ["pointerup", "touchend", "click", "keydown"].forEach(function (type) { document.removeEventListener(type, onTap, true); });
+      window.setTimeout(kick, delay);
+    }
+    function onTap(e) {
+      if (e.isTrusted === false) return;
+      if (e.type === "keydown" && (e.metaKey || e.ctrlKey || e.altKey || e.key === "Tab")) return;
+      start(keys ? 450 : 120);
+    }
+    function scrolled() {
+      var y = frame ? frame.scrollTop : window.pageYOffset;
+      if (waiting && Math.abs(y - startY) > (window.innerHeight || 700) * 0.35) start(0);
+    }
+    if (waiting) {
+      begin.hidden = false; root.setAttribute("data-tw-waiting", "");
+      startY = frame ? frame.scrollTop : window.pageYOffset;
+      // The tap may land anywhere: on the key, the paper or the desk. touchend/pointerup/click are the touches that unlock sound.
+      ["pointerup", "touchend", "click", "keydown"].forEach(function (type) { document.addEventListener(type, onTap, true); });
+      begin.addEventListener("click", function () { start(keys ? 450 : 120); });
+    }
+    (frame || window).addEventListener("scroll", function () { scrolled(); kick(); }, { passive: true });
     window.addEventListener("resize", kick);
     root.addEventListener("intro-done", kick);
     window.setTimeout(kick, 250);

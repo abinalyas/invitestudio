@@ -597,3 +597,8 @@ Every text block on the letter is typed out as it passes the roller.
 - **Not typed**: under `data-still` (the editor and thumbnails) and with reduced motion, all text is shown at once and the
   machine is hidden.
 - **Music**: `assets/music/love-letter.mp3`, a 90-second vintage piano track made for this design.
+- **Press the key to begin** (`[data-typewriter-begin]`, a hidden button in the template): browsers play no sound before a
+  tap, and scrolling is not a tap, so on guests' pages the widget shows the button and keeps the paper blank until the
+  first tap or key press anywhere. That tap also starts the music, and typing begins a moment later so the first clicks
+  are heard. A guest who scrolls on without tapping still gets the whole letter, typed in silence. Editor and
+  thumbnails never show the button.

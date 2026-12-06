@@ -293,6 +293,18 @@
       "max": 40,
       "section": "home"
     },
+    "begin": {
+      "label": "Cover: press to begin",
+      "default": "Press the key to begin",
+      "max": 32,
+      "section": "home"
+    },
+    "begin_key": {
+      "label": "Cover: letter on the key",
+      "default": "♥",
+      "max": 2,
+      "section": "home"
+    },
     "time_label": {
       "label": "Date: time label",
       "default": "TIME",
