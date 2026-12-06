@@ -530,6 +530,10 @@ An original editorial design on one screen, with no page scrolling: a shelf of f
 - **Sizes**: the stage is the visible frame's height (`--frame-h`, at least 560px); the page size is worked out from it so an open book always fits between the top line and the bar, and long pages scroll inside the page.
 - **Offered**: in `offeredTemplateIds`, the server registry, a migration (`202612040001_bookshelf_template.sql`), the home-page gallery (gallery id 25), the Signature pricing tier, the SEO pages, the admin names and a share card (`assets/share-cards/bookshelf.webp`). Try it at `/design-check?design=bookshelf`.
 
+### The Snow Globe (CSS only)
+
+No platform widget: one pinned globe whose scenes (`globe-<scene>-day|dusk|shake.webp`, and `globe-cafe.webp` for the story, cut out so any background shows) cross-fade on each section's named scroll timeline (`timeline-scope` on the root, `view-timeline-name` per section). Options: `scene` (garden, beach, chapel), `drift` (petals, snow, leaves, gold, drawn in CSS inside the glass) and `backdrop`. The couple's initials and date are on the base. In the editor (`data-still`), under reduced motion or without scroll timelines, each section shows its own globe in a plain column.
+
 ### Loop places and counts
 
 Inside `<!--each list-->`, `{{loop_i}}` is the item's place from 0, `{{loop_no}}` from "01", `{{loop_n}}` the list's length and `{{loop_total}}` the same as "03". `{{count:list}}` gives a list's length anywhere. The Ring uses them to place photos round an orbit (`--i`, `--n`) and to give each event and chapter its own scroll timeline (`--rg-ev01`), so the list beside the ring lights the event in view.
