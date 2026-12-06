@@ -622,3 +622,14 @@ One wooden music box is pinned for the whole invitation (the Snow Globe's pinned
   open box, the figures rise onto their stand as it fades, and only then does the page scroll on. The same tap starts the
   music and the wind-up chime. It plays once a visit, never in the editor, and is skipped under reduced motion or on a
   slow or data-saving connection (the scroll-driven opening still works without it).
+
+### Opening films on The Ring and The Snow Globe
+
+Both use the platform's `data-play-video` (see The Music Box): the cover's cue button plays a 6-second muted film once a
+visit, then scrolls on.
+
+- **The Snow Globe**: `intro-<scene>.mp4` plays inside the glass only (masked to the same ellipse as the drift), over the
+  globe picture. Snow and gold whirl and settle; the film ends on the scene's day picture, so it simply fades away.
+- **The Ring**: `intro-<backdrop>.mp4`, a velvet ring box opening with light rising from the empty slit, centred where the
+  ring sits. The ring hides while it plays and rises out of the glow as the film fades. Two films are made (a green box
+  in the dark and a blush box on ivory); `velvet`/`midnight` carry the dark one and `blush`/`ivory` the light one.

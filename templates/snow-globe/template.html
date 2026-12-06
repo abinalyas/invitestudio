@@ -8,6 +8,7 @@
       <img class="g g-dusk" src="/templates/snow-globe/assets/globe-{{opt_scene}}-dusk.webp" alt="" decoding="async">
       <img class="g g-shake" src="/templates/snow-globe/assets/globe-{{opt_scene}}-shake.webp" alt="" decoding="async">
       <img class="g g-end" src="/templates/snow-globe/assets/globe-{{opt_scene}}-day.webp" alt="" decoding="async">
+      <video class="intro" data-video="intro" src="/templates/snow-globe/assets/intro-{{opt_scene}}.mp4" muted playsinline preload="auto"></video>
       <span class="drift" data-ambient><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
       <span class="plate">{{ia}}<!--if ib--> &amp; {{ib}}<!--/if--><!--if date--> · {{date_dots}}<!--/if--></span>
     </div>
@@ -34,7 +35,7 @@
   <div class="hero-foot">
     <p class="when" data-reveal="fade" style="--rd:.2s"><!--if date--><span<!--if editable--> data-edit="date" data-raw="{{date_iso}}"<!--/if-->>{{weekday}}, {{day}} {{month_long}} {{year}}</span><!--else-->{{edit:date_long}}<!--/if--></p>
     <!--if place--><p class="where" data-reveal="fade" style="--rd:.25s">{{upper:edit:place}}</p><!--/if-->
-    <!--if welcome--><button class="cue" type="button" data-scroll-to="invitation">{{upper:copy:cue}} {{icon:chevron-down}}</button><!--/if-->
+    <!--if welcome--><button class="cue" type="button" data-scroll-to="invitation" data-play-video="intro">{{upper:copy:cue}} {{icon:chevron-down}}</button><!--/if-->
   </div>
 </section>
 
