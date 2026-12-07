@@ -200,6 +200,21 @@
     }
   };
 
+  // Emails the private link to the couple (functions/api/weddings/[id]/email-link.js). Resolves to { ok, message }.
+  window.emailPrivateEditLink = async function emailPrivateEditLink(email) {
+    const project = typeof current === 'function' ? current() : null;
+    const token = project?.cloudId ? tokenFor(project.cloudId) : '';
+    if (!project?.cloudId || !token || !window.inviteStudioApi?.enabled) {
+      return { ok: false, message: 'Your private link is available once your draft has been saved online.' };
+    }
+    try {
+      await window.inviteStudioApi.emailEditLink(project.cloudId, token, String(email || '').trim());
+      return { ok: true, message: 'Sent. Check your inbox (and spam folder) in a minute.' };
+    } catch (error) {
+      return { ok: false, message: error.message || 'The email could not be sent. Copy the link instead.' };
+    }
+  };
+
   // ---- Draft preview links (docs/DRAFT_PREVIEW.md). ----
   // A read-only link to the draft, with a banner and a watermark, for showing family and friends before publishing. The raw
   // token is returned only when the link is made, so this device keeps it (by draft) to copy the same link again later.

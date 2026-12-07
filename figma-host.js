@@ -1020,6 +1020,13 @@
       if (typeof window.copyPrivateEditLink === 'function') window.copyPrivateEditLink();
     },
 
+    // Emails the private link to the couple. Resolves to { ok, message }.
+    emailPrivateLink(email) {
+      return typeof window.emailPrivateEditLink === 'function'
+        ? window.emailPrivateEditLink(email)
+        : Promise.resolve({ ok: false, message: 'Email is not available right now.' });
+    },
+
     // A read-only, watermarked link to the draft for family and friends. Resolves to whether it worked.
     copyPreviewLink() {
       return typeof window.copyDraftPreviewLink === 'function' ? window.copyDraftPreviewLink() : Promise.resolve(false);
