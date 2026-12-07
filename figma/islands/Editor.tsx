@@ -281,6 +281,7 @@ const remembered: { draft: string; device: Device; active: SectionKey; mobileTab
 };
 
 export function EditorPage() {
+  const [emailOpen, setEmailOpen] = useState(false);
   useBridgeVersion();
   const snap = bridge.snapshot();
   if (snap.available && remembered.draft !== snap.draftId) {
@@ -645,9 +646,12 @@ export function EditorPage() {
             <div className="draft-access">
               <span className="draft-access-icon"><Icon name="lock" size={22} /></span>
               <strong>Private editing link</strong>
-              <p>Use this link to edit on another device. Anyone with the link can edit your invitation, so keep it to yourself.</p>
-              <button type="button" className="btn small" onClick={() => bridge.copyPrivateLink()}><Icon name="link" size={18} /> Copy private link</button>
-              <EmailLinkForm />
+              <p>Opens your draft on another device. Anyone with it can edit, so keep it to yourself.</p>
+              <div className="draft-access-actions">
+                <button type="button" className="btn small" onClick={() => bridge.copyPrivateLink()}><Icon name="link" size={18} /> Copy link</button>
+                <EmailLinkOpener open={emailOpen} onOpen={() => setEmailOpen(true)} />
+              </div>
+              {emailOpen ? <EmailLinkForm /> : null}
             </div>
           ) : null}
         </aside>
@@ -828,6 +832,13 @@ export function EditorPage() {
 // Says, before anything is clicked, what the last step does: Preview is private, Share invitation creates the link.
 // Dismissible; the same facts are in the Share dialog.
 const guideKey = "invitestudio-share-guide-dismissed";
+// Opens the email form. It sits on the same row as Copy private link, so the cards (and the desktop panel, which has to
+// fit a laptop screen without scrolling) grow only when the couple asks for it.
+function EmailLinkOpener({ open, onOpen }: { open: boolean; onOpen: () => void }) {
+  if (open) return null;
+  return <button type="button" className="email-link-open" aria-expanded="false" onClick={onOpen}>Email it to me</button>;
+}
+
 // "Email me this link": sends the private link to the couple so a draft is never lost with a browser (not stored).
 function EmailLinkForm() {
   const id = useId();
@@ -847,10 +858,11 @@ function EmailLinkForm() {
   };
   return (
     <form className="email-link" onSubmit={submit} noValidate>
-      <label htmlFor={`${id}-address`}>Or email it to yourself</label>
+      <label htmlFor={`${id}-address`}>Email it to yourself</label>
       <div className="email-link-row">
         <input
           id={`${id}-address`}
+          autoFocus
           type="email"
           inputMode="email"
           autoComplete="email"
@@ -875,6 +887,7 @@ function ShareGuide({ snap }: { snap: EditorSnapshot }) {
     try { return window.localStorage.getItem(guideKey) === "1"; } catch { return false; }
   });
   const [copied, setCopied] = useState<"" | "yes" | "no">("");
+  const [emailOpen, setEmailOpen] = useState(false);
   // The private editing link is the only way back into a draft on another phone or browser. Once the draft is saved online it is
   // offered here, in the guide's place, until it is copied or put off, rather than only at the bottom of Sections.
   const keepKey = `invitestudio-private-link-kept:${snap.draftId}`;
@@ -931,9 +944,10 @@ function ShareGuide({ snap }: { snap: EditorSnapshot }) {
         <p><strong>Keep your private link</strong> to edit from another phone or computer. Anyone with it can edit, so keep it to yourself.</p>
         <div className="keep-link-actions">
           <button type="button" className="btn small" onClick={() => { bridge.copyPrivateLink(); keep(); }}><Icon name="link" size={18} /> Copy private link</button>
+          <EmailLinkOpener open={emailOpen} onOpen={() => setEmailOpen(true)} />
           <button type="button" className="share-guide-close" onClick={keep}>Later</button>
         </div>
-        <EmailLinkForm />
+        {emailOpen ? <EmailLinkForm /> : null}
       </div>
     );
   }

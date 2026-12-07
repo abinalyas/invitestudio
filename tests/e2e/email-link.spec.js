@@ -16,8 +16,11 @@ async function openSavedDraft(page, answer) {
   await page.route('**/api/weddings/w1', route => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ wedding: { id: 'w1', version: 1, status: 'draft', name: 'Ava and Ben', title: 'Ava & Ben', event_date: '2027-06-19', location: 'Kochi', template_id: 'minimalist', category: 'Wedding' }, events: [], photos: [] }) }));
   await page.goto('/');
   await page.evaluate(() => { state.currentId = 'p1'; state.page = 'editor'; render(); }); // eslint-disable-line no-undef
-  const field = page.getByLabel('Or email it to yourself').first();
-  await field.scrollIntoViewIfNeeded();
+  const opener = page.getByRole('button', { name: 'Email it to me' }).locator('visible=true').first();
+  await opener.scrollIntoViewIfNeeded();
+  await opener.click();
+  const field = page.getByLabel('Email it to yourself').first();
+  await expect(field).toBeFocused();
   return { field, calls };
 }
 
@@ -46,7 +49,7 @@ test('on a phone the form is in the "Keep your private link" card', async ({ pag
   const { calls } = await openSavedDraft(page, { status: 200, contentType: 'application/json', body: JSON.stringify({ sent: true }) });
   const card = page.locator('.keep-link');
   await expect(card).toBeVisible();
-  await card.getByLabel('Or email it to yourself').fill('ben@example.com');
+  await card.getByLabel('Email it to yourself').fill('ben@example.com'); // opened by openSavedDraft: on a phone the visible button is this card's
   await card.getByRole('button', { name: 'Email me the link' }).click();
   await expect(card.getByText(/Sent\. Check your inbox/)).toBeVisible();
   expect(calls.map(c => c.body.email)).toEqual(['ben@example.com']);

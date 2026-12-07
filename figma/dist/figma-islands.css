@@ -1883,6 +1883,10 @@
 .figma-app .share-guide.keep-link{ grid-template-columns: auto minmax(0, 1fr) auto; }
 .figma-app .keep-link-icon{ display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: #eef4ef; color: #145c37; }
 .figma-app .share-guide.keep-link .email-link{ grid-column: 1 / -1; margin-top: 4px; }
+.figma-app .keep-link-actions .email-link-open{ margin-left: 4px; }
+.figma-app .draft-access-actions{ display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; }
+.figma-app .draft-access-actions .email-link-open{ margin-left: 0; }
+.figma-app .email-link-open{ display: inline-flex; align-items: center; vertical-align: middle; margin-left: 14px; padding: 0; min-height: 44px; border: 0; background: none; color: #145c37; font: inherit; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .figma-app .keep-link-actions{ display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .figma-app .keep-link-actions .btn{ display: inline-flex; align-items: center; gap: 6px; }
 .figma-app .date-words{ color: #2f6b45; font-weight: 600; }
