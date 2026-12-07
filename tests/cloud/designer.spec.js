@@ -220,11 +220,11 @@ test.describe('designer on a phone', () => {
 
   test('the phone opens on the invitation, with three clear views', async ({ page }) => {
     await openDesigner(page, 5);
-    await expect(page.getByRole('tab', { name: 'Preview' })).toHaveAttribute('aria-selected', 'true');
+    await expect(page.getByRole('tab', { name: 'Invitation' })).toHaveAttribute('aria-selected', 'true');
     await expect(page.locator('.invitation-canvas')).toBeVisible();
     await expect(page.getByLabel(/^Welcome message \(optional\)/)).not.toBeVisible();
     await expect(page.getByRole('tab', { name: 'Sections' })).toBeVisible();
-    await expect(page.getByRole('tab', { name: 'Edit' })).toBeVisible();
+    await expect(page.getByRole('tab', { name: 'Details' })).toBeVisible();
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     expect(overflow).toBeLessThanOrEqual(0);
   });
@@ -236,7 +236,7 @@ test.describe('designer on a phone', () => {
     const pill = page.getByRole('button', { name: /^Edit Our story$/ });
     await expect(pill).toBeVisible();
     await pill.click();
-    await expect(page.getByRole('tab', { name: 'Edit' })).toHaveAttribute('aria-selected', 'true');
+    await expect(page.getByRole('tab', { name: 'Details' })).toHaveAttribute('aria-selected', 'true');
     await expect(page.locator('.editor-controls').getByRole('heading', { name: 'Our story', level: 2 })).toBeVisible();
     await expect(page.getByLabel('Your story')).toBeVisible();
   });
@@ -245,11 +245,11 @@ test.describe('designer on a phone', () => {
     await openDesigner(page, 7);
     await page.getByRole('tab', { name: 'Sections' }).click();
     await page.locator('.editor-pages').getByRole('button', { name: /our story/i }).click();
-    await expect(page.getByRole('tab', { name: 'Edit' })).toHaveAttribute('aria-selected', 'true');
+    await expect(page.getByRole('tab', { name: 'Details' })).toHaveAttribute('aria-selected', 'true');
     const text = `Phone edit ${randomUUID().slice(0, 6)}`;
     await page.getByLabel('Your story').fill(text);
     await waitSaved(page);
-    await page.getByRole('tab', { name: 'Preview' }).click();
+    await page.getByRole('tab', { name: 'Invitation' }).click();
     await expect(page.locator('.invitation-canvas')).toContainText(text);
   });
 });

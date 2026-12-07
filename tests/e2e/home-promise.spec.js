@@ -112,7 +112,7 @@ test('price: three tiers in this country’s currency, each linking to its desig
   await questions.filter({ hasText: 'Can I change my design later?' }).getByRole('button').click();
   await expect(questions.filter({ hasText: 'Can I change my design later?' })).toContainText('Signature covers every design');
   await questions.filter({ hasText: 'What happens after the wedding?' }).getByRole('button').click();
-  await expect(questions.filter({ hasText: 'What happens after the wedding?' })).toContainText('2 months after your event');
+  await expect(questions.filter({ hasText: 'What happens after the wedding?' })).toContainText('4 months after your event');
 });
 
 test('the page stays short: no more than 7 phone screens, and none of the removed sections come back', async ({ page }) => {

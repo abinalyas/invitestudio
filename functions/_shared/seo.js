@@ -58,7 +58,7 @@ export const FAQ = Object.freeze([
   ['What is free on InviteStudio, and when do I pay?', 'Build and preview for free. When you publish, you pay once for a plan that includes your design. The price depends on the plan and your region.'],
   ['Can I change my wedding invitation design later?', 'Yes, anytime, even after you publish. You can switch to any design in your plan or a lower one at no extra cost, and your details stay the same.'],
   ['Do my wedding guests need an app or an account?', 'No. Guests open your invitation link in their phone\u2019s browser and reply with their name.'],
-  ['What happens to my invitation after the wedding?', 'Your invitation stays online until 2 months after your event. Then it and the guest replies are deleted.'],
+  ['What happens to my invitation after the wedding?', 'Your invitation stays online until 4 months after your event. Then it and the guest replies are deleted.'],
   ['Can I use my own domain?', 'Not yet. Every invitation gets its own InviteStudio link to share with your guests.']
 ]);
 
@@ -248,7 +248,7 @@ export function staticContent(page, origin) {
 <h2>Templates</h2>${templateList}
 <h2>Pricing</h2>
 <p>Building and previewing your invitation is free. Pay once for a publishing plan, with pricing based on your region. Switch designs within your plan anytime, even after publishing. Classic includes Classic designs, Premium includes Classic and Premium, and Signature includes every design.</p>
-<p>Published invitations normally stay online for two months after your last event, subject to the hosting limit shown when you publish. Export your RSVPs before your invitation expires.</p>
+<p>Published invitations normally stay online for four months after your last event, subject to the hosting limit shown when you publish. Export your RSVPs before your invitation expires.</p>
 <h2>Frequently asked questions</h2>
 ${FAQ.map(([question, answer]) => `<h3>${escapeHtml(question)}</h3><p>${escapeHtml(answer)}</p>`).join('')}`;
   } else if (page.kind === 'templates') {
@@ -324,7 +324,7 @@ ${TEMPLATES.map(template => `- [${template.title}](${absolute(origin, `/template
 ## Facts
 - Weddings only for now.
 - Every invitation gets its own ${SITE_NAME} link. Custom domains are not supported yet.
-- A published invitation stays online until 2 months after the event.
+- A published invitation stays online until 4 months after the event.
 `;
 }
 

@@ -1876,3 +1876,8 @@
 .figma-app .keep-link-actions{ display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .figma-app .keep-link-actions .btn{ display: inline-flex; align-items: center; gap: 6px; }
 .figma-app .date-words{ color: #2f6b45; font-weight: 600; }
+@media (max-width: 767px){.figma-app .editor-page > .retention-notice.quiet{ display: none; }
+.figma-app .share-guide.keep-link{ grid-template-columns: minmax(0, 1fr); gap: 6px; padding: 8px 12px; }
+.figma-app .share-guide.keep-link .keep-link-icon{ display: none; }
+.figma-app .share-guide.keep-link p{ font-size: 13px; line-height: 1.4; }
+.figma-app .share-guide.keep-link .keep-link-actions .btn, .figma-app .share-guide.keep-link .share-guide-close{ min-height: 40px; }}

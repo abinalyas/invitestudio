@@ -1363,3 +1363,13 @@ table.rsvp-by-event { font-size: 13px; }
 .keep-link-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .keep-link-actions .btn { display: inline-flex; align-items: center; gap: 6px; }
 .date-words { color: #2f6b45; font-weight: 600; }
+
+/* Phones: the couple's invitation comes first. The quiet "drafts are removed after 30 days" line is left to the desktop and to My
+   invitations (the warning near the date still shows here), and the private-link card is two short lines instead of a block. */
+@media (max-width: 767px) {
+  .editor-page > .retention-notice.quiet { display: none; }
+  .share-guide.keep-link { grid-template-columns: minmax(0, 1fr); gap: 6px; padding: 8px 12px; }
+  .share-guide.keep-link .keep-link-icon { display: none; }
+  .share-guide.keep-link p { font-size: 13px; line-height: 1.4; }
+  .share-guide.keep-link .keep-link-actions .btn, .share-guide.keep-link .share-guide-close { min-height: 40px; }
+}

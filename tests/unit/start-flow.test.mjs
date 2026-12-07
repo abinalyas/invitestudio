@@ -117,7 +117,8 @@ test('one clear creation path: the header starts creating, and the template page
 test('the preview and the saved-draft banner say plainly who can see and edit', () => {
   const html = read('index.html');
   assert.match(html, /function previewNote\(p\)/);
-  assert.match(html, /Only you can see this\. Choose Share invitation when you want a link guests can open\./);
+  // The button is "Publish" in the phone's bottom bar and "Share invitation" in the computer's header; the note names the one on screen.
+  assert.match(html, /Only you can see this\. Choose '\+\(window\.innerWidth<768\?'Publish':'Share invitation'\)\+' when you want a link guests can open\./);
   assert.doesNotMatch(html, /Public publishing and live guest RSVPs are not available yet/);
   const sync = read('cloud-sync.js');
   assert.match(sync, /Only you can see it, and it is not public until you share it\./);

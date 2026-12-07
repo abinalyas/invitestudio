@@ -202,7 +202,7 @@ export function HomePage() {
       <section className="section shell openings" id="designs" aria-labelledby="designs-title">
         <div className="section-heading row">
           <div>
-            <span className="section-kicker">{openingDesigns.length} designs</span>
+            <span className="section-kicker">{openingDesigns.length} opening films</span>
             <h2 id="designs-title">Pick how your invitation opens</h2>
           </div>
           <a href="/templates">See all designs <Icon name="arrow" size={18} /></a>

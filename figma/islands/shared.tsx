@@ -202,7 +202,7 @@ export const faqs = [
   ],
   [
     "What happens after the wedding?",
-    "Your invitation stays online until 2 months after your event. Then it and the replies are deleted.",
+    "Your invitation stays online until 4 months after your event. Then it and the replies are deleted.",
   ],
   [
     "Can I use my own domain?",

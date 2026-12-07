@@ -37,7 +37,8 @@ test.describe('events can be reordered', () => {
     await page.locator('#projectDate').fill('2027-01-20');
     await completeSetupSteps(page);
     await page.getByRole('button', { name: /^Events/ }).click();
-    for (const name of ['Haldi', 'Sangeet', 'Reception']) {
+    // Events that need no automatic place (a Haldi or Sangeet is put before the ceremony by itself), so they stack at the end.
+    for (const name of ['Cocktails', 'Brunch', 'Reception']) {
       await page.getByLabel('Add an event').fill(name);
       await page.getByRole('button', { name: 'Add event' }).click();
       await page.getByRole('button', { name: new RegExp('^' + name) }).click();   // close the form that opens for a new event
@@ -49,7 +50,7 @@ test.describe('events can be reordered', () => {
   test('dragging an event by its handle changes the order guests see, and it is kept', async ({ page }) => {
     await openEvents(page);
     const before = await order(page);
-    expect(before.slice(-3)).toEqual(['Haldi', 'Sangeet', 'Reception']);
+    expect(before.slice(-3)).toEqual(['Cocktails', 'Brunch', 'Reception']);
     const grip = page.getByRole('button', { name: /^Move Reception/ });
     const first = page.locator('.event-item').first();
     const from = await grip.boundingBox();
@@ -71,15 +72,15 @@ test.describe('events can be reordered', () => {
   test('the up and down arrow keys move an event, and the handle keeps focus', async ({ page }) => {
     await openEvents(page);
     const before = await order(page);
-    const grip = page.getByRole('button', { name: /^Move Sangeet/ });
+    const grip = page.getByRole('button', { name: /^Move Brunch/ });
     await grip.focus();
     await page.keyboard.press('ArrowUp');
-    await expect(page.locator('[role="status"]', { hasText: /Sangeet moved to position/ })).toBeAttached();
-    expect(await order(page)).toEqual([...before.slice(0, -3), 'Sangeet', 'Haldi', 'Reception']);
-    await expect(page.getByRole('button', { name: /^Move Sangeet/ })).toBeFocused();
+    await expect(page.locator('[role="status"]', { hasText: /Brunch moved to position/ })).toBeAttached();
+    expect(await order(page)).toEqual([...before.slice(0, -3), 'Brunch', 'Cocktails', 'Reception']);
+    await expect(page.getByRole('button', { name: /^Move Brunch/ })).toBeFocused();
     await page.keyboard.press('ArrowDown');
     await page.keyboard.press('ArrowDown');
-    expect((await order(page)).slice(-3)).toEqual(['Haldi', 'Reception', 'Sangeet']);
+    expect((await order(page)).slice(-3)).toEqual(['Cocktails', 'Reception', 'Brunch']);
     // The first event cannot move further up.
     const firstGrip = page.locator('.event-grip').first();
     const firstOrder = await order(page);

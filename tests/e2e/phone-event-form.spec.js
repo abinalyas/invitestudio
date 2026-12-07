@@ -22,7 +22,7 @@ async function openEditor(page) {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await expect(page.locator('[data-edit="names:first"]').first()).toBeVisible({ timeout: 15000 });
 }
-const editTab = page => page.getByRole('tab', { name: /^Edit/ });
+const editTab = page => page.getByRole('tab', { name: /^Details/ });
 const inView = (page, text) => page.locator('.event-item', { hasText: text }).first().evaluate(el => { const r = el.getBoundingClientRect(); return r.top >= 0 && r.top < window.innerHeight - 120; });
 
 test.describe('phone', () => {
@@ -67,7 +67,7 @@ test.describe('phone', () => {
     await page.locator('.edit-chip', { hasText: 'Reception' }).click();
     await expect(editTab(page)).toHaveAttribute('aria-selected', 'true');
     const bar = page.locator('.phone-edit-bar');
-    await expect(bar.getByRole('button', { name: 'Back to preview' })).toBeVisible();
+    await expect(bar.getByRole('button', { name: 'Back to invitation' })).toBeVisible();
     await expect(bar.locator('.phone-saved')).toContainText(/Saved|Saving/);
     // The header's status is the one live region, so screen readers hear each save state once, not twice.
     await expect(page.locator('[role="status"][aria-live]', { hasText: /Saved|Saving/ })).toHaveCount(1);
@@ -79,13 +79,13 @@ test.describe('phone', () => {
   // phone, so the bottom bar carries Share in every view, and it opens the same Share dialog.
   test('Share stays on screen in the bottom bar in every view, also after scrolling the preview, and opens the Share dialog', async ({ page }) => {
     await openEditor(page);
-    const share = page.locator('.mobile-tabs').getByRole('button', { name: 'Share', exact: true });
+    const share = page.locator('.mobile-tabs').getByRole('button', { name: 'Publish', exact: true });
     await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
     await expect(share).toBeInViewport();
     const box = await share.boundingBox();
     expect(box.y + box.height).toBeLessThanOrEqual(844);
     expect(box.height).toBeGreaterThanOrEqual(44);
-    for (const name of ['Sections', 'Edit', 'Preview']) {
+    for (const name of ['Sections', 'Details', 'Invitation']) {
       await page.getByRole('tab', { name: new RegExp(`^${name}`) }).click();
       await expect(share).toBeInViewport();
     }
@@ -98,10 +98,10 @@ test.describe('phone', () => {
 
   test('Share in the bottom bar asks for the names first, like Share invitation does, when there are none', async ({ page }) => {
     await openEditor(page);
-    await page.getByRole('tab', { name: /^Edit/ }).click();
+    await page.getByRole('tab', { name: /^Details/ }).click();
     await page.getByLabel('Couple or celebration names').fill('');
-    await page.getByRole('tab', { name: /^Preview/ }).click();
-    await page.locator('.mobile-tabs').getByRole('button', { name: 'Share', exact: true }).click();
+    await page.getByRole('tab', { name: /^Invitation/ }).click();
+    await page.locator('.mobile-tabs').getByRole('button', { name: 'Publish', exact: true }).click();
     await expect(editTab(page)).toHaveAttribute('aria-selected', 'true');
     await expect(page.getByLabel('Couple or celebration names')).toBeVisible();
   });
@@ -151,12 +151,12 @@ test.describe('phone', () => {
     await name.focus();
     await page.keyboard.type('!');
     await page.evaluate(() => window.scrollBy(0, 500));
-    const back = page.locator('.phone-edit-bar').getByRole('button', { name: 'Back to preview' });
+    const back = page.locator('.phone-edit-bar').getByRole('button', { name: 'Back to invitation' });
     await expect(back).toBeVisible();
     expect(await back.evaluate(el => { const r = el.getBoundingClientRect(); return r.top >= 0 && r.top < 80; })).toBe(true);   // pinned at the top
     await back.click();
     await expect(editTab(page)).toHaveAttribute('aria-selected', 'false');
-    await expect(page.getByRole('tab', { name: /^Preview/ })).toHaveAttribute('aria-selected', 'true');
+    await expect(page.getByRole('tab', { name: /^Invitation/ })).toHaveAttribute('aria-selected', 'true');
     await expect(page.locator('[data-edit="event:title"][data-id="ev2"]')).toContainText('Sangeet!');   // what was typed is in the invitation
   });
 });

@@ -4,6 +4,26 @@ import { Art, Icon, IconName, Logo, galleryTemplates, styleOptions } from "./sha
 import { bridge } from "./bridge";
 import { formatMoney, tierOf, usePricing } from "./pricing";
 import { CustomDesignCard, MyProjectsLink, TalkToUs } from "./extras";
+
+// What couples type that the titles and tags do not say: colours they see, moods, occasions. Plain words, both spellings where they differ.
+const SEARCH_WORDS: Record<string, string> = {
+  "minimalist": "white ivory cream sage green simple clean classic elegant photo typography minimal",
+  "cinematic": "black dark gold film movie photo elegant classic",
+  "fairy-tale": "pink lilac purple pastel castle princess floral flowers dreamy whimsical",
+  "bloom-reveal": "pink peach cream floral flowers roses garden watercolour watercolor pastel traditional classic",
+  "velvet-reveal": "green emerald gold curtain theatre theater royal luxury elegant classic traditional",
+  "under-the-same-moon": "blue navy night moon stars celestial gold sky",
+  "golden-butterfly": "gold black dark butterfly sparkle glamour glamor luxury",
+  "cherry-blossom": "pink blush floral flowers sakura spring garden watercolour watercolor pastel",
+  "lantern-night": "night lanterns lights gold warm dark glow festival diwali traditional",
+  "boarding-pass": "travel destination abroad flight plane ticket passport blue navy fun",
+  "bookshelf": "books library story orange rust terracotta vintage",
+  "the-ring": "ring diamond gold rose platinum dark green luxury engagement",
+  "snow-globe": "winter snow christmas green gold magical glass villa",
+  "love-letter": "letter typewriter vintage retro red brown paper cream classic",
+  "music-box": "music red maroon burgundy wine gold vintage royal traditional",
+  "written-in-stars": "stars night sky navy blue purple violet constellation galaxy celestial",
+}
 export function TemplatesPage() {
   const { data: pricing } = usePricing()
   const [query, setQuery] = useState("")
@@ -50,12 +70,13 @@ export function TemplatesPage() {
     )
   }
 
+  // Every word typed must appear somewhere (title, tags, description, or the design's colours and moods below), so "pink floral"
+  // narrows and "gold" finds every gold design, not only the one with gold in its name.
+  const words = query.toLowerCase().replace(/colou?r/g, "").split(/[\s,]+/).filter(Boolean)
   const visibleTemplates = galleryTemplates
     .filter((template) => {
-      const matchesSearch =
-        `${template.title} ${template.names} ${template.tags.join(" ")}`
-          .toLowerCase()
-          .includes(query.toLowerCase())
+      const haystack = `${template.title} ${template.names} ${template.tags.join(" ")} ${template.tagline} ${SEARCH_WORDS[template.backendId] || ""}`.toLowerCase()
+      const matchesSearch = words.every((word) => haystack.includes(word))
       const matchesStyle =
         styles.length === 0 ||
         styles.some((style) => template.tags.includes(style))

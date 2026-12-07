@@ -18,8 +18,10 @@ type SectionKey = "home" | "story" | "functions" | "gallery" | "rsvp";
 type MobileTab = "sections" | "preview" | "edit";
 const mobileTabs: Array<{ key: MobileTab; label: string; icon: IconName }> = [
   { key: "sections", label: "Sections", icon: "layers" },
-  { key: "preview", label: "Preview", icon: "eye" },
-  { key: "edit", label: "Edit", icon: "edit" }
+  // "Invitation" is where the couple taps their own words to change them; "Details" is the same content as a form. They were
+  // "Preview" and "Edit", which read as "look at it" and "change it", and sat beside a second preview ("Guest view").
+  { key: "preview", label: "Invitation", icon: "eye" },
+  { key: "edit", label: "Details", icon: "edit" }
 ];
 
 // Phone layout: one panel at a time, starting with the invitation.
@@ -673,7 +675,7 @@ export function EditorPage() {
         <aside className="editor-controls" id="panel-edit" aria-labelledby="editing-heading" ref={controlsRef}>
           {/* Phones only: the way back to the invitation, and the proof that what is typed is kept. It stays at the top while the form scrolls. */}
           <div className="phone-edit-bar">
-            <button type="button" className="phone-back" onClick={backToPreview}><Icon name="eye" size={20} /> Back to preview</button>
+            <button type="button" className="phone-back" onClick={backToPreview}><Icon name="eye" size={20} /> Back to invitation</button>
             {/* A visual copy of the header's save status, which stays the one live region (and the one [data-save-state]),
                 so screen readers hear each change once. Not aria-hidden: its Retry and Reload buttons must stay reachable. */}
             <span className={`phone-saved save-${snap.saveState}`}>
@@ -812,7 +814,8 @@ export function EditorPage() {
         </div>
         <button type="button" className="mobile-share" onClick={publish}>
           <Icon name={snap.published ? "check" : "send"} size={20} />
-          <span>Share</span>
+          {/* Before it is live this is where a link (and the payment) comes from: "Publish" says so; once live, it shares. */}
+          <span>{snap.published ? "Share" : "Publish"}</span>
         </button>
       </div>
     </main>
@@ -880,7 +883,7 @@ function ShareGuide({ snap }: { snap: EditorSnapshot }) {
     return (
       <div className="share-guide keep-link" role="note">
         <span className="keep-link-icon" aria-hidden="true"><Icon name="lock" size={20} /></span>
-        <p><strong>Keep your private link.</strong> It opens this invitation for editing on another phone or computer. Anyone with it can edit, so keep it to yourself.</p>
+        <p><strong>Keep your private link</strong> to edit from another phone or computer. Anyone with it can edit, so keep it to yourself.</p>
         <div className="keep-link-actions">
           <button type="button" className="btn small" onClick={() => { bridge.copyPrivateLink(); keep(); }}><Icon name="link" size={18} /> Copy private link</button>
           <button type="button" className="share-guide-close" onClick={keep}>Later</button>
@@ -897,7 +900,7 @@ function ShareGuide({ snap }: { snap: EditorSnapshot }) {
         <li><span>3</span> Share invitation</li>
       </ol>
       <p>
-        Right now only you can see your invitation. <strong>{isPhone() ? "Share" : "Share invitation"}</strong> gives it a link anyone can open.
+        Right now only you can see your invitation. <strong>{isPhone() ? "Publish" : "Share invitation"}</strong> gives it a link anyone can open.
         {snap.hasPrivateLink ? (
           <>
             {" "}Want opinions first?{" "}
