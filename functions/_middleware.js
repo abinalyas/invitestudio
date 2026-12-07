@@ -9,7 +9,18 @@ export async function onRequest(context) {
   if (request.method !== 'GET' && request.method !== 'HEAD') return context.next();
   const url = new URL(request.url);
   const page = pageFor(url.pathname);
-  if (!page) return context.next();
+  if (!page) {
+    // /templates/<id> for a design that is not in the public gallery (retired, or kept only for couples already using it) still
+    // opens in the application, but it has no page of its own: keep it out of search so Google does not index the bare shell as a
+    // duplicate (Search Console "Duplicate without user-selected canonical", /templates/11 and /templates/13).
+    if (/^\/templates\/\d+\/?$/.test(url.pathname)) {
+      const response = await context.next();
+      const headers = new Headers(response.headers);
+      headers.set('X-Robots-Tag', 'noindex');
+      return new Response(response.body, { status: response.status, statusText: response.statusText, headers });
+    }
+    return context.next();
+  }
 
   if (page.kind === 'landing' || page.kind === 'policy') {
     // Landing and policy pages are complete server-rendered documents, so they do not go through the application shell.

@@ -140,3 +140,28 @@ test('a template page links to similar templates and guides, and shows its image
   assert.ok(/Similar templates/.test(html) && /Guides/.test(html));
   assert.ok(!html.includes('/templates/19">'), 'does not link to itself');
 });
+
+test('email links are kept out of Cloudflare email obfuscation, so Google never finds /cdn-cgi/l/email-protection', async () => {
+  const { policyDocument } = await import('../../functions/_shared/seo.js');
+  const { POLICIES } = await import('../../functions/_shared/policies.js');
+  const contactPolicy = POLICIES.find(item => item.contact) || POLICIES[0];
+  const html = LANDING.map(l => landingDocument(pageFor(`/${l.slug}`), ORIGIN)).join('') + policyDocument(pageFor(`/${contactPolicy.slug}`), ORIGIN);
+  const mailto = html.match(/<a [^>]*href="mailto:[^>]*>/g) || [];
+  assert.ok(mailto.length > 0, 'pages still offer email');
+  for (const match of html.matchAll(/<a [^>]*href="mailto:/g)) {
+    const before = html.slice(0, match.index);
+    assert.ok(before.lastIndexOf('<!--email_off-->') > before.lastIndexOf('<!--/email_off-->'), 'mailto link sits inside email_off');
+  }
+});
+
+test('a /templates/<id> that is not in the gallery is served with noindex', async () => {
+  const { onRequest } = await import('../../functions/_middleware.js');
+  const next = async () => new Response('<html></html>', { headers: { 'Content-Type': 'text/html' } });
+  for (const path of ['/templates/11', '/templates/13/']) {
+    const response = await onRequest({ request: new Request(ORIGIN + path), env: {}, next });
+    assert.equal(response.status, 200);
+    assert.equal(response.headers.get('X-Robots-Tag'), 'noindex', path);
+  }
+  const other = await onRequest({ request: new Request(ORIGIN + '/editor/13'), env: {}, next });
+  assert.equal(other.headers.get('X-Robots-Tag'), null);
+});
