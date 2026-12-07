@@ -1,3 +1,4 @@
+import { useEffect, useRef, type InputHTMLAttributes } from "react"
 // Shared design data and small components from the Figma Make export (App.tsx lines 1-316).
 // Adapted only by exporting names; see figma/source/src/App.tsx for the original.
 
@@ -236,6 +237,34 @@ export function openPickerOnClick(event: { currentTarget: HTMLInputElement }) {
   const field = event.currentTarget
   if (field.disabled || field.readOnly) return
   try { field.showPicker?.() } catch { /* the browser would not open it now: the field still works by typing */ }
+}
+
+// A date or time field whose value is saved however it gets there. React's onChange misses a value that was set and then announced
+// only with a native "change" event (some browser autofill and test tools do this), so the field showed 19 June while the
+// draft had no date. This also listens to the field itself and passes on any value the app has not got yet.
+type PickerFieldProps = Omit<InputHTMLAttributes<HTMLInputElement>, "onChange" | "value" | "type"> & {
+  type: "date" | "time"
+  value: string
+  onValue: (value: string) => void
+}
+export function PickerField({ type, value, onValue, ...rest }: PickerFieldProps) {
+  const ref = useRef<HTMLInputElement>(null)
+  const latest = useRef({ value, onValue })
+  latest.current = { value, onValue }
+  useEffect(() => {
+    const field = ref.current
+    if (!field) return
+    const sync = () => { if (field.value !== latest.current.value) latest.current.onValue(field.value) }
+    field.addEventListener("change", sync)
+    field.addEventListener("input", sync)
+    field.addEventListener("blur", sync)
+    return () => {
+      field.removeEventListener("change", sync)
+      field.removeEventListener("input", sync)
+      field.removeEventListener("blur", sync)
+    }
+  }, [])
+  return <input ref={ref} type={type} value={value} onClick={openPickerOnClick} onChange={(event) => onValue(event.target.value)} {...rest} />
 }
 
 export function Logo() {

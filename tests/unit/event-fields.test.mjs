@@ -80,7 +80,7 @@ test('invitations show times as 4:00 PM, and keep showing older free text as typ
 
 test('the editor offers real time fields and limits lengths', () => {
   const editor = readFileSync(join(root, 'figma/islands/Editor.tsx'), 'utf8');
-  assert.match(editor, /<input type="time" value=\{item\.time\}/);
+  assert.match(editor, /<PickerField type="time" data-event-field="time" value=\{item\.time\}/);
   assert.match(editor, /type="time"\s+value=\{item\.endTime\}/);
   assert.doesNotMatch(editor, /placeholder="4:00 PM"|placeholder="7:00 PM"/);
   assert.match(editor, /maxLength=\{500\}/);

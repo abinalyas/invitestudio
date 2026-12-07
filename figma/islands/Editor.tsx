@@ -10,7 +10,7 @@
 //   the template. Photos stay disabled until persistent photo storage exists.
 import { useEffect, useId, useRef, useState, type CSSProperties, type FormEvent, type KeyboardEvent as ReactKeyboardEvent, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent } from "react";
 import { usePricing } from "./pricing";
-import { Icon, IconName, PlaceList, Logo, openPickerOnClick, sampleHosts, sampleStories, sampleWelcomes } from "./shared";
+import { Icon, IconName, PickerField, PlaceList, Logo, sampleHosts, sampleStories, sampleWelcomes } from "./shared";
 import { bridge, Device, EditorFields, EditorSnapshot, EventItem, EventPatch, PhotoItem, RetentionInfo, RsvpData } from "./bridge";
 import { useBridgeVersion, TalkToUs, SampleChips } from "./extras";
 
@@ -285,7 +285,9 @@ export function EditorPage() {
   useBridgeVersion();
   const snap = bridge.snapshot();
   if (snap.available && remembered.draft !== snap.draftId) {
-    Object.assign(remembered, { draft: snap.draftId, device: "mobile", active: "home", mobileTab: "preview" });
+    // A schedule with a gap (an event without a date or time) opens Details on Events, where it can be finished.
+    const unfinished = snap.events.some(item => item.visible !== false && (!item.date || !item.time));
+    Object.assign(remembered, { draft: snap.draftId, device: "mobile", active: unfinished ? "functions" : "home", mobileTab: "preview" });
   }
   const [device, setDeviceState] = useState<Device>(remembered.device);
   const [active, setActiveState] = useState<SectionKey>(remembered.active);
@@ -483,6 +485,40 @@ export function EditorPage() {
     };
     window.addEventListener("invitestudio:open-event", open);
     return () => window.removeEventListener("invitestudio:open-event", open);
+  }, []);
+
+  // The publish dialog's schedule check: "Add date", "Add time" or "Add venue" opens that field, ready to fill in.
+  useEffect(() => {
+    let count = 1000;
+    const focusField = (find: () => HTMLElement | null, tries = 0) => {
+      const el = find();
+      if (!el) { if (tries < 20) window.setTimeout(() => focusField(find, tries + 1), 60); return; }
+      const box = el.closest("label") ?? el;
+      box.scrollIntoView({ block: "center", behavior: "smooth" });
+      el.focus({ preventScroll: true });
+      box.classList.remove("field-flash");
+      void (box as HTMLElement).offsetWidth;
+      box.classList.add("field-flash");
+      window.setTimeout(() => box.classList.remove("field-flash"), 1600);
+    };
+    const fix = (event: Event) => {
+      const { target, field } = (event as CustomEvent<{ target?: string; field?: string }>).detail ?? {};
+      if (!target) return;
+      setPicked(false);
+      if (isPhone()) setMobileTab("edit");
+      if (target === "cover") {
+        setActive("home");
+        focusField(() => controlsRef.current?.querySelector<HTMLElement>('[data-field="date"]') ?? null);
+        return;
+      }
+      setActive("functions");
+      if (target === "events") return;
+      setEventRequest({ id: target, rename: false, n: ++count });
+      const rowOf = () => [...(controlsRef.current?.querySelectorAll<HTMLElement>("[data-event-id]") ?? [])].find(el => el.dataset.eventId === target);
+      focusField(() => rowOf()?.querySelector<HTMLElement>(`[data-event-field="${field}"]`) ?? null);
+    };
+    window.addEventListener("invitestudio:fix-schedule", fix);
+    return () => window.removeEventListener("invitestudio:fix-schedule", fix);
   }, []);
 
   // The couple's replies live in the RSVP panel: this opens it from anywhere (on a phone, on the Edit tab).
@@ -739,7 +775,7 @@ export function EditorPage() {
                 Date <span className="optional">(optional)</span>
                 <span className="input-with-icon">
                   <Icon name="calendar" size={18} />
-                  <input type="date" data-field="date" value={snap.date} onClick={openPickerOnClick} onChange={event => set({ date: event.target.value })} />
+                  <PickerField type="date" data-field="date" value={snap.date} onValue={date => set({ date })} />
                 </span>
                 {snap.date ? <DateInWords value={snap.date} /> : <span className="field-hint">Until you choose a date, the invitation shows “{snap.shown.date}”.</span>}
               </label>
@@ -1279,17 +1315,17 @@ function EventForm({ item, onRemove }: { item: EventItem; onRemove: () => void }
       <div className="two-up">
         <label>
           Date <span className="optional">(optional)</span>
-          <input type="date" value={item.date} onClick={openPickerOnClick} onChange={event => change({ date: event.target.value })} />
+          <PickerField type="date" data-event-field="date" value={item.date} onValue={date => change({ date })} />
           <DateInWords value={item.date} />
         </label>
         <label>
           Start time <span className="optional">(optional)</span>
-          <input type="time" value={item.time} onClick={openPickerOnClick} onChange={event => change({ time: event.target.value })} />
+          <PickerField type="time" data-event-field="time" value={item.time} onValue={time => change({ time })} />
         </label>
       </div>
       <label>
         Venue <span className="optional">(optional)</span>
-        <input value={item.venue} maxLength={500} onChange={event => change({ venue: event.target.value })} />
+        <input data-event-field="venue" value={item.venue} maxLength={500} onChange={event => change({ venue: event.target.value })} />
       </label>
       <label>
         Directions link <span className="optional">(optional)</span>
@@ -1305,12 +1341,11 @@ function EventForm({ item, onRemove }: { item: EventItem; onRemove: () => void }
         <summary>More details <span className="optional">(optional, add later if you like)</span></summary>
         <label>
           End time
-          <input
+          <PickerField
             type="time"
             value={item.endTime}
-            onClick={openPickerOnClick}
             aria-invalid={endBeforeStart ? true : undefined}
-            onChange={event => change({ endTime: event.target.value })}
+            onValue={endTime => change({ endTime })}
           />
           {endBeforeStart ? <span className="field-error" role="alert">The end time is before the start time, so it will not be shown.</span> : null}
         </label>
@@ -1546,7 +1581,7 @@ function RsvpPanel({ snap }: { snap: EditorSnapshot }) {
           </label>
           <label>
             Reply by (optional)
-            <input type="date" value={snap.rsvpReplyBy} onClick={openPickerOnClick} onChange={event => bridge.setRsvpOption("rsvpReplyBy", event.target.value)} />
+            <PickerField type="date" value={snap.rsvpReplyBy} onValue={value => bridge.setRsvpOption("rsvpReplyBy", value)} />
             <DateInWords value={snap.rsvpReplyBy} />
           </label>
           {snap.rsvp === "count" ? (

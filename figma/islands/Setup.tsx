@@ -4,7 +4,7 @@
 // The fields live in this screen. Each time a step is finished they are handed to the app
 // (bridge.commitSetup), which creates the draft the first time and keeps it up to date.
 import { useRef, useState } from "react";
-import { Icon, PlaceList, Logo, galleryTemplates, openPickerOnClick, phoneSmall, sampleWelcomes } from "./shared";
+import { Icon, PickerField, PlaceList, Logo, galleryTemplates, phoneSmall, sampleWelcomes } from "./shared";
 import { bridge, SetupFields } from "./bridge";
 import { EventsPanel } from "./Editor";
 import { useBridgeVersion } from "./extras";
@@ -49,14 +49,20 @@ export function SetupPage() {
   };
 
   function go(to: number) {
-    if (to > 0 && !fields.title.trim()) {
+    // What the fields show is what is saved, even if a value reached a field without the app hearing about it.
+    const shown = (id: string, value: string) => (document.getElementById(id) as HTMLInputElement | null)?.value ?? value;
+    const current = step === 0
+      ? { ...fields, title: shown("projectTitle", fields.title), date: shown("projectDate", fields.date), location: shown("projectLocation", fields.location) }
+      : fields;
+    if (current !== fields) setFields(current);
+    if (to > 0 && !current.title.trim()) {
       setStep(0);
       setError(namesMissing);
       window.setTimeout(() => titleRef.current?.focus(), 0);
       return;
     }
     setError("");
-    if (fields.title.trim() || snap.available) bridge.commitSetup(fields);
+    if (current.title.trim() || snap.available) bridge.commitSetup(current);
     setStep(to);
     window.scrollTo({ top: 0 });
   }
@@ -174,7 +180,7 @@ export function SetupPage() {
                     Event date <span className="optional">(optional)</span>
                     <span className="input-with-icon">
                       <Icon name="calendar" size={18} />
-                      <input id="projectDate" type="date" value={fields.date} onClick={openPickerOnClick} onChange={(event) => set({ date: event.target.value })} />
+                      <PickerField id="projectDate" type="date" value={fields.date} onValue={(date) => set({ date })} />
                     </span>
                   </label>
                   <label>
@@ -224,6 +230,22 @@ export function SetupPage() {
                     <dd>{snap.events.length ? `${snap.events.length} added` : "None yet"}</dd>
                   </div>
                 </dl>
+                {snap.events.length ? (
+                  // Each event with what it has, so a missing time is seen here, not by a guest (a count alone hid it).
+                  <ul className="setup-schedule" aria-label="Your events">
+                    {snap.events.map((item) => {
+                      const missing = [!item.date ? "date" : "", !item.time ? "time" : ""].filter(Boolean);
+                      const time = item.time ? new Date(`2000-01-01T${item.time}`).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }) : "";
+                      return (
+                        <li key={item.id} className={missing.length ? "missing" : "complete"}>
+                          <strong>{item.title || "Untitled event"}</strong>
+                          <span>{[item.date ? shortDate(item.date) : "", time, item.venue].filter(Boolean).join(" · ") || "No details yet"}</span>
+                          {missing.length ? <em>No {missing.join(" or ")} yet. Add it in the editor, under Events.</em> : null}
+                        </li>
+                      );
+                    })}
+                  </ul>
+                ) : null}
                 {status.offer ? (
                   <div className="setup-offer" role="alert">
                     <p>We could not confirm this draft is saved to your account yet. It is kept safely on this device.</p>

@@ -1895,3 +1895,10 @@
 .figma-app .share-guide.keep-link .keep-link-icon{ display: none; }
 .figma-app .share-guide.keep-link p{ font-size: 13px; line-height: 1.4; }
 .figma-app .share-guide.keep-link .keep-link-actions .btn, .figma-app .share-guide.keep-link .share-guide-close{ min-height: 40px; }}
+.figma-app .setup-schedule{ list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 8px; }
+.figma-app .setup-schedule li{ display: grid; gap: 2px; padding: 10px 14px; border: 1px solid #e5ddd1; border-radius: 12px; background: #fff; }
+.figma-app .setup-schedule li strong{ font-size: 15px; }
+.figma-app .setup-schedule li span{ font-size: 14px; color: #4a423a; }
+.figma-app .setup-schedule li em{ font-style: normal; font-size: 13px; font-weight: 600; color: #8a3b1c; }
+.figma-app .setup-schedule li.missing{ border-color: #e7b98f; background: #fff8f1; }
+.figma-app .setup-schedule li.complete strong::before{ content: "✓ "; color: #145c37; }
