@@ -312,6 +312,13 @@
     if (!st || st.finished || st.started) return;
     st.started = true;
     el.removeAttribute("data-wait");
+    // While the opening plays, what it covers is inert: Tab and screen readers meet the opening (and its skip), not the
+    // links hidden behind it.
+    st.behind = [];
+    var host = el.closest("[data-packaged-template]");
+    if (host) Array.prototype.forEach.call(host.children, function (child) {
+      if (child !== el && !child.contains(el) && !child.hasAttribute("inert") && !child.hasAttribute("data-gate-veil")) { child.setAttribute("inert", ""); st.behind.push(child); }
+    });
     if (el.hasAttribute("data-intro-manual")) { playOpening(el, st); return; }
     // A timed opening ends after data-intro-ms, or sooner when its video ends (or cannot play).
     var finish = function () { finishIntro(el); };
@@ -328,6 +335,7 @@
     st.timers.forEach(function (t) { window.clearTimeout(t); });
     if (st.video) { blockedVideos.delete(st.video); try { st.video.pause(); } catch (e) { /* already stopped */ } }
     if (!st.demo) remember(st.key);
+    (st.behind || []).forEach(function (child) { child.removeAttribute("inert"); });
     st.unlock();
     el.removeAttribute("data-wait");
     var done = function () {
