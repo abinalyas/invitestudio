@@ -10,7 +10,7 @@
  */
 window.INVITESTUDIO_SITE = Object.freeze({
   contact: Object.freeze({
-    email: 'abinalyas@gmail.com',
+    email: 'hello@invitestudio.co',
     whatsapp: '919567882568'
   }),
   social: Object.freeze({
