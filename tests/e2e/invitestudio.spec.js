@@ -666,7 +666,7 @@ test.describe('guest replies', () => {
     await expect(notice).toContainText('Your invitation closes on 20 September 2027');
     await expect(notice).toContainText('in 9 days');
     await expect(notice.getByRole('link', { name: 'WhatsApp' })).toHaveAttribute('href', /^https:\/\/wa\.me\/919567882568\?text=.*keep%20my%20InviteStudio%20website%20online%20for%20longer/);
-    await expect(notice.getByRole('link', { name: 'Email' })).toHaveAttribute('href', /^mailto:abinalyas@gmail\.com\?subject=Keep%20my%20InviteStudio%20website%20longer/);
+    await expect(notice.getByRole('link', { name: 'Email' })).toHaveAttribute('href', /^mailto:hello@invitestudio\.co\?subject=Keep%20my%20InviteStudio%20website%20longer/);
     const download = page.waitForEvent('download');
     await notice.getByRole('button', { name: 'Download replies' }).click();
     expect((await download).suggestedFilename()).toBe('wedding-replies.csv');
@@ -729,7 +729,7 @@ test.describe('guest replies', () => {
     await expect(page.locator('[data-public-invitation]')).toHaveCount(0);
     const contact = page.locator('[data-ended-contact]');
     await expect(contact.getByRole('link', { name: 'WhatsApp us' })).toHaveAttribute('href', /^https:\/\/wa\.me\/919567882568\?text=.*asha-ravi/);
-    await expect(contact.getByRole('link', { name: 'Email us' })).toHaveAttribute('href', /^mailto:abinalyas@gmail\.com\?subject=/);
+    await expect(contact.getByRole('link', { name: 'Email us' })).toHaveAttribute('href', /^mailto:hello@invitestudio\.co\?subject=/);
   });
 
   test('"Talk to us" is on the home page for people who want something unique', async ({ page }) => {
@@ -737,7 +737,7 @@ test.describe('guest replies', () => {
     const talk = page.locator('.footer-talk');
     await expect(talk).toContainText('Want something unique?');
     await expect(talk.getByRole('link', { name: 'WhatsApp' })).toHaveAttribute('href', /^https:\/\/wa\.me\/919567882568\?text=.*made%20just%20for%20us/);
-    await expect(talk.getByRole('link', { name: 'Email' })).toHaveAttribute('href', /^mailto:abinalyas@gmail\.com/);
+    await expect(talk.getByRole('link', { name: 'Email' })).toHaveAttribute('href', /^mailto:hello@invitestudio\.co/);
   });
 
   test('retention: a draft that would close before the event is warned before it is published', async ({ page }) => {
