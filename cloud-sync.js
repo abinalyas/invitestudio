@@ -1227,9 +1227,71 @@
     return { tone: 'bad', text: session.availability.message || 'That web address is already in use.' };
   }
 
+  // ---- The schedule check in the publish dialog: what guests will see and what goes into their calendars. ----
+  const SCHEDULE_ICON = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg>';
+  const scheduleDay = value => {
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(value || ''));
+    return m ? new Date(+m[1], +m[2] - 1, +m[3]).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'long', year: 'numeric' }) : '';
+  };
+  const scheduleTime = value => {
+    const m = /^(\d{1,2}):(\d{2})/.exec(String(value || ''));
+    if (!m) return '';
+    const h = +m[1];
+    return `${(h % 12) || 12}:${m[2]} ${h < 12 ? 'AM' : 'PM'}`;
+  };
+  const scheduleEvents = project => (Array.isArray(project.functions) ? project.functions : []).filter(item => item && item.visible !== false && String(item.title || '').trim());
+  function scheduleHasDate(project) {
+    return Boolean(scheduleDay(project.date) || scheduleEvents(project).some(item => scheduleDay(item.date)));
+  }
+  // Each gap is listed with a Fix button that opens the field. It never blocks going live: it makes sure nothing is a surprise.
+  function scheduleCheck(project) {
+    const fix = (label, target, field) => `<button class="btn small pub-fix" type="button" data-schedule-fix="${escapeText(target)}" data-schedule-field="${field}">${label}</button>`;
+    const rows = [];
+    let gaps = 0;
+    const day = scheduleDay(project.date);
+    if (!day) gaps++;
+    rows.push(`<li class="${day ? 'ok' : 'warn'}"><div><strong>Wedding date</strong><span>${day ? escapeText(day) : 'Not set. The invitation will say “Date to be announced”.'}</span></div>${day ? '' : fix('Add date', 'cover', 'date')}</li>`);
+    const events = scheduleEvents(project);
+    for (const item of events) {
+      const date = scheduleDay(item.date), time = scheduleTime(item.time), venue = String(item.venue || '').trim();
+      const parts = [date, time, venue].filter(Boolean).map(escapeText).join(' · ');
+      const notes = [];
+      let button = '';
+      if (!date) { notes.push('No date, so guests get no calendar link'); button = fix('Add date', item.id, 'date'); }
+      else if (!time) { notes.push('No time, so calendars show it as all day'); button = fix('Add time', item.id, 'time'); }
+      if (!venue) { notes.push('No venue'); if (!button) button = fix('Add venue', item.id, 'venue'); }
+      gaps += notes.length;
+      rows.push(`<li class="${notes.length ? 'warn' : 'ok'}" data-schedule-event="${escapeText(item.id || '')}"><div><strong>${escapeText(String(item.title).trim())}</strong><span>${parts || 'No details yet'}</span>${notes.length ? `<em>${escapeText(notes.join('. '))}.</em>` : ''}</div>${button}</li>`);
+    }
+    if (!events.length) rows.push(`<li class="warn"><div><strong>Events</strong><span>None added. Guests will only see the wedding date.</span></div>${fix('Add events', 'events', 'events')}</li>`);
+    const summary = gaps
+      ? `${gaps === 1 ? 'One thing' : `${gaps} things`} to check. You can still go live and fix ${gaps === 1 ? 'it' : 'them'} later.`
+      : 'Every event has a date, time and venue. Guests can add each one to their calendar.';
+    return `<section class="pub-card pub-schedule" data-schedule-check data-gaps="${gaps}">
+        <h3 class="pub-card-title">${SCHEDULE_ICON} Check your dates</h3>
+        <p class="pub-sub">What guests will see, and what goes into their calendars.</p>
+        <ul class="pub-schedule-list">${rows.join('')}</ul>
+        <p class="pub-fine${gaps ? ' warn' : ''}" role="status">${summary}</p>
+      </section>`;
+  }
+  // Fix: back to the editor with the field open (the editor listens for invitestudio:fix-schedule).
+  function openScheduleFix(project, target, field) {
+    publishSession = null;
+    closeModal();
+    if (typeof state !== 'undefined' && state.page !== 'editor') { state.currentId = project.id; state.page = 'editor'; render(); }
+    window.setTimeout(() => window.dispatchEvent(new CustomEvent('invitestudio:fix-schedule', { detail: { target, field } })), 120);
+  }
+
   function paintPublishDialog(project, notice = {}) {
     if (!publishSession || publishSession.projectId !== project.id) publishSession = newPublishSession(project);
     const session = publishSession;
+    // The "online until" date is asked for again each time the dialog opens, so it matches the dates saved now.
+    if (!session.keptAsked && typeof window.loadRetention === 'function') {
+      session.keptAsked = true;
+      window.loadRetention().then(() => {
+        if (publishSession === session && !session.busy && document.querySelector('[data-kept-note]')) paintPublishDialog(project);
+      }).catch(() => {});
+    }
     if (notice.error !== undefined) session.error = notice.error;
     if (notice.success !== undefined) session.success = notice.success;
     const live = isLive(project);
@@ -1341,7 +1403,11 @@
       ? ` Need longer? ${keptLinks.whatsapp ? `<a href="${escapeText(keptLinks.whatsapp)}" target="_blank" rel="noopener noreferrer">WhatsApp</a>` : ''}${keptLinks.whatsapp && keptLinks.email ? ' · ' : ''}${keptLinks.email ? `<a href="${escapeText(keptLinks.email)}">Email</a>` : ''}`
       : '';
     // Before paying, the date is one quiet line; the way to ask for longer is offered only when the date falls before the event.
-    const keptBlock = keptDate
+    // Without any date there is nothing to count from: say how it works rather than show a guess (it was "7 April" for a June
+    // wedding, then changed once the date reached us).
+    const keptBlock = !live && !scheduleHasDate(project)
+      ? '<p class="pub-fine" data-kept-note>Once live, online until 4 months after your wedding. Add your date to see the exact day.</p>'
+      : keptDate
       ? `<p class="pub-fine${keptBefore ? ' bad' : ''}" data-kept-note>${live ? 'Online until' : 'Once live, online until'} <strong>${keptDay}</strong>.${keptBefore ? ' That is before your event.' : ''}${live || keptBefore ? keptContact : ''}</p>`
       : '';
     // Once live: how changes go live. Before going live the dialog stays short, because it is the page that asks for payment.
@@ -1393,7 +1459,7 @@
         ${showOrder ? `<h3 class="pub-card-title">Your order</h3>
         <div class="pub-line"><span>${escapeText(session.price.tierName)} publishing plan</span><span>${session.price.mode === 'live' ? 'One-time' : 'Early access'}</span></div>
         <div class="pub-total"><span>${session.price.mode === 'live' ? 'Total payable' : 'Total today'}</span><strong>${escapeText(session.price.mode === 'live' ? session.price.text : 'Free')}</strong></div>
-        ${includedList(session.price)}` : `<h3 class="pub-card-title">${live ? 'Your live page' : paidReturn ? 'Your invitation is ready' : 'Ready to go live'}</h3>`}
+        ${includedList(session.price)}${promoBlock}` : `<h3 class="pub-card-title">${live ? 'Your live page' : paidReturn ? 'Your invitation is ready' : 'Ready to go live'}</h3>`}
         ${priceNote}${keptBlock}${saveStatus}${info}${checkAgain}${error}${success}
         <div class="pub-actions">${submit}
           ${submit ? `<p class="pub-why" data-publish-why role="status" aria-live="polite">${escapeText(publishBlocker(project, session))}</p>` : ''}
@@ -1416,7 +1482,7 @@
       ${paidReturn || live || !project.publishStatus || project.publishStatus === 'draft' ? '' : `<p class="pub-status">Status: <strong>${escapeText(publishStatusLabel(project))}</strong>, not public yet.</p>`}
       ${steps}
       <div class="pub-grid${paidReturn ? ' pub-ready' : ''}">
-        <div class="pub-main">${contactBlock}${promoBlock}${addressField}${changeWarning}${liveBlock}${explainer}${previewBlock}</div>
+        <div class="pub-main">${contactBlock}${live || justWentLive ? '' : scheduleCheck(project)}${addressField}${changeWarning}${liveBlock}${explainer}${previewBlock}</div>
         <aside class="pub-side">${paidReturn ? '' : designCard}${orderCard}</aside>
       </div>
       <div class="pub-foot"><p>${ICON.help} <span><strong>Questions?</strong> <a href="/contact" target="_blank" rel="noopener">Contact us</a>.</span></p><button class="btn" type="button" data-publish-close>Close</button></div>
@@ -1442,6 +1508,7 @@
     root.querySelectorAll('[data-publish-close]').forEach(button => button.addEventListener('click', () => { publishSession = null; closeModal(); }));
     root.querySelector('[data-publish-submit]')?.addEventListener('click', () => (needsPayment(project, publishSession) ? startPayment(project) : publishFromDialog(project)));
     root.querySelector('[data-check-payment]')?.addEventListener('click', () => { if (publishSession) publishSession.checkAgain = false; handlePaymentReturnAgain(project); });
+    root.querySelectorAll('[data-schedule-fix]').forEach(button => button.addEventListener('click', () => openScheduleFix(project, button.dataset.scheduleFix, button.dataset.scheduleField)));
     root.querySelector('[data-preview-first]')?.addEventListener('click', () => {
       publishSession = null;
       closeModal();
@@ -1870,6 +1937,7 @@
       session.changing = false;
       session.confirmed = false;
       session.success = true;
+      session.info = ''; // "There is nothing to pay: choose Make it live" no longer applies
       session.goingLive = false;
       // Just paid (gone live by itself, or by the usual last step after a problem): say so.
       session.paidLive = auto || Boolean(session.paidReturn);

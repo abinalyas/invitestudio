@@ -13,13 +13,13 @@ test.beforeEach(async ({ page }) => {
   await page.reload();
 });
 
-async function draftWithServer(page, { mode = 'live', country = 'IN', unlocked = false, paidOnReturn = true, promoReply = null } = {}) {
+async function draftWithServer(page, { mode = 'live', country = 'IN', unlocked = false, paidOnReturn = true, promoReply = null, functions = [] } = {}) {
   const { pricingFor, regionForCountry } = await import('../../functions/_shared/pricing.js');
   const server = { version: 1, unlocked, paid: false, checkouts: [], verifies: 0, publishes: [], publishConflict: false, promos: [], promoReply };
   const wedding = () => ({
     id: WID, version: server.version, status: 'draft', visibility: 'private', slug: null, name: 'Mira & Arun', category: 'Wedding', template_id: 'velvet-reveal',
     title: 'Mira & Arun', event_date: '2027-01-20', location: '', message: '', story: '', hosts: '', locale: 'English', theme: {}, preferences: {},
-    cultural_preferences: {}, sections: [], intro_settings: {}, animation_settings: {}, content: { functions: [], copy: {}, gallery: {} }, updated_at: '2026-11-13T10:00:00Z',
+    cultural_preferences: {}, sections: [], intro_settings: {}, animation_settings: {}, content: { functions, copy: {}, gallery: {} }, updated_at: '2026-11-13T10:00:00Z',
     publish_unlocked_at: server.unlocked ? '2026-11-13T10:00:00Z' : null
   });
   await page.route('**/api/**', route => route.abort());
@@ -473,4 +473,27 @@ test('promo: while payments are not open there is no promo box at all', async ({
   const dialog = await openShare(page);
   await expect(dialog.getByRole('button', { name: 'Make it live' })).toBeVisible({ timeout: 15000 });
   await expect(dialog.locator('[data-promo]')).toHaveCount(0);
+});
+
+// Schedule check (a tester's live invitation said "Date to be announced" and its ceremony became an all-day calendar entry).
+test('before going live, the dialog lists each event with what guests will see, and Add time opens that field', async ({ page }) => {
+  const ceremony = { id: 'ev-ceremony', title: 'Wedding ceremony', date: '2027-01-20', time: '', endTime: '', venue: 'St. Mary’s', visible: true, description: '', dressCode: '', directionsUrl: '', parking: '', accommodation: '', accessibility: '' };
+  await draftWithServer(page, { country: 'IN', functions: [ceremony] });
+  const dialog = await openShare(page);
+  const check = dialog.locator('[data-schedule-check]');
+  await expect(check).toBeVisible();
+  await expect(check.locator('li').first()).toContainText('Wedding date');
+  await expect(check.locator('li').first()).toContainText('20 January 2027');
+  const row = check.locator('[data-schedule-event]').first();
+  await expect(row).toContainText('No time, so calendars show it as all day');
+  await expect(check).toContainText(/to check\. You can still go live/);
+  await row.getByRole('button', { name: 'Add time' }).click();
+  await expect(dialog.locator('[data-schedule-check]')).toHaveCount(0);
+  await expect(page.locator('[data-event-id="ev-ceremony"] [data-event-field="time"]')).toBeFocused();
+});
+
+test('the promo code link sits under the price', async ({ page }) => {
+  await draftWithServer(page, { country: 'IN' });
+  const dialog = await openShare(page);
+  await expect(dialog.locator('.pub-order [data-promo] summary')).toHaveText('Have a promo code?');
 });
