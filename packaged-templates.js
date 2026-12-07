@@ -230,15 +230,22 @@
     // Google reads times without a zone as the guest's own clock time, like the file's floating times; a "Z" time is exact.
     var google = "https://calendar.google.com/calendar/render?action=TEMPLATE&text=" + encodeURIComponent(summary) + "&dates=" + a + "%2F" + b +
       (details ? "&details=" + encodeURIComponent(details.slice(0, 1500)) : "") + (where ? "&location=" + encodeURIComponent(where) : "");
-    return { ics: "data:text/calendar;charset=utf-8," + encodeURIComponent(text), text: text, google: google, file: slug + ".ics", title: title };
+    // Outlook (outlook.com and Microsoft 365) opens a new event filled in from the same fields, with ISO dates.
+    var iso = function (s) { return s.length === 8 ? s.slice(0, 4) + "-" + s.slice(4, 6) + "-" + s.slice(6, 8) : s.slice(0, 4) + "-" + s.slice(4, 6) + "-" + s.slice(6, 8) + "T" + s.slice(9, 11) + ":" + s.slice(11, 13) + ":" + s.slice(13, 15) + (s.slice(-1) === "Z" ? "Z" : ""); };
+    var outlook = "https://outlook.live.com/calendar/0/deeplink/compose?path=%2Fcalendar%2Faction%2Fcompose&rru=addevent&subject=" + encodeURIComponent(summary) +
+      "&startdt=" + encodeURIComponent(iso(a)) + "&enddt=" + encodeURIComponent(iso(b)) + (timed ? "" : "&allday=true") +
+      (details ? "&body=" + encodeURIComponent(details.slice(0, 1500)) : "") + (where ? "&location=" + encodeURIComponent(where) : "");
+    return { ics: "data:text/calendar;charset=utf-8," + encodeURIComponent(text), text: text, google: google, outlook: outlook, file: slug + ".ics", title: title };
   }
   var CAL_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="4" y="5.5" width="16" height="14" rx="2"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4M12 12.5v4M10 14.5h4"/></svg>';
   function calendarHtml(chain) {
     var ics = lookup(chain, "cal_ics");
     if (!ics) return "";
-    var apple = lookup(chain, "cal_apple"), google = lookup(chain, "cal_google");
+    var apple = lookup(chain, "cal_apple"), google = lookup(chain, "cal_google"), outlook = lookup(chain, "cal_outlook");
+    // Without script the link downloads the event file; with it, a tap asks which calendar (template-widgets.js calendarMenu).
     return '<div data-cal><a href="' + esc(ics) + '" download="' + esc(lookup(chain, "cal_file")) + '"' +
       (google ? ' data-cal-google="' + esc(google) + '"' : "") + (apple ? ' data-cal-apple="' + esc(apple) + '"' : "") +
+      (outlook ? ' data-cal-outlook="' + esc(outlook) + '"' : "") + ' aria-haspopup="true" aria-expanded="false"' +
       ' aria-label="Add to calendar: ' + esc(lookup(chain, "cal_title")) + '">' + CAL_ICON + '<span>Add to calendar</span></a></div>';
   }
 
@@ -357,7 +364,7 @@
       var d = parseDate(f.date), bits = [d ? d.short : "", range].filter(Boolean);
       var cal = calendarFor(f, { couple: title, where: String(p.location || "").trim(), invitation: invitation, index: index, timeZone: p.preferences && p.preferences.timeZone }) || {};
       return {
-        cal_ics: cal.ics || "", cal_file: cal.file || "", cal_title: cal.title || "", cal_google: cal.google || "",
+        cal_ics: cal.ics || "", cal_file: cal.file || "", cal_title: cal.title || "", cal_google: cal.google || "", cal_outlook: cal.outlook || "",
         cal_apple: cal.ics && liveSlug ? "/api/public-weddings/" + liveSlug + "/calendar/" + calendarKey(f, index) + ".ics" : "",
         title: f.title, venue: f.venue || "", when: bits.join(" · "),
         event_id: f.id || "", event_title: f.title, event_venue: f.venue || "",

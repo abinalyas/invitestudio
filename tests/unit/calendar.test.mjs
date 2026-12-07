@@ -101,10 +101,10 @@ for (const { manifest, parts, css } of list) {
     const r = renderer();
     const html = r.renderPackagedTemplate(project, { id, packaged: id }, {});
     assert.equal((html.match(/<div data-cal>/g) || []).length, 2, 'one for each dated event');
-    assert.equal((html.match(/<a href="data:text\/calendar;charset=utf-8,BEGIN%3AVCALENDAR[^"]*" download="[a-z0-9-]+\.ics" data-cal-google="https:\/\/calendar\.google\.com\/calendar\/render\?action=TEMPLATE[^"]*" aria-label="Add to calendar: [^"]+"><svg [^>]*>.*?<\/svg><span>Add to calendar<\/span><\/a>/g) || []).length, 2);
+    assert.equal((html.match(/<a href="data:text\/calendar;charset=utf-8,BEGIN%3AVCALENDAR[^"]*" download="[a-z0-9-]+\.ics" data-cal-google="https:\/\/calendar\.google\.com\/calendar\/render\?action=TEMPLATE[^"]*" data-cal-outlook="https:\/\/outlook\.live\.com\/calendar\/0\/deeplink\/compose\?[^"]*" aria-haspopup="true" aria-expanded="false" aria-label="Add to calendar: [^"]+"><svg [^>]*>.*?<\/svg><span>Add to calendar<\/span><\/a>/g) || []).length, 2);
     assert.match(html, /aria-label="Add to calendar: Wedding ceremony"/);
     assert.match(html, /aria-label="Add to calendar: Reception"/);
-    assert.ok(!/<details data-cal|Google Calendar|Apple, Outlook/.test(html), 'one button, not a menu of calendars');
+    assert.ok(!/<details data-cal|Google Calendar|Apple, Outlook/.test(html), 'one button: the choice of calendars opens on a tap (template-widgets.js)');
     assert.ok(!html.includes('data-cal-apple'), 'outside a live invitation there is no served entry to open');
     const none = r.renderPackagedTemplate({ ...project, functions: [event('Welcome dinner', '')] }, { id, packaged: id }, {});
     assert.ok(!none.includes('data-cal'), 'no date, no button');
@@ -137,7 +137,7 @@ for (const { manifest, parts, css } of list) {
 test('the button is one plain link: no script, a visible label, a name that says which event, and a download name', () => {
   const html = renderer().renderPackagedTemplate(project, { id: 'minimalist', packaged: 'minimalist' }, {});
   const one = html.slice(html.indexOf('<div data-cal>'), html.indexOf('</div>', html.indexOf('<div data-cal>')) + 6);
-  assert.match(one, /^<div data-cal><a href="data:text\/calendar;charset=utf-8,[^"]+" download="wedding-ceremony\.ics" data-cal-google="[^"]+" aria-label="Add to calendar: Wedding ceremony"><svg [^>]*aria-hidden="true"[^>]*>.*<\/svg><span>Add to calendar<\/span><\/a><\/div>$/);
+  assert.match(one, /^<div data-cal><a href="data:text\/calendar;charset=utf-8,[^"]+" download="wedding-ceremony\.ics" data-cal-google="[^"]+" data-cal-outlook="[^"]+" aria-haspopup="true" aria-expanded="false" aria-label="Add to calendar: Wedding ceremony"><svg [^>]*aria-hidden="true"[^>]*>.*<\/svg><span>Add to calendar<\/span><\/a><\/div>$/);
   assert.ok(!/<script|onclick|<button|<details/i.test(one));
 });
 
@@ -168,4 +168,20 @@ test('on a live invitation the calendar entry carries its address', () => {
   const editor = renderer({ location: { origin: 'https://invitestudio.co', pathname: '/' } }).renderPackagedTemplate(project, { id: 'minimalist', packaged: 'minimalist' }, {});
   const editorIcs = decodeURIComponent(editor.match(/href="(data:text\/calendar[^"]*)"/)[1].replace(/&amp;/g, '&').replace(/^data:[^,]*,/, ''));
   assert.ok(!editorIcs.includes('URL:') && !editorIcs.includes('Invitation:'), 'not from the editor or the home page');
+});
+
+test('Outlook opens a new event filled in from the same details, timed or all day', () => {
+  const info = { couple: 'Asha & Leo', where: 'Kochi', invitation: 'https://invitestudio.co/s/asha-leo', timeZone: 'Asia/Kolkata' };
+  const timed = new URL(calendarFor({ title: 'Wedding ceremony', date: '2027-06-19', time: '16:30', venue: 'St. Mary’s' }, info).outlook);
+  assert.equal(timed.origin + timed.pathname, 'https://outlook.live.com/calendar/0/deeplink/compose');
+  assert.equal(timed.searchParams.get('rru'), 'addevent');
+  assert.equal(timed.searchParams.get('subject'), 'Wedding ceremony – Asha & Leo');
+  assert.equal(timed.searchParams.get('startdt'), '2027-06-19T11:00:00Z', '4:30 PM in Kochi');
+  assert.equal(timed.searchParams.get('enddt'), '2027-06-19T13:00:00Z', 'two hours when no end time is given');
+  assert.equal(timed.searchParams.get('location'), 'St. Mary’s');
+  assert.equal(timed.searchParams.get('allday'), null);
+  const allDay = new URL(calendarFor({ title: 'Mehndi', date: '2027-06-18' }, info).outlook);
+  assert.equal(allDay.searchParams.get('startdt'), '2027-06-18');
+  assert.equal(allDay.searchParams.get('enddt'), '2027-06-19');
+  assert.equal(allDay.searchParams.get('allday'), 'true');
 });
