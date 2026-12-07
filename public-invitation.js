@@ -164,10 +164,10 @@
       project.status = 'Draft';
       project.published = false;
       // Not marked data-public-invitation: the reply form stays in its "preview only" mode and sends nothing.
-      return previewChrome(view) + `<div class="published-page" data-draft-preview>${sitePreview(project, tpl(project.templateId), true)}</div>`;
+      return previewChrome(view) + `<main class="published-page" data-draft-preview>${sitePreview(project, tpl(project.templateId), true)}</main>`;
     } else if (view.status === 'ready') {
       const project = projectFromPublic(view.data.wedding, view.data.photos);
-      body = `<div class="published-page" data-public-invitation>${sitePreview(project, tpl(project.templateId), true)}</div>` + guestCredit();
+      body = `<main class="published-page" data-public-invitation>${sitePreview(project, tpl(project.templateId), true)}</main>` + guestCredit();
     } else if (view.preview && view.status === 'loading') {
       body = centred('<p class="muted">Loading preview…</p>');
     } else if (view.preview && view.status === 'error') {

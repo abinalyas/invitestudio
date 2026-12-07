@@ -85,6 +85,16 @@ for (const { manifest, parts, css } of list) {
     assert.doesNotMatch(stripped(markup).replace(/\{\{[^}]*\}\}/g, ''), named, 'markup');
   });
 
+  test(`${id}: each directions link says where it leads, so a screen reader can tell them apart`, () => {
+    const { renderPackagedTemplate } = renderer();
+    const ev = (title, venue) => ({ title, date: '2027-08-24', time: '6:00 PM', venue, directionsUrl: `https://maps.example/${venue}`, visible: true });
+    const out = renderPackagedTemplate({ title: 'A & B', date: '2027-08-24', location: 'Rose Hall, Town', functions: [ev('Mehendi', 'Garden'), ev('Reception', 'Rose Hall')] }, { id, packaged: id });
+    const links = [...out.matchAll(/<a\b[^>]*href="https:\/\/maps\.example[^"]*"[^>]*>/g)].map(m => m[0]);
+    for (const a of links) assert.match(a, /aria-label="[^"]+: [^"]+"/, a);
+    const names = links.map(a => a.match(/aria-label="([^"]*)"/)[1]);
+    assert.equal(new Set(names).size, names.length, 'no two directions links share a name: ' + names.join(' | '));
+  });
+
   test(`${id}: the time beside the date does not present one event's time as the day's`, () => {
     const { renderPackagedTemplate } = renderer();
     const t = { id, packaged: id };

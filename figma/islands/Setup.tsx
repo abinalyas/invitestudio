@@ -125,6 +125,7 @@ export function SetupPage() {
                 type="button"
                 className={step === index ? "active" : index < step ? "done" : ""}
                 aria-current={step === index ? "step" : undefined}
+                aria-label={`Step ${index + 1}: ${label}${index < step ? " (done)" : ""}`}
                 onClick={() => go(index)}
               >
                 <span className="step-number">{index < step ? <Icon name="check" size={15} /> : index + 1}</span>

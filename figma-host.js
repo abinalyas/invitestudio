@@ -680,13 +680,29 @@
     window.setTimeout(find, 0);
   }
 
+  // What a screen reader calls each editable line, so "Welcome message" and "Venue" can be told apart (the text itself is read as
+  // the box's value). Wording lines from a design ("copy:story_title") are named from their key: "Story title".
+  const FIELD_NAMES = {
+    title: 'Couple names', 'names:first': 'First name', 'names:second': 'Second name', message: 'Welcome message',
+    hosts: 'Hosts line', date: 'Wedding date', location: 'Venue and place', 'location:venue': 'Venue', 'location:place': 'Place',
+    'event:title': 'Event name', 'event:venue': 'Event venue', story: 'Your story', storyCopy: 'Story text',
+    'copy:faq_q': 'Question', 'copy:faq_a': 'Answer'
+  };
+  function fieldName(field) {
+    if (FIELD_NAMES[field]) return FIELD_NAMES[field];
+    const key = String(field || '').replace(/^copy:/, '').replace(/_(eyebrow|kicker)$/, '_label').replace(/_/g, ' ').trim();
+    return key ? key.charAt(0).toUpperCase() + key.slice(1) : 'Text';
+  }
+
   function enableTextEditing(container) {
     // Editable text is a text box that is read-only until it is activated (a button would announce it as an action).
     container.querySelectorAll('[data-edit]').forEach(el => {
       el.tabIndex = 0;
       el.setAttribute('role', 'textbox');
       el.setAttribute('aria-readonly', 'true');
-      el.title = 'Click to edit';
+      // "In the invitation: …" so it is never mistaken for the Details form's box of the same name.
+      el.setAttribute('aria-label', `In the invitation: ${fieldName(el.dataset.edit).toLowerCase()}`);
+      el.title = el.dataset.edit === 'date' ? 'Click to change the date' : 'Click to edit';
     });
     // The design's "Your photo" placeholders become buttons that add photos.
     container.querySelectorAll('[data-photo-add]').forEach(el => {
@@ -826,14 +842,22 @@
     el.removeAttribute('aria-readonly');
     el.spellcheck = false;
     el.focus();
-    const range = document.createRange();
-    range.selectNodeContents(el);
     // With a mouse the whole text is selected, so typing replaces it. On a touch screen the cursor goes to the end instead: there the
     // selection hides behind the phone's copy/paste menu, and the first key pressed would wipe the names without warning.
-    try { if (window.matchMedia('(pointer: coarse)').matches) range.collapse(false); } catch (e) { /* select all, as before */ }
+    let toEnd = false;
+    try { toEnd = window.matchMedia('(pointer: coarse)').matches; } catch (e) { /* select all, as before */ }
+    // setBaseAndExtent, not addRange: Safari drops a range added inside a shadow root, which left the line editable but deaf to typing.
     const selection = window.getSelection();
-    selection.removeAllRanges();
-    selection.addRange(range);
+    const end = el.childNodes.length;
+    try {
+      selection.setBaseAndExtent(el, toEnd ? end : 0, el, end);
+    } catch (e) {
+      const range = document.createRange();
+      range.selectNodeContents(el);
+      if (toEnd) range.collapse(false);
+      selection.removeAllRanges();
+      selection.addRange(range);
+    }
 
     const onKeydown = event => {
       if (event.key === 'Enter' && (!multiline || event.ctrlKey || event.metaKey)) {

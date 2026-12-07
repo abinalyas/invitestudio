@@ -1,6 +1,6 @@
 <!--part:header-->
 <header class="site-header">
-  <button class="monogram" type="button" data-scroll-to="home" aria-label="{{names}} home">{{ia}}<!--if ib--><span>&amp;</span>{{ib}}<!--/if--></button>
+  <button class="monogram" type="button" data-scroll-to="home" aria-label="{{ia}}<!--if ib--> &amp; {{ib}}<!--/if-->, {{names}}: back to the top">{{ia}}<!--if ib--><span>&amp;</span>{{ib}}<!--/if--></button>
   <button class="menu-toggle" type="button" data-menu-toggle aria-label="Toggle navigation" aria-expanded="false">MENU <i></i></button>
   <nav class="nav" data-nav aria-label="Main navigation">
     <!--if story--><button type="button" data-scroll-to="story">{{copy:nav_story}}</button><!--/if-->
@@ -54,7 +54,7 @@
     <h2>{{em:edit:copy:venue_title}}</h2>
     <h3>{{edit:venue}}</h3>
     <!--if place--><p>{{edit:place}}</p><!--/if-->
-    <!--if map_url--><a class="outline-link" href="{{map_url}}" target="_blank" rel="noopener noreferrer">{{upper:copy:directions}} {{icon:arrow-up-right}}</a><!--/if-->
+    <!--if map_url--><a class="outline-link" href="{{map_url}}" aria-label="{{copy:directions}}<!--if venue-->: {{venue}}<!--/if-->" target="_blank" rel="noopener noreferrer">{{upper:copy:directions}} {{icon:arrow-up-right}}</a><!--/if-->
   </div>
 </section><!--/if-->
 
@@ -104,7 +104,7 @@
 
 <!--part:footer-->
 <footer class="site-footer">
-  <button class="footer-mark" type="button" data-scroll-to="home" aria-label="Back to the top">{{ia}}<!--if ib--> <i>&amp;</i> {{ib}}<!--/if--></button>
+  <button class="footer-mark" type="button" data-scroll-to="home" aria-label="{{ia}}<!--if ib--> &amp; {{ib}}<!--/if-->: back to the top">{{ia}}<!--if ib--> <i>&amp;</i> {{ib}}<!--/if--></button>
   <p>{{upper:edit:copy:footer_line}}<!--if place_or_venue--> · {{upper:place_or_venue}}<!--/if--></p>
   <button class="back-top" type="button" data-scroll-to="home">{{upper:copy:footer_back}} {{icon:arrow-up}}</button>
 </footer>

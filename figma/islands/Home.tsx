@@ -71,7 +71,7 @@ function PlayingInView({ src, poster, label, loop = false, width, height }: { sr
   };
   return (
     <>
-      <video ref={ref} muted playsInline loop={loop} preload="none" poster={poster} width={width} height={height} aria-label={label} disablePictureInPicture>
+      <video ref={ref} muted playsInline loop={loop} preload="none" poster={poster} width={width} height={height} aria-label={label || undefined} aria-hidden={label ? undefined : true} disablePictureInPicture>
         <source src={src} type="video/mp4" />
       </video>
       {loop && !reducedMotion() ? (
@@ -212,14 +212,14 @@ export function HomePage() {
             const tier = tierOf(pricing, design.backendId);
             return (
               <li key={design.id}>
-                <a className="opening-card" href={`/templates/${design.id}`} aria-label={`${design.title}: see this design`}>
+                <a className="opening-card" href={`/templates/${design.id}`}>
                   <span className="opening-phone">
                     <PlayingInView
                       src={`/assets/home/openings/${design.backendId}.mp4`}
                       poster={`/assets/home/openings/${design.backendId}.webp`}
                       width={288}
                       height={512}
-                      label={`${design.title} opening`}
+                      label=""
                     />
                   </span>
                   <span className="opening-name">{design.title}</span>

@@ -237,6 +237,12 @@
     root.insertBefore(gate, root.firstChild);
     root.setAttribute("data-gate", "");
     box.style.overflow = "hidden";
+    // Until it is opened, the invitation behind the cover is inert: keys and screen readers meet the cover first, not the links
+    // and buttons it hides.
+    var behind = [];
+    Array.prototype.forEach.call(root.children, function (el) {
+      if (el !== gate && !el.hasAttribute("inert")) { el.setAttribute("inert", ""); behind.push(el); }
+    });
     var opened = false;
     function open() {
       if (opened) return;
@@ -245,6 +251,7 @@
       if (!soundOn && !soundOff()) soundPlay();
       root.removeAttribute("data-gate");
       root.setAttribute("data-gate-open", "");
+      behind.forEach(function (el) { el.removeAttribute("inert"); });
       box.style.overflow = before;
       try { gate.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 350, easing: "ease-out" }); } catch (e) { /* removed at once */ }
       window.setTimeout(function () { if (gate.parentNode) gate.parentNode.removeChild(gate); }, 340);
@@ -680,7 +687,9 @@
   }
   /* ---------- looping background film (data-film) ---------- */
   var films = new Set();
-  function playFilm(video) { playVideo(video); }
+  // Not named playFilm: that is the play-film button's handler further down, and a second function of the same name replaced
+  // this one, so looping films (Boarding Pass's clouds) never started.
+  function playLoopFilm(video) { playVideo(video); }
   function setupFilm(video) {
     video.setAttribute("data-film-ready", "");
     if (reduce()) return;
@@ -698,7 +707,7 @@
         var f = scroller(video), w = f ? f.clientWidth : window.innerWidth, h = f ? f.clientHeight : window.innerHeight;
         video.setAttribute("src", h > w ? (tall || wide) : (wide || tall));
       }
-      playFilm(video);
+      playLoopFilm(video);
     };
     if (root && root.querySelector("[data-intro]:not([data-done])")) {
       root.addEventListener("intro-done", function once() { root.removeEventListener("intro-done", once); start(); });
@@ -708,7 +717,7 @@
     films.forEach(function (video) {
       if (!video.isConnected) { films.delete(video); return; }
       if (!video.getAttribute("src")) return;
-      if (document.hidden) video.pause(); else playFilm(video);
+      if (document.hidden) video.pause(); else playLoopFilm(video);
     });
   });
 

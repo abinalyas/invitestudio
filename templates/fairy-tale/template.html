@@ -1,6 +1,6 @@
 <!--part:header-->
 <header class="site-header">
-  <button class="brand" type="button" data-scroll-to="home" aria-label="{{names}} home">{{copy:headline_top}}<span>{{upper:copy:headline_bottom}}</span></button>
+  <button class="brand" type="button" data-scroll-to="home" aria-label="{{ia}}<!--if ib--> &amp; {{ib}}<!--/if-->, {{names}}: back to the top">{{copy:headline_top}}<span>{{upper:copy:headline_bottom}}</span></button>
   <button class="menu-toggle" type="button" data-menu-toggle aria-label="Open navigation" aria-expanded="false">{{icon:menu}}</button>
   <nav class="nav" data-nav aria-label="Main navigation">
     <!--if story--><button type="button" data-scroll-to="story">{{copy:nav_story}}</button><!--/if-->
@@ -69,7 +69,7 @@
         <!--if date_text--><p class="event-date">{{date_text}}</p><!--/if-->
         <!--if time_text--><p class="event-date">{{time_text}}</p><!--/if-->
         <!--if venue--><p class="event-venue">{{edit:event_venue}}</p><!--/if-->
-        <!--if map--><a class="text-link" href="{{map}}" target="_blank" rel="noopener noreferrer">{{upper:copy:view_location}} {{icon:arrow-up-right}}</a><!--/if-->
+        <!--if map--><a class="text-link" href="{{map}}" aria-label="{{copy:view_location}}<!--if event_title-->: {{event_title}}<!--/if-->" target="_blank" rel="noopener noreferrer">{{upper:copy:view_location}} {{icon:arrow-up-right}}</a><!--/if-->
       {{details}}{{calendar}}
       </article><!--/each-->
     </div><!--if editable--><div data-add-wrap><button type="button" data-add-event aria-expanded="false">+ Add an event</button></div><!--/if-->

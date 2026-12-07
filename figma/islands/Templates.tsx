@@ -147,6 +147,7 @@ export function TemplatesPage() {
           <label className="gallery-sort">
             <span>Sort by</span>
             <select
+              aria-label="Sort designs by"
               value={sort}
               onChange={(event) => setSort(event.target.value)}
             >
@@ -262,7 +263,7 @@ export function TemplatesPage() {
                   <article className={template.fullArt ? "gallery-card is-full-art" : "gallery-card"} key={template.id}>
                     <button
                       className={template.fullArt ? "gallery-preview is-full-art" : "gallery-preview"}
-                      aria-label={`Open ${template.title}`}
+                      aria-label={template.fullArt ? `Open ${template.title}` : `${template.names}: open the ${template.title} design`}
                       onClick={() => {
                         setRecent((current) =>
                           current.includes(template.id)
