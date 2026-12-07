@@ -193,6 +193,7 @@ export interface InviteStudioBridge {
   setCopy(key: string, text: string): void;
   setDesign(key: string, value: string): void;
   copyPrivateLink(): void;
+  emailPrivateLink(email: string): Promise<{ ok: boolean; message: string }>;
   copyPreviewLink(): Promise<boolean>;
   addEvent(title: string): string;
   updateEvent(eventId: string, patch: EventPatch): void;
@@ -262,6 +263,7 @@ export const bridge = {
   setCopy: (key: string, text: string) => host().setCopy(key, text),
   setDesign: (key: string, value: string) => host().setDesign(key, value),
   copyPrivateLink: () => host().copyPrivateLink(),
+  emailPrivateLink: (email: string) => host().emailPrivateLink(email),
   copyPreviewLink: () => host().copyPreviewLink(),
   addEvent: (title: string) => host().addEvent(title),
   updateEvent: (eventId: string, patch: EventPatch) => host().updateEvent(eventId, patch),

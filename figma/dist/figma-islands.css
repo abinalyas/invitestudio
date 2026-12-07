@@ -1532,6 +1532,15 @@
 .figma-app .draft-access-icon{ position: absolute; left: 18px; top: 16px; color: #3b433e; }
 .figma-app .draft-access strong{ font-size: 17px; }
 .figma-app .draft-access .btn.small{ display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 20px; border: 1px solid #cfe0d4; border-radius: 999px; background: #fff; color: #145c37; font: inherit; font-weight: 700; cursor: pointer; }
+.figma-app .email-link{ margin-top: 14px; padding-top: 12px; border-top: 1px solid #f0e2cf; }
+.figma-app .email-link label{ display: block; font-weight: 700; margin-bottom: 6px; }
+.figma-app .email-link-row{ display: flex; gap: 8px; flex-wrap: wrap; }
+.figma-app .email-link-row input{ flex: 1 1 180px; min-width: 0; min-height: 48px; padding: 0 14px; border: 1px solid #8a8276; border-radius: 12px; background: #fff; font: inherit; font-size: 16px; }
+.figma-app .email-link-row .btn.small[disabled]{ opacity: .55; cursor: default; }
+.figma-app .email-link p{ margin: 6px 0 0; font-size: 13px; }
+.figma-app .email-link-hint{ color: #6b6157; }
+.figma-app .email-link-done{ color: #145c37; font-weight: 600; }
+.figma-app .email-link-error{ color: #9b3b2e; font-weight: 600; }
 .figma-app .share-guide-preview{ padding: 0; border: 0; background: none; font: inherit; font-weight: 600; color: var(--green, #145c37); text-decoration: underline; cursor: pointer; }
 @media (max-width: 980px){.figma-app .site-header .logo{ order: 1; }
 .figma-app .site-header .header-actions{ order: 2; margin-left: auto; }
@@ -1873,6 +1882,11 @@
 @media (max-width: 767px){.figma-app .editor-page:has(.editor-workspace[data-tab="edit"]) > .share-guide:not(.keep-link){ display: none; }}
 .figma-app .share-guide.keep-link{ grid-template-columns: auto minmax(0, 1fr) auto; }
 .figma-app .keep-link-icon{ display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: #eef4ef; color: #145c37; }
+.figma-app .share-guide.keep-link .email-link{ grid-column: 1 / -1; margin-top: 4px; }
+.figma-app .keep-link-actions .email-link-open{ margin-left: 4px; }
+.figma-app .draft-access-actions{ display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; }
+.figma-app .draft-access-actions .email-link-open{ margin-left: 0; }
+.figma-app .email-link-open{ display: inline-flex; align-items: center; vertical-align: middle; margin-left: 14px; padding: 0; min-height: 44px; border: 0; background: none; color: #145c37; font: inherit; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .figma-app .keep-link-actions{ display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .figma-app .keep-link-actions .btn{ display: inline-flex; align-items: center; gap: 6px; }
 .figma-app .date-words{ color: #2f6b45; font-weight: 600; }

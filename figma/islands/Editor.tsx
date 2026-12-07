@@ -8,7 +8,7 @@
 //   scrolls the preview to it. Both stay in step.
 // - Only supported content is editable here. Palette, typography and layout belong to
 //   the template. Photos stay disabled until persistent photo storage exists.
-import { useEffect, useRef, useState, type CSSProperties, type FormEvent, type KeyboardEvent as ReactKeyboardEvent, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent } from "react";
+import { useEffect, useId, useRef, useState, type CSSProperties, type FormEvent, type KeyboardEvent as ReactKeyboardEvent, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent } from "react";
 import { usePricing } from "./pricing";
 import { Icon, IconName, PlaceList, Logo, openPickerOnClick, sampleHosts, sampleStories, sampleWelcomes } from "./shared";
 import { bridge, Device, EditorFields, EditorSnapshot, EventItem, EventPatch, PhotoItem, RetentionInfo, RsvpData } from "./bridge";
@@ -281,6 +281,7 @@ const remembered: { draft: string; device: Device; active: SectionKey; mobileTab
 };
 
 export function EditorPage() {
+  const [emailOpen, setEmailOpen] = useState(false);
   useBridgeVersion();
   const snap = bridge.snapshot();
   if (snap.available && remembered.draft !== snap.draftId) {
@@ -645,8 +646,12 @@ export function EditorPage() {
             <div className="draft-access">
               <span className="draft-access-icon"><Icon name="lock" size={22} /></span>
               <strong>Private editing link</strong>
-              <p>Use this link to edit on another device. Anyone with the link can edit your invitation, so keep it to yourself.</p>
-              <button type="button" className="btn small" onClick={() => bridge.copyPrivateLink()}><Icon name="link" size={18} /> Copy private link</button>
+              <p>Opens your draft on another device. Anyone with it can edit, so keep it to yourself.</p>
+              <div className="draft-access-actions">
+                <button type="button" className="btn small" onClick={() => bridge.copyPrivateLink()}><Icon name="link" size={18} /> Copy link</button>
+                <EmailLinkOpener open={emailOpen} onOpen={() => setEmailOpen(true)} />
+              </div>
+              {emailOpen ? <EmailLinkForm /> : null}
             </div>
           ) : null}
         </aside>
@@ -827,11 +832,62 @@ export function EditorPage() {
 // Says, before anything is clicked, what the last step does: Preview is private, Share invitation creates the link.
 // Dismissible; the same facts are in the Share dialog.
 const guideKey = "invitestudio-share-guide-dismissed";
+// Opens the email form. It sits on the same row as Copy private link, so the cards (and the desktop panel, which has to
+// fit a laptop screen without scrolling) grow only when the couple asks for it.
+function EmailLinkOpener({ open, onOpen }: { open: boolean; onOpen: () => void }) {
+  if (open) return null;
+  return <button type="button" className="email-link-open" aria-expanded="false" onClick={onOpen}>Email it to me</button>;
+}
+
+// "Email me this link": sends the private link to the couple so a draft is never lost with a browser (not stored).
+function EmailLinkForm() {
+  const id = useId();
+  const [email, setEmail] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [result, setResult] = useState<{ ok: boolean; message: string } | null>(null);
+  const submit = async (event: FormEvent) => {
+    event.preventDefault();
+    if (busy) return;
+    setBusy(true);
+    setResult(null);
+    try {
+      setResult(await bridge.emailPrivateLink(email));
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <form className="email-link" onSubmit={submit} noValidate>
+      <label htmlFor={`${id}-address`}>Email it to yourself</label>
+      <div className="email-link-row">
+        <input
+          id={`${id}-address`}
+          autoFocus
+          type="email"
+          inputMode="email"
+          autoComplete="email"
+          placeholder="you@example.com"
+          value={email}
+          onChange={(event) => setEmail(event.target.value)}
+          aria-describedby={`${id}-note`}
+          aria-invalid={result && !result.ok ? true : undefined}
+          required
+        />
+        <button type="submit" className="btn small" disabled={busy || !email.trim()}>{busy ? "Sending…" : "Email me the link"}</button>
+      </div>
+      <p id={`${id}-note`} className={result ? (result.ok ? "email-link-done" : "email-link-error") : "email-link-hint"} role="status">
+        {result ? result.message : "We send it once and don't keep your address."}
+      </p>
+    </form>
+  );
+}
+
 function ShareGuide({ snap }: { snap: EditorSnapshot }) {
   const [hidden, setHidden] = useState(() => {
     try { return window.localStorage.getItem(guideKey) === "1"; } catch { return false; }
   });
   const [copied, setCopied] = useState<"" | "yes" | "no">("");
+  const [emailOpen, setEmailOpen] = useState(false);
   // The private editing link is the only way back into a draft on another phone or browser. Once the draft is saved online it is
   // offered here, in the guide's place, until it is copied or put off, rather than only at the bottom of Sections.
   const keepKey = `invitestudio-private-link-kept:${snap.draftId}`;
@@ -888,8 +944,10 @@ function ShareGuide({ snap }: { snap: EditorSnapshot }) {
         <p><strong>Keep your private link</strong> to edit from another phone or computer. Anyone with it can edit, so keep it to yourself.</p>
         <div className="keep-link-actions">
           <button type="button" className="btn small" onClick={() => { bridge.copyPrivateLink(); keep(); }}><Icon name="link" size={18} /> Copy private link</button>
+          <EmailLinkOpener open={emailOpen} onOpen={() => setEmailOpen(true)} />
           <button type="button" className="share-guide-close" onClick={keep}>Later</button>
         </div>
+        {emailOpen ? <EmailLinkForm /> : null}
       </div>
     );
   }

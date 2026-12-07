@@ -60,6 +60,13 @@
         headers: { Authorization: `Bearer ${editToken}` }
       });
     },
+    emailEditLink(id, editToken, email) {
+      return request(`/weddings/${encodeURIComponent(id)}/email-link`, {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${editToken}` },
+        body: JSON.stringify({ email })
+      });
+    },
     revokeEditTokens(id, editToken) {
       return request(`/weddings/${encodeURIComponent(id)}/edit-token/revoke`, {
         method: 'POST',
