@@ -185,11 +185,17 @@ export function talkLinks(contact = {}) {
   };
 }
 
+// Cloudflare's Email Address Obfuscation rewrites every mailto link in served HTML into a /cdn-cgi/l/email-protection link,
+// which Google then crawls and reports as a 404 (Search Console, Nov 2026). These comments tell Cloudflare to leave the
+// address alone; the address is already public on these pages.
+const EMAIL_OFF = '<!--email_off-->';
+const EMAIL_ON = '<!--/email_off-->';
+
 export function renderFooter({ contact = {}, social = {} } = {}) {
   const column = (id, title, links) => `<nav class="footer-col" aria-labelledby="${id}"><h3 id="${id}">${title}</h3><ul>${links.map(([name, path]) => `<li><a href="${path}">${esc(name)}</a></li>`).join('')}</ul></nav>`;
   const talk = talkLinks(contact);
   const talkLine = talk.whatsapp || talk.email
-    ? `<p class="footer-talk"><strong>Want something unique?</strong><span>Talk to us: ${[talk.whatsapp ? `<a href="${esc(talk.whatsapp)}" target="_blank" rel="noopener noreferrer">WhatsApp</a>` : '', talk.email ? `<a href="${esc(talk.email)}">Email</a>` : ''].filter(Boolean).join(' · ')}</span></p>`
+    ? `<p class="footer-talk"><strong>Want something unique?</strong><span>Talk to us: ${[talk.whatsapp ? `<a href="${esc(talk.whatsapp)}" target="_blank" rel="noopener noreferrer">WhatsApp</a>` : '', talk.email ? `${EMAIL_OFF}<a href="${esc(talk.email)}">Email</a>${EMAIL_ON}` : ''].filter(Boolean).join(' · ')}</span></p>`
     : '';
   const instagram = /^https:\/\/(www\.)?instagram\.com\//.test(social.instagram || '')
     ? `<a class="insta" href="${esc(social.instagram)}" target="_blank" rel="noopener noreferrer" aria-label="InviteStudio on Instagram"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r=".8" fill="currentColor" stroke="none"/></svg></a>`
@@ -240,7 +246,7 @@ export function renderPolicy(page, origin, { head, title, updated, contact, busi
   const sections = page.sections.map(s => `<section><h2>${esc(s.h2)}</h2>${(s.p || []).map(t => `<p>${esc(t)}</p>`).join('')}${s.list ? `<ul>${s.list.map(i => `<li>${esc(i)}</li>`).join('')}</ul>` : ''}</section>`).join('');
   const digits = String(contact.whatsapp || '').replace(/\D/g, '');
   const actions = page.contact
-    ? `<div class="contact-actions">${contact.email ? `<a class="btn" href="mailto:${esc(contact.email)}">Email ${esc(contact.email)}</a>` : ''}${digits ? `<a class="btn o" href="https://wa.me/${esc(digits)}">WhatsApp +${esc(digits)}</a>` : ''}</div>${business.legalName || business.address ? `<p>${[business.legalName, business.address].filter(Boolean).map(esc).join('<br/>')}</p>` : ''}`
+    ? `<div class="contact-actions">${contact.email ? `${EMAIL_OFF}<a class="btn" href="mailto:${esc(contact.email)}">Email ${esc(contact.email)}</a>${EMAIL_ON}` : ''}${digits ? `<a class="btn o" href="https://wa.me/${esc(digits)}">WhatsApp +${esc(digits)}</a>` : ''}</div>${business.legalName || business.address ? `<p>${[business.legalName, business.address].filter(Boolean).map(esc).join('<br/>')}</p>` : ''}`
     : '';
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><meta name="theme-color" content="#fbf7f2"/>${ICONS}<title>${esc(title)}</title>${head}<style>${CSS}</style></head>
 <body><div class="w"><header class="top"><a class="logo" href="/"><span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span>InviteStudio</span></a><nav aria-label="Main"><a href="/templates">Templates</a><a href="/#pricing">Pricing</a></nav></header>
