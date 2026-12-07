@@ -195,7 +195,7 @@ test('phone: getting the preview link keeps the sheet where it was and says Link
   await page.addInitScript(() => { window.INVITESTUDIO_API_ENABLED = true; });
   const draft = await createDraft(request, `Phone ${randomUUID().slice(0, 8)}`);
   await page.goto(`/edit#${draft.editToken}`);
-  await page.locator('.mobile-tabs').getByRole('button', { name: 'Share', exact: true }).click({ timeout: 20000 });   // on a phone, Share is in the bottom bar
+  await page.locator('.mobile-tabs').getByRole('button', { name: 'Publish', exact: true }).click({ timeout: 20000 });   // on a phone, Publish is in the bottom bar
   const sheet = page.locator('#modal-root section.modal');
   const card = page.locator('[data-draft-preview-share]');
   await expect(card).toBeVisible();

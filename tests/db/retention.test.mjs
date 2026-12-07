@@ -6,10 +6,15 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { startDatabase } from '../cloud/database.mjs';
 
-let db, client;
+let db, client, todaysRule;
 before(async () => {
   db = await startDatabase({ port: 54331, dataDir: join(tmpdir(), 'invitestudio-pg-retention') });
   client = db.client;
+  // Today's numbers are 4 months after the event, capped at 12 after first publishing (migration 202612070001), checked in the
+  // first test. The rest of this file checks how the rule works, with the original 2 and 8 that its tables were worked out for.
+  const now = (await client.query(`select retention_months, max_months_from_publish from templates where id = 'eternal'`)).rows[0];
+  todaysRule = [now.retention_months, now.max_months_from_publish];
+  await client.query(`update templates set retention_months = 2, max_months_from_publish = 8`);
 }, { timeout: 120000 });
 after(async () => { await db?.stop(); });
 
@@ -31,8 +36,9 @@ test('migrations apply from scratch and the settings start with the decided numb
   const s = (await client.query('select * from retention_settings')).rows[0];
   assert.deepEqual([s.no_date_months, s.grace_days, s.warn_days, s.slug_hold_months], [4, 14, 14, 6]);
   assert.deepEqual([s.draft_idle_days, s.draft_warn_days], [30, 7], 'drafts: removed after 30 days without a change, warned 7 days before');
-  const t = (await client.query(`select retention_months, max_months_from_publish, tier from templates where id = 'eternal'`)).rows[0];
-  assert.deepEqual([t.retention_months, t.max_months_from_publish, t.tier], [2, 8, 'standard']);
+  assert.deepEqual(todaysRule, [4, 12], 'a paid invitation stays online 4 months after the event, at most 12 after first publishing');
+  const t = (await client.query(`select tier from templates where id = 'eternal'`)).rows[0];
+  assert.equal(t.tier, 'standard');
 });
 
 test('the early-publishing table from the plan', async () => {

@@ -11,7 +11,7 @@ rebuild.
 
 | # | Question | Decision |
 |---|---|---|
-| 1 | Default keeping time | Every website is available until **2 months after the last event date**, but **no longer than 8 months after it was first published** (both are settings). Included with every design. |
+| 1 | Default keeping time | Every website is available until **4 months after the last event date**, but **no longer than 12 months after it was first published** (both are settings; 2 and 8 until December 2026, migration 202612070001). Included with every design. |
 | 2 | Keeping it longer | Paid, and the price **depends on the design** (some designs are higher tiers). Not built yet: handled by contacting us, one website at a time, until the model is settled. |
 | 3 | Something unique | A **"talk to us"** route for custom work. Same contact route as extensions. |
 | 4 | What "kept" covers | The invitation page, replies, photos, private edit links: everything, as in `docs/RSVP_PLAN.md`. |
@@ -36,8 +36,10 @@ The grace period costs nothing and prevents most regrets. It can be set to 0.
 
 Two settings, both changeable later:
 
-- **After the event:** 2 months after the last event date.
-- **Cap from publishing:** 8 months after the website was **first published**.
+- **After the event:** 4 months after the last event date (was 2).
+- **Cap from publishing:** 12 months after the website was **first published** (was 8).
+
+_The table and examples below were worked out with the original 2 and 8 months._
 
 The website closes at the **earlier** of the two dates, unless we have set a later date for that website (for example
 after a couple pays), which always wins.

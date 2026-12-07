@@ -725,6 +725,7 @@
         note.textContent = note.hidden ? '' : window.cloudSaveLabel(project);
       }
       if (submit) submit.disabled = !canPublish(project, publishSession);
+      paintBlocker(document.querySelector('#modal-root'), project, publishSession);
     }
     const status = document.querySelector('.status');
     if (!status || !project || typeof window.cloudSaveLabel !== 'function') return;
@@ -1166,6 +1167,31 @@
   }
 
   // Whether the Publish button may be used right now.
+  // What the one payment buys, said where the couple decides. Every plan has the essentials; a plan's own extras follow.
+  function includedList(price) {
+    const essentials = ['Your own link to share, and a WhatsApp card', 'Guests reply on the page; every reply in one list', 'Edit anytime, even after you publish'];
+    const extras = (price.features || []).filter(item => !/edit anytime|shareable link/i.test(item));
+    return `<ul class="pub-included" aria-label="Included">${[...essentials, ...extras].map(item => `<li><span aria-hidden="true">✓</span> ${escapeText(item)}</li>`).join('')}</ul>`;
+  }
+  // Why the main button is greyed out, said beside it (the reason, such as a web address already taken, was shown further up and
+  // went unseen on a phone). Empty when the button can be used, or while a check is still running.
+  function publishBlocker(project, session) {
+    if (!session || session.busy || session.checking || canPublish(project, session)) return '';
+    if (needsPayment(project, session)) {
+      const problem = contactProblem(session.contact);
+      if (problem) return `Before paying: ${problem.charAt(0).toLowerCase()}${problem.slice(1)}`;
+    }
+    if (project.cloudStatus !== 'saved') return 'Saving your latest changes…';
+    const slug = slugProblem(session.typed, project.publicSlug);
+    if (slug) return slug;
+    if (session.changing && !session.confirmed) return 'Confirm the new web address above to continue.';
+    if (session.availability && !session.availability.available) return 'That web address is taken. Choose one of the suggestions above.';
+    return '';
+  }
+  function paintBlocker(root, project, session) {
+    const why = root?.querySelector('[data-publish-why]');
+    if (why) why.textContent = publishBlocker(project, session);
+  }
   function canPublish(project, session) {
     if (session.busy || session.checking) return false;
     if (needsPayment(project, session) && contactProblem(session.contact)) return false;
@@ -1351,9 +1377,11 @@
     const orderCard = `<section class="pub-card pub-order">
         ${showOrder ? `<h3 class="pub-card-title">Your order</h3>
         <div class="pub-line"><span>${escapeText(session.price.tierName)} publishing plan</span><span>${session.price.mode === 'live' ? 'One-time' : 'Early access'}</span></div>
-        <div class="pub-total"><span>${session.price.mode === 'live' ? 'Total payable' : 'Total today'}</span><strong>${escapeText(session.price.mode === 'live' ? session.price.text : 'Free')}</strong></div>` : `<h3 class="pub-card-title">${live ? 'Your live page' : paidReturn ? 'Your invitation is ready' : 'Ready to go live'}</h3>`}
+        <div class="pub-total"><span>${session.price.mode === 'live' ? 'Total payable' : 'Total today'}</span><strong>${escapeText(session.price.mode === 'live' ? session.price.text : 'Free')}</strong></div>
+        ${includedList(session.price)}` : `<h3 class="pub-card-title">${live ? 'Your live page' : paidReturn ? 'Your invitation is ready' : 'Ready to go live'}</h3>`}
         ${priceNote}${keptBlock}${saveStatus}${info}${checkAgain}${error}${success}
         <div class="pub-actions">${submit}
+          ${submit ? `<p class="pub-why" data-publish-why role="status" aria-live="polite">${escapeText(publishBlocker(project, session))}</p>` : ''}
           ${showOrder && session.price.mode === 'live' ? `<p class="pub-trust">${ICON.shield} Secure payment with Razorpay. No subscription.</p>` : ''}
           ${live && !session.changing ? '<button class="btn" type="button" data-share-card>Share card for WhatsApp</button>' : ''}
           ${live ? '<button class="btn" type="button" data-unpublish>Take offline</button>' : ''}
@@ -1487,6 +1515,7 @@
     if (contactLine) contactLine.textContent = contactHint(publishSession);
     const button = root?.querySelector('[data-publish-submit]');
     if (button) button.disabled = !canPublish(project, publishSession);
+    paintBlocker(root, project, publishSession);
     updateAddressSuggestions(root, publishSession);
   }
 
@@ -1567,7 +1596,7 @@
       const tierId = data?.templates?.[project.templateId] || 'classic';
       const tier = data?.tiers?.find(item => item.id === tierId);
       const text = tier ? formatMoney(tier.amountMinor, data.currency, data.locale) : '';
-      session.price = text ? { text, tierName: tier.name, mode: data.mode } : false;
+      session.price = text ? { text, tierName: tier.name, mode: data.mode, features: Array.isArray(tier.features) ? tier.features : [] } : false;
     } catch {
       session.price = false;
     }

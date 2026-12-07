@@ -74,7 +74,7 @@ Remove "on every plan" from the section subhead. It implies plans that don't exi
 ## Pricing section
 
 **Heading:** Simple pricing. Pay once, when you publish.
-**Body:** Building and previewing are free. When you're happy, one payment publishes your invitation and keeps it online until 2 months after your wedding. No subscription, no renewal.
+**Body:** Building and previewing are free. When you're happy, one payment publishes your invitation and keeps it online until 4 months after your wedding. No subscription, no renewal.
 **Tier line:** Classic, Premium and Signature designs. The price follows the design you choose.
 **Fine print:** Prices are shown in your currency when you pick a design.
 

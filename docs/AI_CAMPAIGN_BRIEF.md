@@ -24,7 +24,7 @@ What it does today:
 - **Guest RSVP** on the page; the couple sees replies and can **download them as a spreadsheet**. Countdown to the day.
 - **Edit anytime**, even after publishing.
 - **Free to build and preview. Pay once to publish.** No subscription.
-- The site stays online until **2 months after the event** (max 8 months after first publishing).
+- The site stays online until **4 months after the event** (max 12 months after first publishing).
 - **Weddings only.** **No custom domains** yet.
 
 Not built yet (never claim these): kids policy field, RSVP deadline, RSVP reminders, QR code, FAQ section, custom domains,

@@ -111,8 +111,13 @@ test('payments live: the dialog shows the publishing plan price, and the main bu
   await expect(dialog.locator('.pub-order .pub-total')).toContainText('₹2,999');
   // Name and email come first: the button stays off until they are given.
   await expect(dialog.getByRole('button', { name: 'Pay ₹2,999 and continue' })).toBeDisabled({ timeout: 15000 });
+  // What the payment buys is listed where the couple decides, and the greyed-out button says why, right beside it.
+  await expect(dialog.locator('.pub-included')).toContainText('Guests reply on the page');
+  await expect(dialog.locator('.pub-included')).toContainText('Edit anytime, even after you publish');
+  await expect(dialog.locator('[data-publish-why]')).toHaveText('Before paying: enter your name.');
   await fillDetails(dialog);
   await expect(dialog.getByRole('button', { name: 'Pay ₹2,999 and continue' })).toBeEnabled();
+  await expect(dialog.locator('[data-publish-why]')).toHaveText('');
   await expect(dialog.getByRole('button', { name: 'Make it live' })).toHaveCount(0);
 });
 

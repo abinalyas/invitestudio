@@ -350,6 +350,7 @@
     '.edit-hint-action{all:unset;cursor:pointer;font-weight:700;text-decoration:underline;padding:0 2px}' +
     // On a phone the page scrolls, not the preview, so the pill is pinned to the screen, above the tab bar.
     '@media(max-width:767px){.edit-hint{position:fixed;left:0;right:0;bottom:var(--hint-bottom,84px);z-index:30}.edit-hint-pill{bottom:0}}' +
+    '@media(max-width:767px){.edit-hint.static{position:static;height:auto;padding:10px 12px 0}.edit-hint.static .edit-hint-pill{position:static;transform:none;margin:0 auto}}' +
     // Bigger touch targets on touch screens.
     '@media(pointer:coarse){.edit-event-bar button{width:40px!important;height:40px!important;font-size:18px!important;line-height:40px!important}.edit-photo-bar button{width:auto!important;font-size:14px!important}' +
     '[data-add-event],.edit-chip{padding:12px 18px!important}button[data-photo-add]{min-height:44px}.edit-hint-pill button{position:relative;width:32px;height:32px;line-height:32px}' +
@@ -402,7 +403,10 @@
     if (notice) container.append(pillElement(notice.text, notice.kind, notice.action));
     else if (!hintSeen() && container.querySelector('[data-edit]')) {
       const touch = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
-      container.append(pillElement(`${touch ? 'Tap' : 'Click'} any outlined text to edit it`, 'tip'));
+      const tip = pillElement(`${touch ? 'Tap' : 'Click'} any outlined text to edit it`, 'tip');
+      // On a phone the floating pill sat over the couple's names on the first screen: the tip goes above the invitation instead.
+      if (window.matchMedia && window.matchMedia('(max-width: 767px)').matches) { tip.classList.add('static'); container.prepend(tip); }
+      else container.append(tip);
     }
     // Its height above the phone's tab bar is --hint-bottom (84px, set in the CSS above); the editor raises it above its floating
     // Edit button while that is showing. (Looking the button up here does not work: it lives in the editor's shadow tree.)
@@ -1027,10 +1031,16 @@
       if (!p) return '';
       if (!Array.isArray(p.functions)) p.functions = [];
       const id = crypto.randomUUID();
-      p.functions.push({
-        id, title: String(title || '').trim() || 'New event', date: '', time: '', endTime: '', venue: '',
+      const clean = String(title || '').trim() || 'New event';
+      const item = {
+        id, title: clean, date: '', time: '', endTime: '', venue: '',
         description: '', dressCode: '', directionsUrl: '', parking: '', accommodation: '', accessibility: '', visible: true
-      });
+      };
+      // Events that come before the wedding day itself (a welcome evening, Mehendi, Haldi, Sangeet) go in before the ceremony, so
+      // guests read them in order without the couple dragging them up. Anything else goes at the end, as before.
+      const before = /^(welcome|mehendi|mehndi|haldi|sangeet|engagement|roka|rehearsal)/i.test(clean);
+      const ceremony = before ? p.functions.findIndex(f => /ceremony|wedding/i.test(String(f && f.title || ''))) : -1;
+      if (ceremony >= 0) p.functions.splice(ceremony, 0, item); else p.functions.push(item);
       p.updated = 'Just now';
       save();
       notify();

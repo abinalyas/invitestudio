@@ -86,7 +86,7 @@ async function reopen(page) {
 
 async function editField(page, label, value) {
   await page.evaluate(() => { state.mobileEditorView = 'edit'; render(); });
-  const tab = page.getByRole('tab', { name: /^edit/i });
+  const tab = page.getByRole('tab', { name: /^details/i });
   if (await tab.count()) await tab.first().click().catch(() => {});
   const field = page.locator('#panel-edit').getByLabel(label).first();
   await field.fill(value);

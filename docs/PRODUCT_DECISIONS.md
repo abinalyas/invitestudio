@@ -29,7 +29,7 @@ Supported fields:
 - **Updated:** the fields above are refined, and guest edits, per-event replies and retention are decided, in
   `docs/RSVP_PLAN.md` (draft). Where they differ, that plan applies once approved: the guest gives a count only (no
   names for others), the dietary field is "meal or access needs", replies can be changed with a private link, replies
-  can be per event, and everything is deleted 2 months after the wedding.
+  can be per event, and everything is deleted 4 months after the wedding.
 
 ## 3. Kerala wedding design
 
@@ -80,6 +80,6 @@ These were reproduced before fixing, and each fix has regression tests:
 ## 7. Not decided here
 
 - Monetisation after early access.
-- **Keeping time and extensions:** see `docs/RETENTION_PLAN.md` (2 months by default, longer on request or for a fee, all of it configurable).
+- **Keeping time and extensions:** see `docs/RETENTION_PLAN.md` (4 months by default since Dec 2026, longer on request or for a fee, all of it configurable).
 - Image storage provider and limits (needed before hero and intro media). **Decided: Cloudflare R2; see `docs/MEDIA_PLAN.md`** (limits there are suggestions to confirm).
 - Guest-facing RSVP form design (Phase 7 design work).
