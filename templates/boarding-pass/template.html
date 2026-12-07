@@ -6,7 +6,7 @@
   </div>
 </div>
 <header class="site-header">
-  <button class="brand" type="button" data-scroll-to="home" aria-label="{{names}} home">{{ia}}<!--if ib--> <span>&amp;</span> {{ib}}<!--/if--></button>
+  <button class="brand" type="button" data-scroll-to="home" aria-label="{{ia}}<!--if ib--> &amp; {{ib}}<!--/if-->, {{names}}: back to the top">{{ia}}<!--if ib--> <span>&amp;</span> {{ib}}<!--/if--></button>
   <button class="menu-toggle" type="button" data-menu-toggle aria-label="Open navigation" aria-expanded="false">{{icon:menu}}</button>
   <nav class="nav" data-nav aria-label="Main navigation">
     <!--if story--><button type="button" data-scroll-to="story">{{copy:nav_story}}</button><!--/if-->
@@ -60,7 +60,7 @@
           <h3>{{edit:event_title}}</h3>
           <p class="st-time"><!--if time_text-->{{time_text}}<!--else-->{{upper:copy:time_unknown}}<!--/if--></p>
           <!--if venue--><p class="st-venue">{{edit:event_venue}}</p><!--/if-->
-          <!--if map--><a class="st-link" href="{{map}}" target="_blank" rel="noopener noreferrer">{{copy:directions}} {{icon:arrow-up-right}}</a><!--/if-->
+          <!--if map--><a class="st-link" href="{{map}}" aria-label="{{copy:directions}}<!--if event_title-->: {{event_title}}<!--/if-->" target="_blank" rel="noopener noreferrer">{{copy:directions}} {{icon:arrow-up-right}}</a><!--/if-->
           {{details}}{{calendar}}
         </article><!--/each-->
       </div>
@@ -109,7 +109,7 @@
           <span class="lbl">{{upper:copy:gate_label}}</span>
           <h3>{{edit:venue}}</h3>
           <!--if place--><p>{{edit:place}}</p><!--/if-->
-          <!--if map_url--><a class="gate-link" href="{{map_url}}" target="_blank" rel="noopener noreferrer">{{copy:directions}} {{icon:arrow-up-right}}</a><!--/if-->
+          <!--if map_url--><a class="gate-link" href="{{map_url}}" aria-label="{{copy:directions}}<!--if venue-->: {{venue}}<!--/if-->" target="_blank" rel="noopener noreferrer">{{copy:directions}} {{icon:arrow-up-right}}</a><!--/if-->
         </div>
         <!--/if-->
       </div>

@@ -1,7 +1,7 @@
 <!--part:header-->
 <div class="announcement"><span>{{upper:edit:copy:announce}}</span></div>
 <header class="site-header">
-  <button class="brand" type="button" data-scroll-to="home" aria-label="{{names}} home">
+  <button class="brand" type="button" data-scroll-to="home" aria-label="{{ia}}<!--if ib--> &amp; {{ib}}<!--/if-->, {{names}}: back to the top">
     <svg viewBox="0 0 300 180" role="img" aria-label="{{ia}}<!--if ib--> and {{ib}}<!--/if--> monogram"><text x="150" y="112" text-anchor="middle" fill="#34493A" font-family="Georgia,serif" font-size="105" letter-spacing="-12">{{ia}}<!--if ib--><tspan fill="#A58B62" font-style="italic" font-size="55">&amp;</tspan><tspan dx="-8">{{ib}}</tspan><!--/if--></text></svg>
   </button>
   <button class="menu-toggle" type="button" data-menu-toggle aria-label="Open navigation" aria-expanded="false"><span></span><span></span></button>
@@ -93,7 +93,7 @@
       <p class="eyebrow">{{upper:edit:copy:venue_eyebrow}}</p>
       <h3>{{edit:venue}}</h3>
       <!--if place--><p>{{edit:place}}</p><!--/if-->
-      <!--if map_url--><a class="button button-outline" href="{{map_url}}" target="_blank" rel="noopener">{{copy:directions}} {{icon:arrow-up-right}}</a><!--/if-->
+      <!--if map_url--><a class="button button-outline" href="{{map_url}}" aria-label="{{copy:directions}}<!--if venue-->: {{venue}}<!--/if-->" target="_blank" rel="noopener">{{copy:directions}} {{icon:arrow-up-right}}</a><!--/if-->
     </div>
     <div class="venue-art">
       <svg viewBox="0 0 220 220" role="img" aria-label="{{names}}"><circle cx="110" cy="110" r="101" fill="none" stroke="#A58B62" stroke-width="2"/><circle class="stamp-ring" cx="110" cy="110" r="92" fill="none" stroke="#A58B62" stroke-dasharray="1 5"/><text x="110" y="{{stamp_y}}" text-anchor="middle" fill="#34493A" font-family="Georgia,serif" font-size="48">{{ia}}<!--if ib-->&amp;{{ib}}<!--/if--></text><path d="M65 108H155" stroke="#A58B62"/><!--if date--><text x="110" y="133" text-anchor="middle" fill="#433B32" font-family="Georgia,serif" font-size="13" letter-spacing="2">{{date_num}}</text><!--/if--><text x="110" y="158" text-anchor="middle" fill="#899582" font-family="Georgia,serif" font-size="9" letter-spacing="2">WITH LOVE</text></svg>

@@ -1,6 +1,6 @@
 <!--part:header-->
 <header class="site-header">
-  <button class="wordmark" type="button" data-scroll-to="home" aria-label="{{names}} home">{{ia}}<!--if ib--><span>/</span>{{ib}}<!--/if--></button>
+  <button class="wordmark" type="button" data-scroll-to="home" aria-label="{{ia}}<!--if ib--> &amp; {{ib}}<!--/if-->, {{names}}: back to the top">{{ia}}<!--if ib--><span>/</span>{{ib}}<!--/if--></button>
   <nav class="desktop-nav" data-nav aria-label="Main navigation">
     <!--if story--><button type="button" data-scroll-to="story">{{upper:copy:nav_story}}</button><!--/if-->
     <!--if welcome--><button type="button" data-scroll-to="details">{{upper:copy:nav_details}}</button><!--/if-->
@@ -61,7 +61,7 @@
 <!--if show_venue--><section class="location section-pad" data-tpl-section="location" data-section="welcome">
   <div class="section-heading" data-reveal="fade"><p class="eyebrow">{{upper:edit:copy:location_eyebrow}}</p></div>
   <div class="location-layout">
-    <div data-reveal><h2>{{em:edit:copy:location_title}}</h2><p>{{edit:venue}}<!--if place--><br>{{edit:place}}<!--/if--></p><!--if map_url--><a class="dark-button" href="{{map_url}}" target="_blank" rel="noopener">{{upper:copy:directions}} {{icon:arrow-up-right}}</a><!--/if--></div>
+    <div data-reveal><h2>{{em:edit:copy:location_title}}</h2><p>{{edit:venue}}<!--if place--><br>{{edit:place}}<!--/if--></p><!--if map_url--><a class="dark-button" href="{{map_url}}" aria-label="{{copy:directions}}<!--if venue-->: {{venue}}<!--/if-->" target="_blank" rel="noopener">{{upper:copy:directions}} {{icon:arrow-up-right}}</a><!--/if--></div>
     <div class="place-panel" aria-hidden="true" data-reveal="curtain" style="--rd:.15s"><span>{{venue}}</span><!--if place--><small>{{upper:place}}</small><!--/if--></div>
   </div>
 </section><!--/if-->
@@ -98,7 +98,7 @@
 
 <!--part:footer-->
 <footer class="footer">
-  <button class="footer-mark" type="button" data-scroll-to="home" aria-label="Back to the top">{{ia}}<!--if ib--><span>/</span>{{ib}}<!--/if--></button>
+  <button class="footer-mark" type="button" data-scroll-to="home" aria-label="{{ia}}<!--if ib--> &amp; {{ib}}<!--/if-->: back to the top">{{ia}}<!--if ib--><span>/</span>{{ib}}<!--/if--></button>
   <p>{{upper:edit:copy:footer_line}}</p>
   <span>{{upper:footer_names}}<!--if date--> · {{date_dots}}<!--/if--></span>
 </footer>

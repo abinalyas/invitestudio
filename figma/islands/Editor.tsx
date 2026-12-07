@@ -515,6 +515,8 @@ export function EditorPage() {
   const editPillShown = mobileTab === "preview" && picked;
   return (
     <main className="editor-page" style={editPillShown ? ({ "--hint-bottom": "160px" } as CSSProperties) : undefined}>
+      {/* The page's heading for screen readers (the visible title is the small name beside the logo). */}
+      <h1 className="visually-hidden">Editing {snap.title || "your wedding invitation"}</h1>
       <header className="editor-header">
         <div className="editor-brand">
           <Logo />

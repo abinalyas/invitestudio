@@ -680,13 +680,29 @@
     window.setTimeout(find, 0);
   }
 
+  // What a screen reader calls each editable line, so "Welcome message" and "Venue" can be told apart (the text itself is read as
+  // the box's value). Wording lines from a design ("copy:story_title") are named from their key: "Story title".
+  const FIELD_NAMES = {
+    title: 'Couple names', 'names:first': 'First name', 'names:second': 'Second name', message: 'Welcome message',
+    hosts: 'Hosts line', date: 'Wedding date', location: 'Venue and place', 'location:venue': 'Venue', 'location:place': 'Place',
+    'event:title': 'Event name', 'event:venue': 'Event venue', story: 'Your story', storyCopy: 'Story text',
+    'copy:faq_q': 'Question', 'copy:faq_a': 'Answer'
+  };
+  function fieldName(field) {
+    if (FIELD_NAMES[field]) return FIELD_NAMES[field];
+    const key = String(field || '').replace(/^copy:/, '').replace(/_(eyebrow|kicker)$/, '_label').replace(/_/g, ' ').trim();
+    return key ? key.charAt(0).toUpperCase() + key.slice(1) : 'Text';
+  }
+
   function enableTextEditing(container) {
     // Editable text is a text box that is read-only until it is activated (a button would announce it as an action).
     container.querySelectorAll('[data-edit]').forEach(el => {
       el.tabIndex = 0;
       el.setAttribute('role', 'textbox');
       el.setAttribute('aria-readonly', 'true');
-      el.title = 'Click to edit';
+      // "In the invitation: …" so it is never mistaken for the Details form's box of the same name.
+      el.setAttribute('aria-label', `In the invitation: ${fieldName(el.dataset.edit).toLowerCase()}`);
+      el.title = el.dataset.edit === 'date' ? 'Click to change the date' : 'Click to edit';
     });
     // The design's "Your photo" placeholders become buttons that add photos.
     container.querySelectorAll('[data-photo-add]').forEach(el => {

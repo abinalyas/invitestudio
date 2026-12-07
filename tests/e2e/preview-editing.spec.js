@@ -97,6 +97,17 @@ for (const id of ['minimalist', 'fairy-tale']) {
   });
 }
 
+test('a screen reader hears what each editable line is, not only "Click to edit"', async ({ page }) => {
+  await openEditor(page, 'golden-butterfly');
+  const names = await page.locator('[data-edit]').evaluateAll(els => els.map(el => el.getAttribute('aria-label')));
+  expect(names.length).toBeGreaterThan(3);
+  expect(names.every(Boolean)).toBe(true);
+  expect(names).toContain('In the invitation: welcome message');
+  expect(names).toContain('In the invitation: first name');
+  expect(new Set(names.filter(n => /first name|second name|wedding date/.test(n))).size).toBeGreaterThanOrEqual(2);
+  await expect(page.getByRole('heading', { level: 1, name: /^Editing / })).toHaveCount(1);
+});
+
 test('typing lands in a tapped line even where the browser drops ranges added inside a shadow root (as Safari does)', async ({ page }) => {
   await page.addInitScript(() => {
     const add = Selection.prototype.addRange;

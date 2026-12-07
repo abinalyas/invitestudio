@@ -34,7 +34,7 @@
             <div><dt>{{upper:copy:meta_date}}</dt><dd>{{edit:date_long}}</dd></div>
             <!--if has_venue--><div><dt>{{upper:copy:meta_place}}</dt><dd>{{edit:venue}}<!--if place--><span class="meta-place">{{edit:place}}</span><!--/if--></dd></div><!--/if-->
           </dl>
-          <!--if map_url--><a class="page-link" href="{{map_url}}" target="_blank" rel="noopener noreferrer">{{upper:copy:directions}} {{icon:arrow-up-right}}</a><!--/if-->
+          <!--if map_url--><a class="page-link" href="{{map_url}}" aria-label="{{copy:directions}}<!--if venue-->: {{venue}}<!--/if-->" target="_blank" rel="noopener noreferrer">{{upper:copy:directions}} {{icon:arrow-up-right}}</a><!--/if-->
           <span class="page-no" aria-hidden="true"></span>
         </div>
         <div class="face back verso"><span class="verso-mark" aria-hidden="true">{{icon:sparkle-line}}</span></div>
@@ -202,7 +202,7 @@
           <!--if date_text--><p class="ev-date">{{date_text}}</p><!--/if-->
           <!--if time_text--><p class="ev-time">{{icon:clock}} {{time_text}}</p><!--else--><p class="ev-time ev-pending">{{copy:time_unknown}}</p><!--/if-->
           <!--if venue--><p class="ev-venue">{{icon:pin}} <span>{{edit:event_venue}}</span></p><!--/if-->
-          <!--if map--><a class="page-link" href="{{map}}" target="_blank" rel="noopener noreferrer">{{upper:copy:directions}} {{icon:arrow-up-right}}</a><!--/if-->
+          <!--if map--><a class="page-link" href="{{map}}" aria-label="{{copy:directions}}<!--if event_title-->: {{event_title}}<!--/if-->" target="_blank" rel="noopener noreferrer">{{upper:copy:directions}} {{icon:arrow-up-right}}</a><!--/if-->
           {{details}}{{calendar}}
           <span class="page-no" aria-hidden="true"></span>
         </article>

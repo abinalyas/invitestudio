@@ -138,10 +138,10 @@ section,.site-footer{position:relative;z-index:1}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{transition:none!important;animation:none!important}}
 
 /* Press a key to begin: browsers only allow sound after a tap, so the letter waits for one. The widget shows the button. */
-.begin{white-space:nowrap;position:absolute;left:50%;bottom:calc(var(--mvis) + 46px);translate:-50% 0;z-index:6;display:flex;flex-direction:column;align-items:center;gap:14px;padding:12px 18px;background:none;border:0;color:var(--ink);font:400 .86rem/1.4 var(--type);letter-spacing:.04em;cursor:pointer;transition:opacity .5s,translate .5s}
+.begin{white-space:nowrap;position:absolute;left:50%;top:calc(var(--fh) - var(--mvis) - 30px);translate:-50% -100%;z-index:6;display:flex;flex-direction:column;align-items:center;gap:14px;padding:12px 18px;background:none;border:0;color:var(--ink);font:400 .86rem/1.4 var(--type);letter-spacing:.04em;cursor:pointer;transition:opacity .5s,translate .5s}
 .begin[hidden]{display:none}
 .begin .key{display:grid;place-items:center;width:58px;height:58px;border-radius:50%;background:radial-gradient(circle at 50% 38%,#fffdf6,#e9e1cf 70%);border:3px solid #2b2622;box-shadow:0 5px 0 #2b2622,0 9px 14px rgba(0,0,0,.28);font:700 1.3rem/1 var(--type);color:#2b2622;animation:ll-press 1.6s ease-in-out infinite}
 .begin:hover .key,.begin:focus-visible .key{animation-play-state:paused;translate:0 3px;box-shadow:0 2px 0 #2b2622,0 5px 9px rgba(0,0,0,.25)}
-.begin[data-gone]{opacity:0;translate:-50% 12px;pointer-events:none}
+.begin[data-gone]{opacity:0;translate:-50% calc(12px - 100%);pointer-events:none}
 @keyframes ll-press{0%,70%,100%{translate:0 0;box-shadow:0 5px 0 #2b2622,0 9px 14px rgba(0,0,0,.28)}80%{translate:0 4px;box-shadow:0 1px 0 #2b2622,0 4px 8px rgba(0,0,0,.25)}}
 @media (prefers-reduced-motion:reduce){.begin .key{animation:none}}

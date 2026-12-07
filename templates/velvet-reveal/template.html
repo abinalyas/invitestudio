@@ -12,7 +12,7 @@
 
 <!--part:header-->
 <header class="site-header">
-  <button class="brand" type="button" data-scroll-to="home" aria-label="{{names}} home">{{ia}}<!--if ib--><span>&amp;</span>{{ib}}<!--/if--></button>
+  <button class="brand" type="button" data-scroll-to="home" aria-label="{{ia}}<!--if ib--> &amp; {{ib}}<!--/if-->, {{names}}: back to the top">{{ia}}<!--if ib--><span>&amp;</span>{{ib}}<!--/if--></button>
   <button class="menu-toggle" type="button" data-menu-toggle aria-label="Open navigation" aria-expanded="false">
     <svg class="icon-open" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
     <svg class="icon-close" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
@@ -102,7 +102,7 @@
         <p class="time"><!--if time_text-->{{time_text}}<!--else-->{{copy:time_unknown}}<!--/if--></p>
         <!--if date_text--><p class="when">{{date_text}}</p><!--/if-->
         <!--if venue--><p class="venue">{{edit:event_venue}}</p><!--/if-->
-        <!--if map--><a class="link" href="{{map}}" target="_blank" rel="noopener noreferrer">{{upper:copy:directions}}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8.5 7H17v8.5"/></svg></a><!--/if-->
+        <!--if map--><a class="link" href="{{map}}" aria-label="{{copy:directions}}<!--if event_title-->: {{event_title}}<!--/if-->" target="_blank" rel="noopener noreferrer">{{upper:copy:directions}}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8.5 7H17v8.5"/></svg></a><!--/if-->
       {{details}}{{calendar}}
       </article><!--/each-->
     </div><!--if editable--><div data-add-wrap><button type="button" data-add-event aria-expanded="false">+ Add an event</button></div><!--/if-->
