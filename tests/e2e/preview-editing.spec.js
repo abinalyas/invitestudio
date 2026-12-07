@@ -97,6 +97,25 @@ for (const id of ['minimalist', 'fairy-tale']) {
   });
 }
 
+test('typing lands in a tapped line even where the browser drops ranges added inside a shadow root (as Safari does)', async ({ page }) => {
+  await page.addInitScript(() => {
+    const add = Selection.prototype.addRange;
+    Selection.prototype.addRange = function (range) {
+      if (range.startContainer.getRootNode() instanceof ShadowRoot) { this.removeAllRanges(); return; }
+      return add.call(this, range);
+    };
+  });
+  await openEditor(page, 'golden-butterfly');
+  const message = page.locator('[data-edit="message"]').first();
+  await message.click();
+  // Safari types nowhere without a cursor, so the cursor must be inside the line.
+  expect(await message.evaluate(el => { const s = getSelection(); return s.rangeCount === 1 && el.contains(s.anchorNode); })).toBe(true);
+  await page.keyboard.press('End');
+  await page.keyboard.type(' in Lisbon');
+  await page.keyboard.press('Enter');
+  await expect.poll(async () => (await snapshot(page)).message).toContain('in Lisbon');
+});
+
 test('the design\'s example events are shown with their wording but cannot be edited', async ({ page }) => {
   await openEditor(page, 'minimalist');
   await expect(page.locator('[data-add-event]')).toHaveCount(1);

@@ -147,6 +147,7 @@ export function TemplatesPage() {
           <label className="gallery-sort">
             <span>Sort by</span>
             <select
+              aria-label="Sort designs by"
               value={sort}
               onChange={(event) => setSort(event.target.value)}
             >

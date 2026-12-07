@@ -826,14 +826,22 @@
     el.removeAttribute('aria-readonly');
     el.spellcheck = false;
     el.focus();
-    const range = document.createRange();
-    range.selectNodeContents(el);
     // With a mouse the whole text is selected, so typing replaces it. On a touch screen the cursor goes to the end instead: there the
     // selection hides behind the phone's copy/paste menu, and the first key pressed would wipe the names without warning.
-    try { if (window.matchMedia('(pointer: coarse)').matches) range.collapse(false); } catch (e) { /* select all, as before */ }
+    let toEnd = false;
+    try { toEnd = window.matchMedia('(pointer: coarse)').matches; } catch (e) { /* select all, as before */ }
+    // setBaseAndExtent, not addRange: Safari drops a range added inside a shadow root, which left the line editable but deaf to typing.
     const selection = window.getSelection();
-    selection.removeAllRanges();
-    selection.addRange(range);
+    const end = el.childNodes.length;
+    try {
+      selection.setBaseAndExtent(el, toEnd ? end : 0, el, end);
+    } catch (e) {
+      const range = document.createRange();
+      range.selectNodeContents(el);
+      if (toEnd) range.collapse(false);
+      selection.removeAllRanges();
+      selection.addRange(range);
+    }
 
     const onKeydown = event => {
       if (event.key === 'Enter' && (!multiline || event.ctrlKey || event.metaKey)) {
