@@ -1390,26 +1390,65 @@
     if (/Android/i.test(ua)) return "android";
     return "";
   }
-  function calendarOpen(link, e) {
-    var device = calendarDevice(), apple = link.getAttribute("data-cal-apple"), google = link.getAttribute("data-cal-google");
-    if (device === "apple" && apple) {
-      // The site serves the event as a calendar entry; opening it shows "Add to Calendar" over the invitation.
-      e.preventDefault(); window.location.href = apple; return;
-    }
-    if (device === "android" && google) {
-      e.preventDefault();
-      // A new tab keeps the invitation open behind it ("noopener" is not passed: with it, open() always answers null).
-      var opened = null;
-      try { opened = window.open(google, "_blank"); } catch (err) { opened = null; }
-      if (opened) { try { opened.opener = null; } catch (err) { /* already cut */ } }
-      else window.location.href = google;
-    }
+  // A tap asks which calendar, and the one that fits the device comes first: Apple's "Add to Calendar" prompt (an iPhone, iPad
+  // or Mac), Google Calendar or Outlook opened with the event filled in, or the event file for any other calendar app.
+  var openCalMenu = null;
+  function closeCalMenu(focusLink) {
+    if (!openCalMenu) return;
+    var menu = openCalMenu; openCalMenu = null;
+    menu.link.setAttribute("aria-expanded", "false");
+    if (menu.el.parentNode) menu.el.parentNode.removeChild(menu.el);
+    if (focusLink) { try { menu.link.focus(); } catch (err) { /* gone */ } }
   }
+  function calendarMenu(link, e) {
+    e.preventDefault();
+    if (openCalMenu && openCalMenu.link === link) { closeCalMenu(true); return; }
+    closeCalMenu(false);
+    var device = calendarDevice(), ics = link.getAttribute("href"), file = link.getAttribute("download") || "event.ics";
+    var apple = link.getAttribute("data-cal-apple"), google = link.getAttribute("data-cal-google"), outlook = link.getAttribute("data-cal-outlook");
+    var mac = /Macintosh/.test((window.navigator || {}).userAgent || "");
+    var options = {
+      apple: { label: "Apple Calendar", href: apple || ics, download: apple ? "" : file },
+      google: google ? { label: "Google Calendar", href: google, external: true } : null,
+      outlook: outlook ? { label: "Outlook", href: outlook, external: true } : null,
+      other: { label: "Other calendar (.ics file)", href: ics, download: file }
+    };
+    var order = device === "apple" || mac ? ["apple", "google", "outlook", "other"]
+      : device === "android" ? ["google", "outlook", "other"]
+      : ["google", "outlook", "apple", "other"];
+    var doc = link.ownerDocument, menu = doc.createElement("div");
+    menu.setAttribute("data-cal-menu", "");
+    menu.setAttribute("role", "group");
+    menu.setAttribute("aria-label", (link.getAttribute("aria-label") || "Add to calendar") + ": choose a calendar");
+    order.forEach(function (key) {
+      var o = options[key];
+      if (!o) return;
+      var a = doc.createElement("a");
+      a.href = o.href;
+      a.textContent = o.label;
+      a.setAttribute("data-cal-option", key);
+      if (o.download) a.setAttribute("download", o.download);
+      if (o.external) { a.target = "_blank"; a.rel = "noopener noreferrer"; }
+      menu.appendChild(a);
+    });
+    var holder = link.parentNode, align = (window.getComputedStyle(holder).textAlign || "").toLowerCase();
+    if (align === "center") menu.setAttribute("data-align", "center");
+    else if (align === "right" || align === "end") menu.setAttribute("data-align", "end");
+    holder.appendChild(menu);
+    link.setAttribute("aria-expanded", "true");
+    openCalMenu = { link: link, el: menu };
+    var first = menu.querySelector("a");
+    if (first) { try { first.focus({ preventScroll: true }); } catch (err) { first.focus(); } }
+  }
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && openCalMenu) closeCalMenu(true); });
 
   document.addEventListener("click", function (e) {
     var path = e.composedPath ? e.composedPath() : [e.target];
+    var calOption = closest(path, function (n) { return n.hasAttribute("data-cal-option"); });
+    if (calOption) { window.setTimeout(function () { closeCalMenu(false); }, 0); return; }
     var calLink = closest(path, function (n) { return n.tagName === "A" && n.parentNode && n.parentNode.nodeType === 1 && n.parentNode.hasAttribute("data-cal"); });
-    if (calLink) { calendarOpen(calLink, e); return; }
+    if (calLink) { calendarMenu(calLink, e); return; }
+    if (openCalMenu && !closest(path, function (n) { return n.hasAttribute("data-cal-menu"); })) closeCalMenu(false);
     var toggle = closest(path, function (n) { return n.hasAttribute("data-menu-toggle"); });
     if (toggle) {
       var nav = toggle.parentNode.querySelector("[data-nav]");

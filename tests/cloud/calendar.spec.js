@@ -35,10 +35,10 @@ test('a published invitation offers one Add to calendar button for each dated ev
   await page.goto(`/s/${slug}`);
   const invitation = page.locator('[data-public-invitation]');
   await expect(invitation).toContainText('Wedding ceremony', { timeout: 15000 });
-  // Two of the three events have a date. One plain button each: no menu, no choice of calendars.
+  // Two of the three events have a date: one button each. The choice of calendars only opens on a tap.
   const buttons = invitation.getByRole('link', { name: /^Add to calendar/ });
   await expect(buttons).toHaveCount(2);
-  await expect(invitation.getByText(/Google Calendar|Apple, Outlook/)).toHaveCount(0);
+  await expect(invitation.locator('[data-cal-menu]')).toHaveCount(0);
 
   const first = invitation.getByRole('link', { name: 'Add to calendar: Wedding ceremony' });
   await first.scrollIntoViewIfNeeded();
@@ -47,8 +47,9 @@ test('a published invitation offers one Add to calendar button for each dated ev
   await expect(invitation.getByRole('link', { name: 'Add to calendar: Reception' })).toBeVisible();
   await expect(invitation.getByRole('link', { name: /Welcome dinner/ }).filter({ hasText: 'Add to calendar' })).toHaveCount(0);
 
-  // One tap downloads the file (the page's security rules allow it), and it holds the event.
-  const [download] = await Promise.all([page.waitForEvent('download'), first.click()]);
+  // A tap asks which calendar; "Other calendar" downloads the file (the page's security rules allow it), and it holds the event.
+  await first.click();
+  const [download] = await Promise.all([page.waitForEvent('download'), invitation.getByRole('link', { name: 'Other calendar (.ics file)' }).click()]);
   expect(download.suggestedFilename()).toBe('wedding-ceremony.ics');
   const ics = fs.readFileSync(await download.path(), 'utf8');
   expect(ics).toContain('BEGIN:VEVENT');
@@ -63,7 +64,8 @@ test('a published invitation offers one Add to calendar button for each dated ev
   expect(new URL(page.url()).pathname).toBe(`/s/${slug}`);
 
   // The second event downloads its own file.
-  const [second] = await Promise.all([page.waitForEvent('download'), invitation.getByRole('link', { name: 'Add to calendar: Reception' }).click()]);
+  await invitation.getByRole('link', { name: 'Add to calendar: Reception' }).click();
+  const [second] = await Promise.all([page.waitForEvent('download'), invitation.getByRole('link', { name: 'Other calendar (.ics file)' }).click()]);
   expect(second.suggestedFilename()).toBe('reception.ics');
   expect(fs.readFileSync(await second.path(), 'utf8')).toContain('DTSTART:20270120T190000');
 });
@@ -84,8 +86,8 @@ test('on a phone the button fits the screen with a big enough touch target', asy
 });
 
 // Phones: a downloaded file is not enough there (the Google Calendar app on Android cannot open one, and an iPhone only offers
-// "Add to Calendar" for a calendar entry a website serves). The same button sends each phone to what it can add.
-test('on an Android phone the button opens Google Calendar with the event, in a new tab, and the invitation stays open', async ({ browser, request }) => {
+// "Add to Calendar" for a calendar entry a website serves). The choice lists first what fits the phone.
+test('on an Android phone, Google Calendar opens with the event in a new tab, and the invitation stays open', async ({ browser, request }) => {
   const slug = `cal-${randomUUID().slice(0, 8)}`;
   const title = `Android ${slug}`;
   await createPublished(request, { title, slug });
@@ -100,7 +102,10 @@ test('on an Android phone the button opens Google Calendar with the event, in a 
   await button.scrollIntoViewIfNeeded();
   let downloaded = false;
   page.on('download', () => { downloaded = true; });
-  const [tab] = await Promise.all([context.waitForEvent('page'), button.tap()]);
+  await button.tap();
+  const google = page.locator('[data-cal-menu] a').first();
+  await expect(google).toHaveText('Google Calendar');
+  const [tab] = await Promise.all([context.waitForEvent('page'), google.tap()]);
   const url = new URL(tab.url());
   expect(url.origin + url.pathname).toBe('https://calendar.google.com/calendar/render');
   expect(url.searchParams.get('action')).toBe('TEMPLATE');
@@ -113,7 +118,7 @@ test('on an Android phone the button opens Google Calendar with the event, in a 
   await context.close();
 });
 
-test('on an iPhone the button opens the event as a calendar entry the site serves, which the phone offers to add', async ({ browser, request }) => {
+test('on an iPhone, Apple Calendar opens the event as a calendar entry the site serves, which the phone offers to add', async ({ browser, request }) => {
   const slug = `cal-${randomUUID().slice(0, 8)}`;
   const title = `iPhone ${slug}`;
   await createPublished(request, { title, slug });
@@ -127,7 +132,11 @@ test('on an iPhone the button opens the event as a calendar entry the site serve
   expect(address).toMatch(new RegExp(`^/api/public-weddings/${slug}/calendar/[0-9a-f-]{36}\\.ics$`));
   await button.scrollIntoViewIfNeeded();
   // Chromium cannot show the iPhone's sheet, so it saves what the site serves; on an iPhone the same answer opens "Add to Calendar".
-  const [response] = await Promise.all([page.waitForResponse(r => r.url().endsWith(address)), button.tap().catch(() => {})]);
+  await button.tap();
+  const apple = page.locator('[data-cal-menu] a').first();
+  await expect(apple).toHaveText('Apple Calendar');
+  await expect(apple).toHaveAttribute('href', address);
+  const [response] = await Promise.all([page.waitForResponse(r => r.url().endsWith(address)), apple.tap().catch(() => {})]);
   expect(response.status()).toBe(200);
   expect(response.headers()['content-type']).toBe('text/calendar; charset=utf-8');
   expect(response.headers()['content-disposition']).toBe('inline; filename="reception.ics"');
