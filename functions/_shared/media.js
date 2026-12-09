@@ -17,7 +17,10 @@ export const MEDIA_LIMITS = Object.freeze({
 });
 
 const UUID = '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}';
-export const MEDIA_KEY = new RegExp(`^w/${UUID}/${UUID}-(?:full|thumb)\\.(?:webp|jpg)$`);
+// The picture drawn for a link preview (the couple's names and date on their design) is one fixed key per wedding.
+export const MEDIA_KEY = new RegExp(`^w/${UUID}/(?:${UUID}-(?:full|thumb)\\.(?:webp|jpg)|share-preview\\.jpg)$`);
+export const sharePreviewKey = weddingId => `w/${weddingId}/share-preview.jpg`;
+export const SHARE_PREVIEW_LIMITS = Object.freeze({ bytes: 400 * 1024, width: 1200, height: 630 });
 
 const ascii = (bytes, start, length) => String.fromCharCode(...bytes.subarray(start, start + length));
 

@@ -1,7 +1,7 @@
 import { db, requireSupabase, rpc } from '../_shared/api.js';
 import { SECURITY_HEADERS } from '../_shared/security.js';
 import { applyLive, applyLivePhotos, selectPublished } from '../_shared/live.js';
-import { safePhotoViews } from '../_shared/media.js';
+import { mediaUrl, safePhotoViews, sharePreviewKey, SHARE_PREVIEW_LIMITS } from '../_shared/media.js';
 
 // Public invitation entry point: /s/<slug>. Serves the application shell with
 // per-invitation metadata, so link previews (WhatsApp, Facebook, iMessage) work
@@ -39,13 +39,21 @@ async function publishedSummary(env, slug) {
   let photos = [];
   try { photos = applyLivePhotos(await safePhotoViews(env, row.id), row); } catch { photos = []; }
   const cover = photos.find(photo => photo.slot === 'hero') || photos[0];
-  return { ...summary, preview_photo: cover ? { url: cover.full, width: cover.width, height: cover.height } : null };
+  // The picture the couple's browser drew when they went live (names and date on their design), if there is one. The
+  // time it was stored goes on the address so a new picture is never shown from an older cache.
+  let drawn = null;
+  try {
+    const head = env.MEDIA && typeof env.MEDIA.head === 'function' ? await env.MEDIA.head(sharePreviewKey(row.id)) : null;
+    if (head) drawn = { url: `${mediaUrl(env, sharePreviewKey(row.id))}?v=${new Date(head.uploaded).getTime() || 1}`, width: SHARE_PREVIEW_LIMITS.width, height: SHARE_PREVIEW_LIMITS.height };
+  } catch { drawn = null; }
+  return { ...summary, preview_drawn: drawn, preview_photo: cover ? { url: cover.full, width: cover.width, height: cover.height } : null };
 }
 
 // The link-preview picture: the couple's cover photo, else the artwork of their chosen design (text-free, so it never
 // shows another couple's names). Nothing when neither exists: never the InviteStudio logo.
 function previewImage(summary, origin) {
   if (!summary) return null;
+  if (summary.preview_drawn?.url) return { ...summary.preview_drawn, url: new URL(summary.preview_drawn.url, origin).href };
   if (summary.preview_photo?.url) return { ...summary.preview_photo, url: new URL(summary.preview_photo.url, origin).href };
   const id = String(summary.template_id || '');
   return /^[a-z0-9-]{1,60}$/.test(id) && KNOWN_ART.has(id) ? { url: `${origin}/assets/share-cards/${id}.webp`, width: 1086, height: 1448 } : null;

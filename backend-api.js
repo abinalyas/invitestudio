@@ -172,6 +172,14 @@
       }
       return body;
     },
+    // The picture link previews show (names and date on the design), drawn in the browser. A JPEG blob, replaced each time.
+    async uploadSharePreview(id, editToken, blob) {
+      const response = await fetch(`${base}/weddings/${encodeURIComponent(id)}/share-preview`, {
+        method: 'PUT', headers: { Authorization: `Bearer ${editToken}`, 'Content-Type': 'image/jpeg' }, body: blob
+      });
+      if (!response.ok) { const error = new Error('Could not save the preview picture.'); error.status = response.status; throw error; }
+      return true;
+    },
     reorderMedia(id, editToken, order) {
       return request(`/weddings/${encodeURIComponent(id)}/media`, { method: 'PATCH', headers: { Authorization: `Bearer ${editToken}` }, body: JSON.stringify({ order }) });
     },

@@ -648,6 +648,34 @@
     });
   }
 
+  // The link-preview picture: the design's card (names, date and place on its artwork) centred on a soft blurred copy of
+  // itself, landscape 1200 x 630 as WhatsApp, iMessage and Facebook show it. Resolves null for a project that has no card.
+  function previewBlob(project) {
+    var list = events(project), names = text(project && project.title);
+    if (!project || !CARDS[project.templateId] || !names) return Promise.resolve(null);
+    var event = list[0] || { id: 'main', title: '', date: '', time: '', venue: '', directionsUrl: '' };
+    return draw({ art: cardArt(project.templateId) + V, templateId: project.templateId, names: names, event: event }).then(function (blob) {
+      var url = URL.createObjectURL(blob);
+      return loadImage(url).then(function (img) {
+        URL.revokeObjectURL(url);
+        var W = 1200, H = 630, canvas = document.createElement('canvas');
+        canvas.width = W; canvas.height = H;
+        var ctx = canvas.getContext('2d');
+        var cover = Math.max(W / img.width, H / img.height);
+        ctx.filter = 'blur(28px)'; ctx.drawImage(img, (W - img.width * cover) / 2, (H - img.height * cover) / 2, img.width * cover, img.height * cover); ctx.filter = 'none';
+        ctx.fillStyle = 'rgba(0,0,0,.28)'; ctx.fillRect(0, 0, W, H);
+        var w = img.width * (H / img.height);
+        ctx.shadowColor = 'rgba(0,0,0,.45)'; ctx.shadowBlur = 30;
+        ctx.drawImage(img, (W - w) / 2, 0, w, H);
+        return new Promise(function (resolve) {
+          canvas.toBlob(function (jpeg) {
+            if (jpeg && jpeg.size > 380 * 1024) canvas.toBlob(resolve, 'image/jpeg', 0.7); else resolve(jpeg);
+          }, 'image/jpeg', 0.86);
+        });
+      });
+    });
+  }
+
   /* ---- the dialog ---- */
   function esc(value) { return String(value == null ? '' : value).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
 
@@ -725,6 +753,6 @@
     }
   }
 
-  api.draw = draw; api.open = open;
+  api.draw = draw; api.open = open; api.previewBlob = previewBlob;
   root.InviteShareCard = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
