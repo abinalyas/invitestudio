@@ -1,12 +1,15 @@
 import { db, requireSupabase, rpc } from '../_shared/api.js';
 import { SECURITY_HEADERS } from '../_shared/security.js';
-import { applyLive, selectPublished } from '../_shared/live.js';
+import { applyLive, applyLivePhotos, selectPublished } from '../_shared/live.js';
+import { safePhotoViews } from '../_shared/media.js';
 
 // Public invitation entry point: /s/<slug>. Serves the application shell with
 // per-invitation metadata, so link previews (WhatsApp, Facebook, iMessage) work
 // without running JavaScript. Only published, public rows are described; anything
 // else gets a 404 and the shell, which shows a "not available" message. Every response is noindex: guests' names, dates
 // and venues stay out of search results. Link previews still work, because they do not depend on indexing.
+// Designs that have artwork in assets/share-cards/<id>.webp.
+const KNOWN_ART = new Set(['bloom-reveal', 'boarding-pass', 'bookshelf', 'cherry-blossom', 'cinematic', 'fairy-tale', 'golden-butterfly', 'lantern-night', 'love-letter', 'minimalist', 'music-box', 'snow-globe', 'the-ring', 'under-the-same-moon', 'velvet-reveal', 'written-in-stars']);
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 function escapeHtml(value) {
@@ -29,8 +32,23 @@ async function publishedSummary(env, slug) {
     return null;
   }
   // The live copy (functions/_shared/live.js): the link preview shows what guests see, not unpublished edits.
-  const row = await selectPublished(env, 'title,event_date,location,template_id', slug);
-  return row ? applyLive(row) : null;
+  const row = await selectPublished(env, 'id,title,event_date,location,template_id', slug);
+  if (!row) return null;
+  const summary = applyLive(row);
+  // The picture guests see when the link is shared: the couple's own cover photo (else their first photo, as live).
+  let photos = [];
+  try { photos = applyLivePhotos(await safePhotoViews(env, row.id), row); } catch { photos = []; }
+  const cover = photos.find(photo => photo.slot === 'hero') || photos[0];
+  return { ...summary, preview_photo: cover ? { url: cover.full, width: cover.width, height: cover.height } : null };
+}
+
+// The link-preview picture: the couple's cover photo, else the artwork of their chosen design (text-free, so it never
+// shows another couple's names). Nothing when neither exists: never the InviteStudio logo.
+function previewImage(summary, origin) {
+  if (!summary) return null;
+  if (summary.preview_photo?.url) return { ...summary.preview_photo, url: new URL(summary.preview_photo.url, origin).href };
+  const id = String(summary.template_id || '');
+  return /^[a-z0-9-]{1,60}$/.test(id) && KNOWN_ART.has(id) ? { url: `${origin}/assets/share-cards/${id}.webp`, width: 1086, height: 1448 } : null;
 }
 
 export async function onRequest(context) {
@@ -81,6 +99,7 @@ export async function onRequest(context) {
     ? [formatDate(summary.event_date), summary.location].filter(Boolean).join(' · ') || 'You are invited.'
     : 'This invitation is not available.';
   const canonical = `${url.origin}/s/${slug}`;
+  const image = previewImage(summary, url.origin);
   const metaTags = [
     '<meta name="robots" content="noindex,nofollow"/>',
     `<meta name="description" content="${escapeHtml(description)}"/>`,
@@ -89,7 +108,10 @@ export async function onRequest(context) {
     `<meta property="og:title" content="${escapeHtml(title)}"/>`,
     `<meta property="og:description" content="${escapeHtml(description)}"/>`,
     `<meta property="og:url" content="${escapeHtml(canonical)}"/>`,
-    '<meta name="twitter:card" content="summary"/>',
+    image ? `<meta property="og:image" content="${escapeHtml(image.url)}"/>` : '',
+    image && image.width && image.height ? `<meta property="og:image:width" content="${image.width}"/><meta property="og:image:height" content="${image.height}"/>` : '',
+    image ? `<meta name="twitter:image" content="${escapeHtml(image.url)}"/>` : '',
+    `<meta name="twitter:card" content="${image ? 'summary_large_image' : 'summary'}"/>`,
     `<link rel="canonical" href="${escapeHtml(canonical)}"/>`,
     // The page starts fetching this design right away, alongside the invitation's data (template-loader.js, index.html).
     summary && /^[a-z0-9-]{1,60}$/.test(String(summary.template_id || '')) ? `<meta name="invitestudio-template" content="${escapeHtml(summary.template_id)}"/>` : ''

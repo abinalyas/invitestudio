@@ -77,3 +77,11 @@ test('reserved words cannot be claimed as public addresses', async ({ request })
   expect(response.status()).toBe(422);
   expect((await response.json()).error.fields.slug).toBeTruthy();
 });
+
+test('a shared link previews the couple\'s own design, not the InviteStudio logo', async ({ request }) => {
+  const slug = `og-${randomUUID().slice(0, 8)}`;
+  await createPublished(request, { title: 'Mira & Arun', slug, templateId: 'the-ring' });
+  const html = await (await request.get(`/s/${slug}`)).text();
+  expect(html).toContain(`property="og:image" content="${new URL((await request.get(`/s/${slug}`)).url()).origin}/assets/share-cards/the-ring.webp"`);
+  expect(html).toContain('name="twitter:card" content="summary_large_image"');
+});
