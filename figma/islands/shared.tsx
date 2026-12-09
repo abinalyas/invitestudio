@@ -475,6 +475,7 @@ export const galleryTemplates: GalleryTemplate[] = [
     },
     palette: ["#0e1726", "#f4efe6", "#e0a458"],
     image: art("/assets/templates/boarding-pass-wide.jpg"),
+    fullArt: true,
     phone: art("/assets/templates/boarding-pass-phone.jpg"),
   },
   {
@@ -490,6 +491,7 @@ export const galleryTemplates: GalleryTemplate[] = [
     },
     palette: ["#c87046", "#f4eee3", "#25324a"],
     image: art("/assets/templates/bookshelf-wide.jpg"),
+    fullArt: true,
     phone: art("/assets/templates/bookshelf-phone.jpg"),
   },
   {
@@ -505,6 +507,7 @@ export const galleryTemplates: GalleryTemplate[] = [
     },
     palette: ["#0b1210", "#f3ede2", "#d6b06b"],
     image: art("/assets/templates/the-ring-wide.jpg"),
+    fullArt: true,
     phone: art("/assets/templates/the-ring-phone.jpg"),
   },
   {
@@ -520,6 +523,7 @@ export const galleryTemplates: GalleryTemplate[] = [
     },
     palette: ["#031510", "#f3ecdf", "#d9b77a"],
     image: art("/assets/templates/snow-globe-wide.jpg"),
+    fullArt: true,
     phone: art("/assets/templates/snow-globe-phone.jpg"),
   },
   {
@@ -535,6 +539,7 @@ export const galleryTemplates: GalleryTemplate[] = [
     },
     palette: ["#4a3527", "#fbf6ea", "#a32118"],
     image: art("/assets/templates/love-letter-wide.jpg"),
+    fullArt: true,
     phone: art("/assets/templates/love-letter-phone.jpg"),
   },
   {
@@ -550,6 +555,7 @@ export const galleryTemplates: GalleryTemplate[] = [
     },
     palette: ["#3a1220", "#f4e9dc", "#e2c27f"],
     image: art("/assets/templates/music-box-wide.jpg"),
+    fullArt: true,
     phone: art("/assets/templates/music-box-phone.jpg"),
   },
   {
@@ -565,6 +571,7 @@ export const galleryTemplates: GalleryTemplate[] = [
     },
     palette: ["#0a0d24", "#eef0ff", "#f5e6b8"],
     image: art("/assets/templates/written-in-stars-wide.jpg"),
+    fullArt: true,
     phone: art("/assets/templates/written-in-stars-phone.jpg"),
   },
 ]
