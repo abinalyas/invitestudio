@@ -84,3 +84,12 @@ test('every design that is offered has its own card, with its artwork on disk', 
   }
   assert.equal(card.cardArt('some-new-design'), '', 'a design without a card falls back to the generic one');
 });
+
+test('every design with a card can make a link-preview picture (browser only); the server accepts only its fixed key', async () => {
+  const { MEDIA_KEY, sharePreviewKey } = await import('../../functions/_shared/media.js');
+  const id = '3f2b8c1e-5d4a-4e6f-9a7b-1c2d3e4f5a6b';
+  assert.equal(MEDIA_KEY.test(sharePreviewKey(id)), true);
+  assert.equal(MEDIA_KEY.test(`w/${id}/share-preview.png`), false);
+  assert.equal(MEDIA_KEY.test(`w/${id}/../share-preview.jpg`), false);
+  assert.equal(typeof card.cards['the-ring'], 'object');
+});

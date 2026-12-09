@@ -1886,6 +1886,17 @@
 
   // "Update live page" from the editor: guests get the invitation as it is now. Waits (up to 15 seconds) for a save in
   // progress to land first, so the live page never misses the last change. Returns true when the live page was updated.
+  // Link previews (WhatsApp, iMessage, Facebook) show the couple's names and date on their design: the browser draws that
+  // picture (share-card.js) when the page goes live or is updated, and the server keeps it. Never blocks or fails publishing.
+  function refreshSharePreview(project) {
+    try {
+      if (!project?.cloudId || !window.InviteShareCard?.previewBlob || !window.inviteStudioApi?.uploadSharePreview) return;
+      window.InviteShareCard.previewBlob(project)
+        .then(blob => blob && window.inviteStudioApi.uploadSharePreview(project.cloudId, tokenFor(project.cloudId), blob))
+        .catch(() => {});
+    } catch { /* the preview falls back to the design's artwork */ }
+  }
+
   window.updateLivePage = async function updateLivePage() {
     const project = typeof current === 'function' ? current() : null;
     if (!project || project.publishStatus !== 'published' || !project.publicSlug || !window.inviteStudioApi?.enabled) return false;
@@ -1901,6 +1912,7 @@
       project.cloudVersion = result.wedding?.version || project.cloudVersion;
       project.livePending = false;
       project.liveUpdating = false;
+      refreshSharePreview(project);
       localSave();
       paintStatus(project);
       if (window.toast) toast('Your live page is updated. Guests now see your changes.');
@@ -1928,6 +1940,7 @@
       project.status = 'Published';
       project.cloudVersion = result.wedding?.version || project.cloudVersion;
       project.livePending = false;
+      refreshSharePreview(project);
       project.cloudStatus = 'saved';
       project.cloudSavedAt = Date.now();
       project.cloudError = '';
