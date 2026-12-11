@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { hashEditToken } from '../../functions/_shared/api.js';
-import { editLinkEmail, validEmail } from '../../functions/_shared/email.js';
+import { editLinkEmail, validEmail, EDIT_LINK_PREHEADER } from '../../functions/_shared/email.js';
 import { onRequest, EMAILS_PER_DAY } from '../../functions/api/weddings/[id]/email-link.js';
 
 const ID = '11111111-1111-4111-8111-111111111111';
@@ -106,4 +106,32 @@ test('the email escapes the couple\'s names and reads without a title', () => {
   assert.match(subject, /<b>A<\/b>/, 'the subject is plain text, sent as is');
   assert.match(editLinkEmail({ title: '', link: 'x' }).subject, /your wedding invitation/);
   assert.equal(validEmail(' x@y.co '), 'x@y.co');
+});
+
+test('the email says what the link does, that it is not for guests, and how to get help', () => {
+  const link = 'https://invitestudio.co/edit#t';
+  const { subject, text, html } = editLinkEmail({ title: 'Ananya & Rohan', link });
+  assert.equal(subject, 'Your private edit link for Ananya & Rohan');
+  assert.ok(html.includes('>Continue editing</a>'), 'the button says it edits, not views');
+  assert.ok(!/Open my invitation/.test(html), 'the old view-sounding label is gone');
+  for (const body of [text, html]) {
+    assert.match(body, /Keep this link private/i);
+    assert.match(body, /don.t forward this email/);
+    assert.match(body, /Publish or Share in the editor/, 'points guests to their own link');
+    assert.match(body, /reply to this email/, 'a lost or leaked link has a way back');
+  }
+  // The privacy note sits right after the button, before the copy-this-link fallback.
+  assert.ok(html.indexOf('Keep this link private') < html.indexOf('Button not working?'));
+  assert.ok(html.indexOf('>Continue editing</a>') < html.indexOf('Keep this link private'));
+});
+
+test('the email carries a hidden preview line and the basics mail apps need', () => {
+  const { html } = editLinkEmail({ title: 'Ananya & Rohan', link: 'https://invitestudio.co/edit#t' });
+  const pre = html.indexOf(EDIT_LINK_PREHEADER);
+  assert.ok(pre > -1 && pre < html.indexOf('InviteStudio</td>'), 'the preheader comes before any visible text');
+  assert.match(html, /<html lang="en"/);
+  assert.match(html, /<meta name="viewport"/);
+  assert.match(html, /<meta name="color-scheme" content="light">/);
+  assert.match(html, /<title>Your private edit link for Ananya &amp; Rohan<\/title>/);
+  assert.match(html, /bgcolor="#1f4d3a"/, 'the button keeps its colour where padding on links is ignored');
 });

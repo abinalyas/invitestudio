@@ -44,30 +44,65 @@ export async function sendEmail(env, { to, subject, html, text, idempotencyKey }
 const escapeHtml = value => String(value).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch]);
 
 // The private edit link, as an email the couple keeps. Plain layout, readable without images.
+// What it must get across, in this order: what the link does, that it is not the link for guests, and how to get help.
+// There is no "get a new link" button in the editor yet, so a lost or leaked link goes through a reply to this email.
+export const EDIT_LINK_PREHEADER = 'Keep this link to yourselves. It opens your invitation in the editor.';
+
 export function editLinkEmail({ title, link }) {
   const name = String(title || '').trim() || 'your wedding invitation';
-  const subject = `Your private link to edit ${name}`;
+  const subject = `Your private edit link for ${name}`;
+  const privacy = 'Anyone who has it can change your invitation, so please don\u2019t forward this email.';
+  const guests = 'To invite guests, choose Publish or Share in the editor. That gives you a separate guest link that people can open but not change.';
+  const keep = 'Keep this email: it\u2019s the easiest way back to your invitation. If you lose it, or think someone else has the link, reply to this email and we\u2019ll help.';
+  const why = 'Someone asked for this email from the InviteStudio editor. If it wasn\u2019t you, you can ignore it.';
   const text = [
-    `Here is your private link to edit ${name} on InviteStudio:`,
+    `Your private edit link for ${name}`,
+    '',
+    'Use this link to keep working on your invitation from any phone or computer. Everything you\u2019ve saved will be there:',
     '',
     link,
     '',
-    'Open it on any phone or computer to carry on where you left off.',
-    'Anyone with this link can edit your invitation, so please keep it to yourselves.',
+    `KEEP THIS LINK PRIVATE. ${privacy}`,
+    guests,
     '',
-    'You asked for this email from the InviteStudio editor. If you did not, you can ignore it.',
+    keep,
     '',
-    'InviteStudio · invitestudio.co'
+    why,
+    '',
+    'InviteStudio \u00b7 invitestudio.co'
   ].join('\n');
-  const html = `<!doctype html><html><body style="margin:0;padding:0;background:#f6f1ea;font-family:Georgia,'Times New Roman',serif;color:#2b2520">
+  const href = escapeHtml(link);
+  const sans = 'Arial,Helvetica,sans-serif';
+  const html = `<!doctype html>
+<html lang="en" xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="x-apple-disable-message-reformatting">
+<meta name="color-scheme" content="light">
+<meta name="supported-color-schemes" content="light">
+<title>${escapeHtml(subject)}</title>
+</head>
+<body style="margin:0;padding:0;background:#f6f1ea;font-family:Georgia,'Times New Roman',serif;color:#2b2520">
+<div style="display:none;max-height:0;overflow:hidden;opacity:0;mso-hide:all">${escapeHtml(EDIT_LINK_PREHEADER)}${'&#8199;&#65279;&#847; '.repeat(30)}</div>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f6f1ea;padding:32px 12px"><tr><td align="center">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;background:#fffdf9;border:1px solid #e4d9ca;border-radius:12px">
-<tr><td style="padding:32px 28px 8px;font:600 13px/1.4 Arial,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#8a6d45">InviteStudio</td></tr>
-<tr><td style="padding:0 28px;font-size:24px;line-height:1.3">Your private link to edit ${escapeHtml(name)}</td></tr>
-<tr><td style="padding:16px 28px 0;font:16px/1.6 Arial,sans-serif;color:#4a423a">Open it on any phone or computer to carry on where you left off.</td></tr>
-<tr><td style="padding:24px 28px"><a href="${escapeHtml(link)}" style="display:inline-block;background:#1f4d3a;color:#ffffff;text-decoration:none;font:600 16px/1 Arial,sans-serif;padding:16px 24px;border-radius:999px">Open my invitation</a></td></tr>
-<tr><td style="padding:0 28px;font:13px/1.6 Arial,sans-serif;color:#6b6157">If the button does not work, copy this link:<br><span style="word-break:break-all;color:#2b2520">${escapeHtml(link)}</span></td></tr>
-<tr><td style="padding:20px 28px 28px;font:13px/1.6 Arial,sans-serif;color:#6b6157">Anyone with this link can edit your invitation, so please keep it to yourselves. You asked for this email from the InviteStudio editor; if you did not, you can ignore it.</td></tr>
+<tr><td style="padding:32px 28px 8px;font:600 13px/1.4 ${sans};letter-spacing:.14em;text-transform:uppercase;color:#8a6d45">InviteStudio</td></tr>
+<tr><td style="padding:0 28px;font-size:24px;line-height:1.3;color:#2b2520">Your edit link for ${escapeHtml(name)}</td></tr>
+<tr><td style="padding:16px 28px 0;font:16px/1.6 ${sans};color:#4a423a">Use this link to keep working on your invitation from any phone or computer. Everything you\u2019ve saved will be there.</td></tr>
+<tr><td style="padding:24px 28px">
+<table role="presentation" cellpadding="0" cellspacing="0"><tr><td align="center" bgcolor="#1f4d3a" style="border-radius:999px;background:#1f4d3a">
+<a href="${href}" style="display:inline-block;padding:16px 28px;font:600 16px/1 ${sans};color:#ffffff;text-decoration:none;border-radius:999px">Continue editing</a>
+</td></tr></table>
+</td></tr>
+<tr><td style="padding:0 28px">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td style="padding:16px 18px;background:#f3ece1;border-left:4px solid #8a6d45;border-radius:8px;font:15px/1.6 ${sans};color:#2b2520">
+<strong>Keep this link private.</strong> ${escapeHtml(privacy)}<br><br>${escapeHtml(guests)}
+</td></tr></table>
+</td></tr>
+<tr><td style="padding:20px 28px 0;font:15px/1.6 ${sans};color:#4a423a">${escapeHtml(keep)}</td></tr>
+<tr><td style="padding:20px 28px 0;font:13px/1.6 ${sans};color:#6b6157">Button not working? Copy this link into your browser:<br><span style="word-break:break-all;color:#2b2520">${href}</span></td></tr>
+<tr><td style="padding:20px 28px 28px;font:13px/1.6 ${sans};color:#6b6157">${escapeHtml(why)}<br><a href="https://invitestudio.co" style="color:#6b6157">InviteStudio \u00b7 invitestudio.co</a></td></tr>
 </table></td></tr></table></body></html>`;
   return { subject, text, html };
 }
