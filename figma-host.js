@@ -254,8 +254,9 @@
       // [data-phone-fit]: the template page's phone, scaled from a real phone's size (fitDemoPhone); it scrolls itself.
       // overscroll-behavior stays auto: the phone fills most of a real phone's screen, so a swipe on it must reach the page once
       // the invitation is at its end, and while the opening or the "Tap to open" cover holds the invitation still. With "contain"
-      // a finger on the preview never moved the page.
-      style.textContent = `:host{display:block}${styleText}.invitation-canvas[data-phone-fit]{box-sizing:border-box;overflow-x:hidden;overflow-y:auto;overscroll-behavior:auto;scrollbar-width:none}.invitation-canvas[data-phone-fit]::-webkit-scrollbar{display:none}`;
+      // a finger on the preview never moved the page. An opening can refuse swipes (touch-action: none) so the guest's page stays still
+      // behind it; in this preview it lets an up-and-down swipe through, so the page around the phone still scrolls.
+      style.textContent = `:host{display:block}${styleText}.invitation-canvas[data-phone-fit]{box-sizing:border-box;overflow-x:hidden;overflow-y:auto;overscroll-behavior:auto;scrollbar-width:none}.invitation-canvas[data-phone-fit]::-webkit-scrollbar{display:none}.invitation-canvas[data-phone-fit] [data-intro]{touch-action:pan-y}`;
       const container = document.createElement('div');
       container.className = 'invitation-canvas';
       shadow.append(style, container);
