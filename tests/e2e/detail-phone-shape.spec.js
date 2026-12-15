@@ -60,6 +60,15 @@ test.describe('on a phone', () => {
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: point(start) });
     for (let i = 1; i <= 12; i++) { await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: point(start - 25 * i) }); await page.waitForTimeout(16); }
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    await page.waitForTimeout(400);
+    console.log('DIAG', JSON.stringify(await screen.evaluate((el, p) => {
+      const c = el.shadowRoot.querySelector('.invitation-canvas'), cs = getComputedStyle(c), hs = getComputedStyle(el);
+      const hit = el.shadowRoot.elementFromPoint(p.x, p.y);
+      return { scrollY, box: p, c: { top: c.scrollTop, sh: c.scrollHeight, ch: c.clientHeight, oy: cs.overflowY, ob: cs.overscrollBehaviorY, inline: c.getAttribute('style') },
+        host: { top: el.scrollTop, sh: el.scrollHeight, ch: el.clientHeight, oy: hs.overflowY, ob: hs.overscrollBehaviorY, ta: hs.touchAction },
+        hit: hit && (hit.tagName + '.' + hit.className + ' ta=' + getComputedStyle(hit).touchAction), doc: document.elementFromPoint(p.x, p.y)?.className,
+        html: getComputedStyle(document.documentElement).overflowY, body: getComputedStyle(document.body).overflowY, docH: document.documentElement.scrollHeight, vh: innerHeight };
+    }, { x, y: start })));
     await expect.poll(() => page.evaluate(() => Math.round(scrollY))).toBeGreaterThan(100);
   });
 });
