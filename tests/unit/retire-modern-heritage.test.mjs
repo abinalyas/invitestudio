@@ -35,5 +35,5 @@ test('an existing Modern Heritage invitation is still priced as Classic', () => 
   assert.equal(TEMPLATE_TIERS['modern-heritage'], undefined, 'no tier is kept for a design that is not offered');
   assert.equal(tierFor('modern-heritage'), 'classic');
   assert.equal(quote('modern-heritage', 'in').amountMinor, quote('minimalist', 'in').amountMinor);
-  assert.equal(quote('modern-heritage', 'in').amountMinor, 99900);
+  assert.equal(quote('modern-heritage', 'in').amountMinor, 50000);
 });

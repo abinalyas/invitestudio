@@ -34,9 +34,9 @@ other occasions (birthdays etc.), video uploads.
 
 | Tier | Designs | India | US / rest of world | UK | Europe | Gulf |
 |---|---|---|---|---|---|---|
-| Classic | Minimalist | ₹999 | $19 | £15 | €17 | AED 69 |
-| Premium | Cinematic, Fairy Tale, Bloom Reveal | ₹1,999 | $39 | £29 | €35 | AED 139 |
-| Signature | Velvet Reveal, Under the Same Moon, Golden Butterfly, Cherry Blossom, Lantern Night | ₹2,999 | $59 | £45 | €55 | AED 219 |
+| Classic | Minimalist | ₹500 | $10 | £8 | €9 | AED 35 |
+| Premium | Cinematic, Fairy Tale, Bloom Reveal | ₹1,000 | $20 | £15 | €18 | AED 70 |
+| Signature | Velvet Reveal, Under the Same Moon, Golden Butterfly, Cherry Blossom, Lantern Night | ₹1,500 | $30 | £22 | €27 | AED 110 |
 
 [Founder: confirm these prices are the live ones before giving this brief to an agent.] In public posts, **don't quote
 prices**. Say "free to build, pay once only when you publish" because the price depends on the visitor's country.
