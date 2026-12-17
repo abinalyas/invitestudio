@@ -53,7 +53,7 @@ async function draftWithServer(page, { mode = 'live', country = 'IN', unlocked =
     if (url.pathname === `/api/weddings/${WID}/slug-availability`) return json({ available: true, slug: url.searchParams.get('slug'), suggestions: [] });
     if (url.pathname === `/api/weddings/${WID}/checkout` && method === 'POST') {
       server.checkouts.push(request.postDataJSON());
-      return json({ paymentId: PAYMENT, url: 'https://rzp.io/i/test1', amountMinor: 299900, currency: 'INR', tier: 'signature', region: 'in' });
+      return json({ paymentId: PAYMENT, url: 'https://rzp.io/i/test1', amountMinor: 150000, currency: 'INR', tier: 'signature', region: 'in' });
     }
     if (url.pathname === `/api/weddings/${WID}/promo` && method === 'POST') {
       server.promos.push(request.postDataJSON());
@@ -108,15 +108,15 @@ test('payments live: the dialog shows the publishing plan price, and the main bu
   const dialog = await openShare(page);
   await expect(dialog.locator('[data-price-note]')).toContainText('By paying you agree to the Terms and Refund policy');
   await expect(dialog.locator('.pub-order .pub-line')).toContainText('Signature publishing plan');
-  await expect(dialog.locator('.pub-order .pub-total')).toContainText('₹2,999');
+  await expect(dialog.locator('.pub-order .pub-total')).toContainText('₹1,500');
   // Name and email come first: the button stays off until they are given.
-  await expect(dialog.getByRole('button', { name: 'Pay ₹2,999 and continue' })).toBeDisabled({ timeout: 15000 });
+  await expect(dialog.getByRole('button', { name: 'Pay ₹1,500 and continue' })).toBeDisabled({ timeout: 15000 });
   // What the payment buys is listed where the couple decides, and the greyed-out button says why, right beside it.
   await expect(dialog.locator('.pub-included')).toContainText('Guests reply on the page');
   await expect(dialog.locator('.pub-included')).toContainText('Edit anytime, even after you publish');
   await expect(dialog.locator('[data-publish-why]')).toHaveText('Before paying: enter your name.');
   await fillDetails(dialog);
-  await expect(dialog.getByRole('button', { name: 'Pay ₹2,999 and continue' })).toBeEnabled();
+  await expect(dialog.getByRole('button', { name: 'Pay ₹1,500 and continue' })).toBeEnabled();
   await expect(dialog.locator('[data-publish-why]')).toHaveText('');
   await expect(dialog.getByRole('button', { name: 'Make it live' })).toHaveCount(0);
 });
@@ -124,17 +124,17 @@ test('payments live: the dialog shows the publishing plan price, and the main bu
 test('payments live: a visitor elsewhere sees their own currency', async ({ page }) => {
   await draftWithServer(page, { country: 'US' });
   const dialog = await openShare(page);
-  await expect(dialog.getByRole('button', { name: 'Pay $59 and continue' })).toBeDisabled({ timeout: 15000 });
+  await expect(dialog.getByRole('button', { name: 'Pay $30 and continue' })).toBeDisabled({ timeout: 15000 });
   await fillDetails(dialog);
-  await expect(dialog.getByRole('button', { name: 'Pay $59 and continue' })).toBeEnabled();
+  await expect(dialog.getByRole('button', { name: 'Pay $30 and continue' })).toBeEnabled();
 });
 
 test('pay, come back, get confirmed by the server, and the website goes live by itself', async ({ page }) => {
   const server = await draftWithServer(page);
   const dialog = await openShare(page);
-  await expect(dialog.getByRole('button', { name: 'Pay ₹2,999 and continue' })).toBeDisabled({ timeout: 15000 });
+  await expect(dialog.getByRole('button', { name: 'Pay ₹1,500 and continue' })).toBeDisabled({ timeout: 15000 });
   await fillDetails(dialog, { phone: '95678 82568' });
-  await dialog.getByRole('button', { name: 'Pay ₹2,999 and continue' }).click();
+  await dialog.getByRole('button', { name: 'Pay ₹1,500 and continue' }).click();
   // Sent to the payment page and back; the dialog reopens by itself, confirms the payment with the server, and goes live.
   await expect(dialog.locator('h2')).toHaveText('Payment received. Your website is live!', { timeout: 30000 });
   expect(server.checkouts).toEqual([{ name: 'Mira Nair', email: 'mira@example.com', phone: '95678 82568', marketing: false }], 'only the buyer\'s details are sent, never an amount');
@@ -183,9 +183,9 @@ test('on a phone, after paying, the live screen shows the link and both main but
   await page.setViewportSize({ width: 390, height: 780 });
   await draftWithServer(page);
   const dialog = await openShare(page);
-  await expect(dialog.getByRole('button', { name: 'Pay ₹2,999 and continue' })).toBeDisabled({ timeout: 15000 });
+  await expect(dialog.getByRole('button', { name: 'Pay ₹1,500 and continue' })).toBeDisabled({ timeout: 15000 });
   await fillDetails(dialog);
-  await dialog.getByRole('button', { name: 'Pay ₹2,999 and continue' }).click();
+  await dialog.getByRole('button', { name: 'Pay ₹1,500 and continue' }).click();
   await expect(dialog.locator('h2')).toHaveText('Payment received. Your website is live!', { timeout: 30000 });
   const shell = page.locator('.modal.publish-shell');
   const sizes = await shell.evaluate(el => ({ scroll: el.scrollWidth, client: el.clientWidth }));
@@ -204,9 +204,9 @@ test('after paying, if the chosen address was taken meanwhile, the last step is 
   const server = await draftWithServer(page);
   server.publishConflict = true;
   const dialog = await openShare(page);
-  await expect(dialog.getByRole('button', { name: 'Pay ₹2,999 and continue' })).toBeDisabled({ timeout: 15000 });
+  await expect(dialog.getByRole('button', { name: 'Pay ₹1,500 and continue' })).toBeDisabled({ timeout: 15000 });
   await fillDetails(dialog);
-  await dialog.getByRole('button', { name: 'Pay ₹2,999 and continue' }).click();
+  await dialog.getByRole('button', { name: 'Pay ₹1,500 and continue' }).click();
   await expect(dialog.getByText('That web address is already in use.').first()).toBeVisible({ timeout: 30000 });
   await expect(dialog.locator('h2')).toHaveText('Payment received. Thank you!');
   await expect(dialog.getByRole('button', { name: 'Make it live' })).toBeAttached();
@@ -228,9 +228,9 @@ test('after paying, if the chosen address was taken meanwhile, the last step is 
 test('back from the payment page but not confirmed yet: the person is told, and can check again', async ({ page }) => {
   const server = await draftWithServer(page, { paidOnReturn: false });
   const dialog = await openShare(page);
-  await expect(dialog.getByRole('button', { name: 'Pay ₹2,999 and continue' })).toBeDisabled({ timeout: 15000 });
+  await expect(dialog.getByRole('button', { name: 'Pay ₹1,500 and continue' })).toBeDisabled({ timeout: 15000 });
   await fillDetails(dialog);
-  await dialog.getByRole('button', { name: 'Pay ₹2,999 and continue' }).click();
+  await dialog.getByRole('button', { name: 'Pay ₹1,500 and continue' }).click();
   await expect(dialog.locator('[data-payment-info]')).toContainText('have not heard back', { timeout: 40000 });
   await expect(dialog.getByRole('button', { name: 'Make it live' })).toHaveCount(0);
   // The bank catches up; checking again unlocks it.
@@ -243,7 +243,7 @@ test('early access: no payment is asked for, the price that will apply is shown,
   const server = await draftWithServer(page, { mode: 'early-access' });
   const dialog = await openShare(page);
   await expect(dialog.locator('[data-price-note]')).toContainText('Free during early access');
-  await expect(dialog.locator('[data-price-note]')).toContainText('₹2,999');
+  await expect(dialog.locator('[data-price-note]')).toContainText('₹1,500');
   await expect(dialog.getByRole('button', { name: 'Make it live' })).toBeEnabled({ timeout: 15000 });
   await dialog.getByRole('button', { name: 'Make it live' }).click();
   await expect(dialog.locator('h2')).toHaveText(/your invitation is live/i, { timeout: 15000 });
@@ -273,7 +273,7 @@ test('the details form: the email must look right, the phone is optional, there 
     await route.fallback();
   });
   const dialog = await openShare(page);
-  const pay = dialog.getByRole('button', { name: 'Pay ₹2,999 and continue' });
+  const pay = dialog.getByRole('button', { name: 'Pay ₹1,500 and continue' });
   await expect(pay).toBeDisabled({ timeout: 15000 });
   await expect(dialog.getByLabel(/Send me tips and reminders/)).toHaveCount(0);   // asking for marketing consent is not part of paying
   // Nothing is said about missing details until the person starts filling them in (the button just waits).
@@ -302,7 +302,7 @@ test('the details form: the email must look right, the phone is optional, there 
   const again = await openShareAgain(page);
   await expect(again.getByLabel('Your name')).toHaveValue('Mira Nair');
   await expect(again.getByLabel('Email')).toHaveValue('mira@example.com');
-  await again.getByRole('button', { name: 'Pay ₹2,999 and continue' }).click();
+  await again.getByRole('button', { name: 'Pay ₹1,500 and continue' }).click();
   await expect.poll(() => server.checkouts.length).toBe(1);
   expect(server.checkouts[0]).toEqual({ name: 'Mira Nair', email: 'mira@example.com', phone: '', marketing: false });
 });
@@ -330,11 +330,11 @@ test('the dialog is a short purchase screen: your details, your link, the design
   await expect(dialog.getByRole('heading', { name: 'Your invitation link' })).toBeVisible();
   await expect(dialog.locator('.pub-design')).toContainText('Your selected design');
   await expect(dialog.locator('.pub-order')).toContainText('Your order');
-  await expect(dialog.locator('.pub-order .pub-total')).toContainText('₹2,999');
+  await expect(dialog.locator('.pub-order .pub-total')).toContainText('₹1,500');
   await expect(dialog.locator('.pub-order .pub-trust')).toContainText('Secure payment with Razorpay. No subscription.');
   await expect(dialog.locator('[data-draft-preview-share]')).toContainText('Not ready? Friends can see a draft preview.');
   await expect(dialog.getByRole('button', { name: 'Get preview link' })).toBeVisible();
-  await expect(dialog.getByRole('button', { name: 'Pay ₹2,999 and continue' })).toBeVisible();
+  await expect(dialog.getByRole('button', { name: 'Pay ₹1,500 and continue' })).toBeVisible();
 });
 
 test('the dialog closes from the X and from the Close button', async ({ page }) => {
@@ -351,7 +351,7 @@ test('on a phone the dialog is one column and does not scroll sideways', async (
   await page.setViewportSize({ width: 390, height: 844 });
   await draftWithServer(page, { country: 'IN' });
   const dialog = await openShare(page);
-  await expect(dialog.getByRole('button', { name: 'Pay ₹2,999 and continue' })).toBeAttached({ timeout: 15000 });
+  await expect(dialog.getByRole('button', { name: 'Pay ₹1,500 and continue' })).toBeAttached({ timeout: 15000 });
   const shell = page.locator('.modal.publish-shell');
   const sizes = await shell.evaluate(el => ({ scroll: el.scrollWidth, client: el.clientWidth }));
   expect(sizes.scroll).toBeLessThanOrEqual(sizes.client);
@@ -395,10 +395,10 @@ test('coming back from the payment page: a cover shows at once and the dialog do
   });
   await page.reload();
   const dialog = await openShare(page);
-  await expect(dialog.getByRole('button', { name: 'Pay ₹2,999 and continue' })).toBeDisabled({ timeout: 15000 });
+  await expect(dialog.getByRole('button', { name: 'Pay ₹1,500 and continue' })).toBeDisabled({ timeout: 15000 });
   await fillDetails(dialog);
   const started = Date.now();
-  await dialog.getByRole('button', { name: 'Pay ₹2,999 and continue' }).click();
+  await dialog.getByRole('button', { name: 'Pay ₹1,500 and continue' }).click();
   await expect(dialog).toContainText(/Confirming your payment|Payment received/, { timeout: 20000 });
   expect(Date.now() - started).toBeLessThan(5000);
   expect(await page.evaluate(() => window.__coverAtStart)).toBe(true);

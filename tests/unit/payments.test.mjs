@@ -176,16 +176,16 @@ test('checkout: the server works out the price, locks it in a payment row, and a
   const r = await checkoutRun(state, { body: { amount: 1, amountMinor: 1, currency: 'USD' } });
   assert.equal(r.status, 200, r.text);
   const expected = quote('velvet-reveal', 'in');
-  assert.equal(expected.amountMinor, 299900);
-  assert.deepEqual({ url: r.body.url, amountMinor: r.body.amountMinor, currency: r.body.currency, tier: r.body.tier, region: r.body.region }, { url: 'https://rzp.io/i/test1', amountMinor: 299900, currency: 'INR', tier: 'signature', region: 'in' });
+  assert.equal(expected.amountMinor, 150000);
+  assert.deepEqual({ url: r.body.url, amountMinor: r.body.amountMinor, currency: r.body.currency, tier: r.body.tier, region: r.body.region }, { url: 'https://rzp.io/i/test1', amountMinor: 150000, currency: 'INR', tier: 'signature', region: 'in' });
   assert.equal(state.payments.length, 1);
   const row = state.payments[0];
-  assert.equal(row.wedding_id, WID); assert.equal(row.provider, 'razorpay'); assert.equal(row.amount_minor, 299900); assert.equal(row.currency, 'INR');
+  assert.equal(row.wedding_id, WID); assert.equal(row.provider, 'razorpay'); assert.equal(row.amount_minor, 150000); assert.equal(row.currency, 'INR');
   assert.equal(row.provider_payment_id, 'plink_TEST1'); assert.equal(row.metadata.shortUrl, 'https://rzp.io/i/test1'); assert.equal(row.metadata.country, 'IN');
   const [call] = razorpayCalls(state);
   assert.equal(call.path, '/v1/payment_links');
   assert.equal(call.auth, `Basic ${btoa(`${KEY_ID}:${KEY_SECRET}`)}`);
-  assert.equal(call.body.amount, 299900); assert.equal(call.body.currency, 'INR');
+  assert.equal(call.body.amount, 150000); assert.equal(call.body.currency, 'INR');
   assert.equal(call.body.reference_id, row.id, 'the link is tied to OUR payment row');
   assert.equal(call.body.callback_url, `https://app.example.test/?payment=${row.id}`);
   assert.equal(call.body.accept_partial, false);
@@ -197,12 +197,12 @@ test('checkout: the server works out the price, locks it in a payment row, and a
 test('checkout: the price follows the visitor\'s country; a region or amount the browser sends is ignored', async () => {
   let state = world();
   const us = await checkoutRun(state, { cf: { country: 'US' } });
-  assert.deepEqual([us.body.currency, us.body.amountMinor, us.body.region], ['USD', 5900, 'us']);
+  assert.deepEqual([us.body.currency, us.body.amountMinor, us.body.region], ['USD', 3000, 'us']);
   state = world();
   const sneaky = await checkoutRun(state, { cf: { country: 'IN' }, body: { region: 'gb', amount: 1, currency: 'GBP' } });
-  assert.deepEqual([sneaky.body.currency, sneaky.body.amountMinor, sneaky.body.region], ['INR', 299900, 'in'], 'a cheaper region cannot be chosen');
+  assert.deepEqual([sneaky.body.currency, sneaky.body.amountMinor, sneaky.body.region], ['INR', 150000, 'in'], 'a cheaper region cannot be chosen');
   state = world({ wedding: { ...world().wedding, template_id: 'minimalist' } });
-  assert.equal((await checkoutRun(state)).body.amountMinor, 99900);
+  assert.equal((await checkoutRun(state)).body.amountMinor, 50000);
   state = world();
   assert.equal((await checkoutRun(state, { cf: { country: 'ZZ' } })).body.region, 'row', 'an unknown place pays the rest-of-world price');
 });
@@ -262,7 +262,7 @@ test('verify: a link Razorpay says is paid, for the locked amount, unlocks publi
   assert.equal(state.wedding.version, versionBefore + 1);
   assert.deepEqual(r.body, { unlocked: true, status: 'paid', paidTier: 'signature', version: versionBefore + 1 });
   const rpc = state.calls.find(c => c.path === '/rest/v1/rpc/mark_payment_paid');
-  assert.deepEqual(rpc.body, { p_payment_id: paymentId, p_provider_ref: 'plink_TEST1', p_amount: 299900, p_currency: 'INR', p_provider_payment_id: 'pay_ABC123' });
+  assert.deepEqual(rpc.body, { p_payment_id: paymentId, p_provider_ref: 'plink_TEST1', p_amount: 150000, p_currency: 'INR', p_provider_payment_id: 'pay_ABC123' });
   assert.ok(state.wedding.publish_unlocked_at);
   // Asking again is harmless and needs no call to Razorpay.
   const before = razorpayCalls(state).length;
@@ -328,7 +328,7 @@ test('webhook: a correctly signed payment_link.paid unlocks publishing, and arri
   const first = await hook(state, event);
   assert.equal(first.status, 200); assert.deepEqual(first.body, { ok: true });
   const rpc = state.calls.find(c => c.path === '/rest/v1/rpc/mark_payment_paid');
-  assert.deepEqual(rpc.body, { p_payment_id: state.payments[0].id, p_provider_ref: 'plink_TEST1', p_amount: 299900, p_currency: 'INR', p_provider_payment_id: 'pay_HOOK01' });
+  assert.deepEqual(rpc.body, { p_payment_id: state.payments[0].id, p_provider_ref: 'plink_TEST1', p_amount: 150000, p_currency: 'INR', p_provider_payment_id: 'pay_HOOK01' });
   assert.ok(state.wedding.publish_unlocked_at);
   assert.equal((await hook(state, event)).status, 200);
 });
@@ -354,7 +354,7 @@ test('webhook: a full refund closes the payment (publishing is not taken away); 
   state.payments[0].metadata = { ...state.payments[0].metadata, razorpayPaymentId: 'pay_HOOK01' };
   await hook(state, { event: 'refund.processed', payload: { refund: { entity: { payment_id: 'pay_HOOK01', amount: 1000 } } } });
   assert.equal(state.payments[0].status, 'paid', 'a part refund leaves it paid');
-  await hook(state, { event: 'refund.processed', payload: { refund: { entity: { payment_id: 'pay_HOOK01', amount: 299900 } } } });
+  await hook(state, { event: 'refund.processed', payload: { refund: { entity: { payment_id: 'pay_HOOK01', amount: 150000 } } } });
   assert.equal(state.payments[0].status, 'refunded');
   assert.equal(state.calls.filter(c => c.method === 'PATCH' && c.path === '/rest/v1/weddings').length, 0, 'the website stays unlocked');
 });

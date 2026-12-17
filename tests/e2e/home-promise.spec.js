@@ -10,7 +10,7 @@ for (const [device, width, height] of [['desktop', 1280, 800], ['phone', 393, 85
   test(`${device}: the hero says what it is, offers one button and the price, and plays a sample invitation`, async ({ page }) => {
     await page.setViewportSize({ width, height });
     await stubPrices(page, device === 'phone' ? 'in' : 'gb');
-    const startPrice = device === 'phone' ? '₹999' : '£15';
+    const startPrice = device === 'phone' ? '₹500' : '£8';
     await page.goto('/');
     const hero = page.locator('.home-page .hero');
     await expect(hero.locator('h1')).toHaveText(/Your wedding\s*invitation,\s*in one link/);
@@ -53,10 +53,10 @@ test('every design in the gallery is shown playing its own opening, with its tie
   const cards = page.locator('#designs .opening-card');
   await expect(cards).toHaveCount(9);
   for (const [name, tier, path] of [
-    ['Lantern Night', 'Signature · $59', '/templates/23'],
-    ['Velvet Reveal', 'Signature · $59', '/templates/19'],
-    ['Bloom Reveal', 'Premium · $39', '/templates/18'],
-    ['Minimalist', 'Classic · $19', '/templates/14'],
+    ['Lantern Night', 'Signature · $30', '/templates/23'],
+    ['Velvet Reveal', 'Signature · $30', '/templates/19'],
+    ['Bloom Reveal', 'Premium · $20', '/templates/18'],
+    ['Minimalist', 'Classic · $10', '/templates/14'],
   ]) {
     const card = cards.filter({ hasText: name });
     await expect(card).toHaveAttribute('href', path);
@@ -104,7 +104,7 @@ test('price: three tiers in this country’s currency, each linking to its desig
   const pricing = page.locator('.home-page #pricing');
   await expect(pricing.locator('h2')).toHaveText('One payment. No subscription.');
   await expect(pricing.locator('.plan')).toHaveCount(3);
-  await expect(pricing.locator('.plan').nth(2)).toContainText('₹2,999');
+  await expect(pricing.locator('.plan').nth(2)).toContainText('₹1,500');
   await expect(pricing.locator('.plan').nth(2)).toContainText('12 designs');
   const questions = page.locator('#faq-list .faq-item');
   await expect(questions).toHaveCount(5);

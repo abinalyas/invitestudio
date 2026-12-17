@@ -17,9 +17,9 @@ test('home: the three tiers show this country\'s price, with no country or curre
   await page.goto('/');
   await expect(plans(page)).toHaveCount(3);
   await expect(plans(page).nth(0)).toContainText('Classic');
-  await expect(plans(page).nth(0)).toContainText('₹999');
-  await expect(plans(page).nth(1)).toContainText('₹1,999');
-  await expect(plans(page).nth(2)).toContainText('₹2,999');
+  await expect(plans(page).nth(0)).toContainText('₹500');
+  await expect(plans(page).nth(1)).toContainText('₹1,000');
+  await expect(plans(page).nth(2)).toContainText('₹1,500');
   await expect(plans(page).nth(2)).toContainText('one-time');
   await expect(page.locator('.hero-promise')).toContainText('Publishing is free during early access.');
   await expect(page.locator('#pricing').getByText('Publishing is free during early access')).toBeVisible();
@@ -36,7 +36,7 @@ test('home: visitors in other countries see their own currency, and the old plac
   await page.setViewportSize({ width: 1280, height: 900 });
   await pricesFor(page, 'GB');
   await page.goto('/');
-  await expect(plans(page).nth(1)).toContainText('£29');
+  await expect(plans(page).nth(1)).toContainText('£15');
   await expect(page.locator('.pricing')).not.toContainText('Pro+');
   await expect(page.locator('.pricing select')).toHaveCount(0);
   await expect(page.locator('.pricing')).not.toContainText('Yearly');
@@ -59,15 +59,15 @@ test('template page and gallery: each design shows its tier and the price for th
   await pricesFor(page, 'IN');
   await page.goto('/');
   await page.evaluate(() => { history.pushState({}, '', '/templates/19'); state.page = 'home'; render(); });
-  await expect(page.getByTestId('detail-price')).toContainText('₹2,999');
+  await expect(page.getByTestId('detail-price')).toContainText('₹1,500');
   await expect(page.getByTestId('detail-price')).toContainText('Signature');
   await expect(page.getByTestId('detail-price')).toContainText('Free during early access');
   await page.evaluate(() => { history.pushState({}, '', '/templates/6'); state.page = 'home'; render(); });
-  await expect(page.getByTestId('detail-price')).toContainText('₹999');
+  await expect(page.getByTestId('detail-price')).toContainText('₹500');
   await expect(page.getByTestId('detail-price')).toContainText('Classic');
   await page.evaluate(() => { history.pushState({}, '', '/templates'); state.page = 'home'; render(); });
   await expect(page.locator('.gallery-card').filter({ hasText: 'Velvet Reveal' }).locator('.gallery-price')).toContainText('Signature');
-  await expect(page.locator('.gallery-card').filter({ hasText: 'Velvet Reveal' }).locator('.gallery-price')).toContainText('₹2,999');
+  await expect(page.locator('.gallery-card').filter({ hasText: 'Velvet Reveal' }).locator('.gallery-price')).toContainText('₹1,500');
 });
 
 // "See <tier> designs" on the home page shows only that tier's designs in the gallery.
